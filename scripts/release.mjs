@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const [version, ...flags] = process.argv.slice(2);
 const push = flags.includes('--push');
-const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: opts.stdio ?? 'pipe', shell: process.platform === 'win32' && cmd === 'npm' }).trim();
+const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: opts.stdio ?? 'pipe', shell: process.platform === 'win32' && cmd === 'npm' })?.trim() ?? '';
 const fail = (m) => {
   console.error(`release: ${m}`);
   process.exit(1);
