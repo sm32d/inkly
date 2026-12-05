@@ -101,7 +101,7 @@ Inkly is built on [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for r
 
 ## Name
 
-"Inkly" was chosen after a web search found no live software trademark and no PDF app with the same name. That was not a legal search. Before relying on the name commercially, check the USPTO database, the Microsoft Store and GitHub, and consult a trademark attorney.
+"Inkly" was chosen after a web search found no live software trademark and no PDF app with the same name. That was not a legal search.
 
 ## Licence
 
