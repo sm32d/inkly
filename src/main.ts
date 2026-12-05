@@ -103,7 +103,7 @@ interface MenuItem {
   sub?: MenuItem[];
   run?: () => void;
 }
-function menu(items: MenuItem[], close: () => void, cls = 'menu') {
+function menu(items: MenuItem[], close: () => void, cls = 'menu'): HTMLElement {
   return h(
     'div',
     { class: cls },
