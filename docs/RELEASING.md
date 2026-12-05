@@ -38,6 +38,7 @@ Rules:
    Or run step 2 with `--push` to do it in one go.
 5. Open the repository's Actions tab and wait for the run to go green, then check the release page has `Inkly_X.Y.Z_x64-setup.exe` attached.
 6. Add a one-line headline at the top of the release notes, written for users, not from commit messages.
+7. Microsoft Store: download the `inkly-windows-store-msix` artifact from the same run. In Partner Center, open Inkly PDF, start a new submission, replace the package on the Packages page with the new `.msix`, update "What's new", and submit. Do not upload a self-signed test package.
 
 ## Keeping the changelog readable
 
@@ -45,5 +46,6 @@ The changelog is generated from commit messages, so write them for a reader: say
 
 ## Not done yet
 
-- Installers are not code-signed, so Windows SmartScreen warns on first run.
+- The GitHub installer is not code-signed, so Windows SmartScreen warns on first run. The Store version is signed by Microsoft. The SignPath Foundation declined for lack of public adoption; reapply once Inkly has more users.
+- The Store submission is manual. Automating it would need a Partner Center API app registration.
 - The app has no update check (it never goes online). If one is added, it will compare against these tags, so keep them reliable.

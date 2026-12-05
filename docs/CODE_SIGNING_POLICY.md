@@ -1,36 +1,30 @@
 # Code signing policy
 
-**Status: not signed yet.** Releases are currently published unsigned, with their SHA-256 checksum on the release page. This policy describes how signing will work once Inkly is accepted into the [SignPath Foundation](https://signpath.org) open-source programme. This page will be updated when that happens.
+**Status: the GitHub installer is not code-signed.** `Inkly_<version>_x64-setup.exe` is published unsigned, with its SHA-256 checksum on the release page, so Windows SmartScreen may warn about an unknown publisher on first run.
 
-## Attribution
+## Why
 
-Once releases are signed, they will carry this notice:
+We applied to the [SignPath Foundation](https://signpath.org) open-source programme and were told the project does not yet show enough public adoption for a Foundation certificate. We may reapply once Inkly has more users and contributors. Until then there are two ways to get Inkly:
 
-> Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-The certificate is issued to SignPath Foundation, so Windows will show SignPath Foundation as the publisher of signed builds.
-
-## What is signed
-
-Only the Windows installer built from this repository, `Inkly_<version>_x64-setup.exe`. Nothing is signed from a developer's own machine.
+- **GitHub release (unsigned).** Check the download against the SHA-256 on the release page.
+- **Microsoft Store (signed by Microsoft).** The Store listing, "Inkly PDF", is built from the same source as an MSIX package. Microsoft signs Store packages, so there is no publisher warning. The README will link the listing once it is live.
 
 ## How builds are made
 
-- Every signed release is built by the GitHub Actions workflow `.github/workflows/release.yml` from a version tag (`v*`) in this public repository.
-- The workflow builds from the checked-in source with locked dependencies (`npm ci`, `Cargo.lock`) and uploads the unsigned installer as a build artifact.
-- The signing request is submitted from that workflow run, so the binary being signed is exactly what the repository's source produced.
+- Every release is built by the GitHub Actions workflow `.github/workflows/release.yml` from a version tag (`v*`) in this public repository.
+- The workflow builds from the checked-in source with locked dependencies (`npm ci`, `Cargo.lock`).
+- The Store package is made by `scripts/build-msix.ps1` from the same compiled `inkly.exe`, using the manifest template in `src-tauri/msix/`. It is submitted to Partner Center by hand.
+- Nothing is signed from a developer's own machine except throwaway self-signed test packages that are never published.
 
 ## Roles
 
-Inkly currently has a single maintainer, who acts as author, reviewer and approver of signing requests.
+Inkly has a single maintainer, who acts as author, reviewer and approver of releases.
 
 | Role | Who |
 |---|---|
 | Author | SuMe ([sume.uk](https://sume.uk)) |
 | Reviewer | SuMe |
 | Approver | SuMe |
-
-Anyone given repository write access will be listed here, and must use multi-factor authentication on GitHub and SignPath.
 
 ## Privacy
 
@@ -42,4 +36,4 @@ Inkly is released under the [GNU General Public License v3.0](../LICENSE). It co
 
 ## Reporting a problem
 
-If you believe a signed Inkly build is malicious or has been tampered with, report it through the contact details at [sume.uk](https://sume.uk) so the certificate can be reviewed.
+If you believe an Inkly build is malicious or has been tampered with, report it through the contact details at [sume.uk](https://sume.uk).

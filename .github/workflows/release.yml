@@ -2,16 +2,11 @@ name: Release
 
 # Push a tag like v0.1.0 to build the Windows installer and publish a GitHub release.
 #
-#   build   -> compiles the app, builds the NSIS installer, uploads it as an artifact
-#   sign    -> submits it to SignPath; runs only when SIGNPATH_ORGANIZATION_ID is set (see below)
-#   publish -> creates the release from the signed installer, or the unsigned one if signing is off
+#   build   -> compiles the app, builds the NSIS installer and the Microsoft Store MSIX package
+#   publish -> creates the GitHub release from the installer
 #
-# To enable signing once SignPath approves the project:
-#   Repository variables (Settings > Secrets and variables > Actions > Variables):
-#     SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG
-#   Repository secret:
-#     SIGNPATH_API_TOKEN
-# See docs/CODE_SIGNING_POLICY.md.
+# The installer is not code-signed (see docs/CODE_SIGNING_POLICY.md). The MSIX is uploaded as a workflow
+# artifact only: download it from the run and submit it in Partner Center, where Microsoft signs it.
 on:
   push:
     tags: ['v*']
@@ -23,8 +18,6 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
 
@@ -68,86 +61,53 @@ jobs:
         shell: pwsh
         run: |
           $installer = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
-          New-Item -ItemType Directory -Force unsigned | Out-Null
-          Copy-Item $installer.FullName unsigned/
-
-      - uses: actions/upload-artifact@v4
-        id: upload
-        with:
-          name: inkly-windows-unsigned
-          path: unsigned/*
-
-  sign:
-    needs: build
-    # Skipped (not failed) until the SignPath variable exists.
-    if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-    runs-on: windows-latest
-    steps:
-      - uses: signpath/github-action-submit-signing-request@v1
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: signed
+          New-Item -ItemType Directory -Force dist-installer | Out-Null
+          Copy-Item $installer.FullName dist-installer/
 
       - uses: actions/upload-artifact@v4
         with:
-          name: inkly-windows-signed
-          path: signed/*
+          name: inkly-windows-installer
+          path: dist-installer/*
+
+      # Wraps the exe that `tauri build` just compiled. The Store signs the package, so it is uploaded unsigned.
+      - name: Build Microsoft Store package
+        shell: pwsh
+        run: ./scripts/build-msix.ps1 -SkipBuild
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inkly-windows-store-msix
+          path: src-tauri/target/msix/*.msix
 
   publish:
-    needs: [build, sign]
-    # Run when build passed and signing either succeeded or was skipped; never when signing failed.
-    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') && startsWith(github.ref, 'refs/tags/') }}
+    needs: build
+    if: ${{ startsWith(github.ref, 'refs/tags/') }}
     runs-on: windows-latest
     permissions:
       contents: write
     steps:
-      - name: Download signed installer
-        if: ${{ needs.sign.result == 'success' }}
+      - name: Download installer
         uses: actions/download-artifact@v4
         with:
-          name: inkly-windows-signed
-          path: release-files
-
-      - name: Download unsigned installer
-        if: ${{ needs.sign.result != 'success' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: inkly-windows-unsigned
+          name: inkly-windows-installer
           path: release-files
 
       - name: Checksums and notes
         shell: pwsh
-        env:
-          SIGNED: ${{ needs.sign.result == 'success' }}
         run: |
-          # Hash the file we are actually publishing (the signed one when signing ran).
           $installer = Get-ChildItem release-files/*-setup.exe | Select-Object -First 1
           $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
           "$hash  $($installer.Name)" | Out-File -Encoding ascii release-files/SHA256SUMS.txt
           Get-Content release-files/SHA256SUMS.txt
 
-          if ($env:SIGNED -eq 'true') {
-            $notes = @'
-          The installer is code-signed through SignPath Foundation.
-          Verify your download against `SHA256SUMS.txt`:
-
-              Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256
-          '@
-          } else {
-            $notes = @'
+          $notes = @'
           ## Windows may warn about an unknown publisher
 
-          This release is not code-signed yet. If SmartScreen appears, choose **More info**, then **Run anyway**.
+          This installer is not code-signed. If SmartScreen appears, choose **More info**, then **Run anyway**.
           Verify your download against `SHA256SUMS.txt`:
 
               Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256
           '@
-          }
           $notes += "`n`n**SHA-256** (``$($installer.Name)``):`n`n    $hash`n"
           Set-Content -Path release-notes.md -Value $notes -Encoding utf8
 
@@ -160,4 +120,4 @@ jobs:
           # Tags with a suffix (v0.2.0-beta.1) are marked as pre-releases.
           $extra = @()
           if ($env:TAG -match '-') { $extra += '--prerelease' }
-          gh release create $env:TAG (Get-ChildItem release-files/*).FullName --repo ${{ github.repository }} --title "Inkly $env:TAG" --notes-file release-notes.md --generate-notes @extra
+          gh release create $env:TAG (Get-ChildItem release-files/*).FullName --repo ${{ github.repository }} --title "Inkly $env:TAG" --notes-file release-notes.md @extra

@@ -71,9 +71,20 @@ Everything about the installer is in `src-tauri/tauri.conf.json` under `bundle`:
 
 The Rust package is named `inkly`. Version numbers live in three places and should be changed together: `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
 
+## Microsoft Store package
+
+The Store takes an MSIX, which Microsoft signs itself, so it is uploaded unsigned. Tauri only makes NSIS and MSI installers, so `scripts/build-msix.ps1` wraps the compiled `inkly.exe` in an MSIX using `src-tauri/msix/AppxManifest.xml.template`. It needs the Windows SDK (`makeappx.exe`), which comes with the Visual Studio C++ Build Tools.
+
+```powershell
+.\scripts\build-msix.ps1              # builds src-tauri\target\msix\Inkly_<version>.0_x64.msix
+.\scripts\build-msix.ps1 -SelfSign    # also signs a throwaway copy with a test certificate
+```
+
+The script's defaults are Inkly's Partner Center identity (package name, publisher ID, display name "Inkly PDF"). The Store version is the app version plus a `.0` revision, and must go up on every submission. To test-install the self-signed copy, trust its `.cer` in an elevated PowerShell as the script prints, then `Add-AppxPackage` it, and remove it afterwards with `Get-AppxPackage *Inkly* | Remove-AppxPackage`. Never upload the self-signed copy. Copy for the Store listing is in [STORE_LISTING.md](STORE_LISTING.md).
+
 ## Releasing
 
-Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`, which builds the installer on a Windows runner, writes its SHA-256, and attaches both to a draft GitHub release. If code signing is configured (see the [signing policy](CODE_SIGNING_POLICY.md)), the installer is signed between the build and the upload. Review the draft, then publish it.
+Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`, which builds the installer on a Windows runner, writes its SHA-256, and attaches both to a GitHub release. The installer is not code-signed (see the [signing policy](CODE_SIGNING_POLICY.md)). The same run also builds the Microsoft Store package and keeps it as a workflow artifact.
 
 Before tagging:
 

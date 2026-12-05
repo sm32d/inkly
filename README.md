@@ -93,7 +93,7 @@ npx tauri build      # installer in src-tauri\target\release\bundle\nsis\
 
 ## Code signing
 
-Releases are currently unsigned. The plan is to apply to the [SignPath Foundation](https://signpath.org) for free open-source code signing; the details are in the [code signing policy](docs/CODE_SIGNING_POLICY.md). This section will be updated when signing is approved.
+The installer on the Releases page is not code-signed. The SignPath Foundation's free programme asks for more public adoption than Inkly has yet, so we may reapply later. A Microsoft Store version ("Inkly PDF") has been submitted; Microsoft signs Store packages, so it has no publisher warning. This section will link it once it is live. See the [code signing policy](docs/CODE_SIGNING_POLICY.md).
 
 ## Third-party software
 
