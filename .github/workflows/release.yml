@@ -1,20 +1,52 @@
 name: Release
 
-# Push a tag like v0.1.0 to build the Windows installer and open a draft release.
-# Releases are UNSIGNED until code signing is approved; the SHA-256 is published with each one.
+# Push a tag like v0.1.0 to build the Windows installer and publish a GitHub release.
+#
+#   build   -> compiles the app, builds the NSIS installer, uploads it as an artifact
+#   sign    -> submits it to SignPath; runs only when SIGNPATH_ORGANIZATION_ID is set (see below)
+#   publish -> creates the release from the signed installer, or the unsigned one if signing is off
+#
+# To enable signing once SignPath approves the project:
+#   Repository variables (Settings > Secrets and variables > Actions > Variables):
+#     SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG
+#   Repository secret:
+#     SIGNPATH_API_TOKEN
+# See docs/CODE_SIGNING_POLICY.md.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows:
+  build:
     runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
+
+      # Fail fast if the tag (v1.2.3) doesn't match the app version in all three manifests.
+      - name: Check tag matches version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $expected = $env:TAG -replace '^v', ''
+          $found = [ordered]@{
+            'package.json'              = (Get-Content package.json -Raw | ConvertFrom-Json).version
+            'src-tauri/tauri.conf.json' = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+            'src-tauri/Cargo.toml'      = ((Select-String -Path src-tauri/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value)
+          }
+          $bad = $false
+          foreach ($k in $found.Keys) {
+            if ($found[$k] -ne $expected) { Write-Host "::error file=$k::$k is $($found[$k]) but tag $($env:TAG) expects $expected"; $bad = $true }
+          }
+          if ($bad) { exit 1 }
+          Write-Host "Version $expected matches tag $($env:TAG)"
 
       - uses: actions/setup-node@v4
         with:
@@ -32,33 +64,82 @@ jobs:
       # Runs the web build, then compiles the app and builds the NSIS installer.
       - run: npx tauri build
 
-      - name: Collect installer and checksum
+      - name: Collect installer
         shell: pwsh
         run: |
           $installer = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
-          New-Item -ItemType Directory -Force release-files | Out-Null
-          Copy-Item $installer.FullName release-files/
+          New-Item -ItemType Directory -Force unsigned | Out-Null
+          Copy-Item $installer.FullName unsigned/
+
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: inkly-windows-unsigned
+          path: unsigned/*
+
+  sign:
+    needs: build
+    # Skipped (not failed) until the SignPath variable exists.
+    if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    runs-on: windows-latest
+    steps:
+      - uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inkly-windows-signed
+          path: signed/*
+
+  publish:
+    needs: [build, sign]
+    # Run when build passed and signing either succeeded or was skipped; never when signing failed.
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') && startsWith(github.ref, 'refs/tags/') }}
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download signed installer
+        if: ${{ needs.sign.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: inkly-windows-signed
+          path: release-files
+
+      - name: Download unsigned installer
+        if: ${{ needs.sign.result != 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: inkly-windows-unsigned
+          path: release-files
+
+      - name: Checksums and notes
+        shell: pwsh
+        env:
+          SIGNED: ${{ needs.sign.result == 'success' }}
+        run: |
+          # Hash the file we are actually publishing (the signed one when signing ran).
+          $installer = Get-ChildItem release-files/*-setup.exe | Select-Object -First 1
           $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
           "$hash  $($installer.Name)" | Out-File -Encoding ascii release-files/SHA256SUMS.txt
           Get-Content release-files/SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: inkly-windows-unsigned
-          path: release-files/*
+          if ($env:SIGNED -eq 'true') {
+            $notes = @'
+          The installer is code-signed through SignPath Foundation.
+          Verify your download against `SHA256SUMS.txt`:
 
-      # Code signing (SignPath Foundation) goes here once the application is approved:
-      # submit the artifact above with signpath/github-action-submit-signing-request, wait for the
-      # signed installer, then recompute SHA256SUMS.txt from the signed file before publishing.
-      # See docs/CODE_SIGNING_POLICY.md.
-
-      - name: Draft GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $notes = @'
+              Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256
+          '@
+          } else {
+            $notes = @'
           ## Windows may warn about an unknown publisher
 
           This release is not code-signed yet. If SmartScreen appears, choose **More info**, then **Run anyway**.
@@ -66,5 +147,16 @@ jobs:
 
               Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256
           '@
+          }
           Set-Content -Path release-notes.md -Value $notes -Encoding utf8
-          gh release create "${{ github.ref_name }}" release-files/* --draft --title "Inkly ${{ github.ref_name }}" --notes-file release-notes.md
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Tags with a suffix (v0.2.0-beta.1) are marked as pre-releases.
+          $extra = @()
+          if ($env:TAG -match '-') { $extra += '--prerelease' }
+          gh release create $env:TAG (Get-ChildItem release-files/*).FullName --repo ${{ github.repository }} --title "Inkly $env:TAG" --notes-file release-notes.md @extra
