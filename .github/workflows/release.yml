@@ -148,6 +148,7 @@ jobs:
               Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256
           '@
           }
+          $notes += "`n`n**SHA-256** (``$($installer.Name)``):`n`n    $hash`n"
           Set-Content -Path release-notes.md -Value $notes -Encoding utf8
 
       - name: Create GitHub release
