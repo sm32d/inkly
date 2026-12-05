@@ -1,12 +1,17 @@
 // Usage: npm run release -- 0.3.0 [--push]
 // Bumps the version in every manifest, builds, commits "Release X.Y.Z" and tags vX.Y.Z.
 // Pushing the tag starts the release workflow (.github/workflows/release.yml).
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const [version, ...flags] = process.argv.slice(2);
 const push = flags.includes('--push');
-const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: opts.stdio ?? 'pipe', shell: process.platform === 'win32' && cmd === 'npm' })?.trim() ?? '';
+const run = (cmd, args, opts = {}) => {
+  const o = { encoding: 'utf8', stdio: opts.stdio ?? 'pipe' };
+  // npm is a .cmd shim on Windows, which needs a shell; all its arguments here are fixed strings.
+  const out = cmd === 'npm' ? execSync(`npm ${args.join(' ')}`, o) : execFileSync(cmd, args, o);
+  return out?.trim() ?? '';
+};
 const fail = (m) => {
   console.error(`release: ${m}`);
   process.exit(1);
