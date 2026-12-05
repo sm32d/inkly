@@ -1206,6 +1206,38 @@ select:disabled {
 .menu .ml {
   flex: 1;
 }
+.msub {
+  position: relative;
+}
+.msub > button {
+  width: 100%;
+}
+.msub:hover > button,
+.msub:focus-within > button {
+  background: var(--hover);
+}
+.menu.sub {
+  display: none;
+  position: absolute;
+  top: -5px;
+  left: calc(100% + 2px);
+  min-width: 200px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  background: var(--pop);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 4px;
+}
+.msub.flip > .menu.sub {
+  left: auto;
+  right: calc(100% + 2px);
+}
+.msub:hover > .menu.sub,
+.msub:focus-within > .menu.sub {
+  display: flex;
+}
 .menu hr {
   border: 0;
   border-top: 1px solid var(--line);

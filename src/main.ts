@@ -100,14 +100,37 @@ interface MenuItem {
   checked?: boolean;
   disabled?: boolean;
   sep?: boolean;
+  sub?: MenuItem[];
   run?: () => void;
 }
-function menu(items: MenuItem[], close: () => void) {
+function menu(items: MenuItem[], close: () => void, cls = 'menu') {
   return h(
     'div',
-    { class: 'menu' },
-    ...items.map((it) =>
-      it.sep
+    { class: cls },
+    ...items.map((it) => {
+      if (it.sub) {
+        const sub = menu(it.sub, close, 'menu sub');
+        const trigger = h(
+          'button',
+          { type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', onkeydown: (e: KeyboardEvent) => e.key === 'ArrowRight' && (sub.querySelector('button') as HTMLElement | null)?.focus() },
+          h('span', { class: 'mi' }),
+          h('span', { class: 'ml' }, it.label),
+          h('span', { class: 'mi', html: ic('chevron', 16), style: { transform: 'rotate(-90deg)' } }),
+        );
+        const wrap = h('div', { class: 'msub' }, trigger, sub);
+        wrap.addEventListener('pointerenter', () => {
+          const r = wrap.getBoundingClientRect();
+          wrap.classList.toggle('flip', r.right + 230 > innerWidth);
+        });
+        sub.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') {
+            e.stopPropagation();
+            trigger.focus();
+          }
+        });
+        return wrap;
+      }
+      return it.sep
         ? h('hr')
         : h(
             'button',
@@ -124,8 +147,8 @@ function menu(items: MenuItem[], close: () => void) {
             h('span', { class: 'mi', html: it.checked ? ic('check', 16) : it.icon ? ic(it.icon, 16) : '' }),
             h('span', { class: 'ml' }, it.label),
             it.kbd ? h('kbd', {}, it.kbd) : null,
-          ),
-    ),
+          );
+    }),
   );
 }
 
@@ -963,10 +986,17 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: 'Continuous scroll', checked: d?.mode === 'cont', disabled: !pdf, run: () => setMode('cont') },
         { label: 'One page at a time', checked: d?.mode === 'single', disabled: !pdf, run: () => setMode('single') },
         { label: '', sep: true },
-        ...BUILT_INS.map((b) => ({ label: `Theme: ${b.label.toLowerCase()}`, checked: curTheme() === b.id, run: () => applyTheme(b.id) })),
-        ...installedThemes().map((t) => ({ label: `Theme: ${t.name}`, checked: curTheme() === t.id, run: () => applyTheme(t.id) })),
-        { label: 'Install theme file…', run: () => themeFile.click() },
-        { label: 'Manage themes…', run: () => void manageThemes() },
+        {
+          label: 'Theme',
+          sub: [
+            ...BUILT_INS.map((b) => ({ label: b.label, checked: curTheme() === b.id, run: () => applyTheme(b.id) })),
+            ...(installedThemes().length ? [{ label: '', sep: true }] : []),
+            ...installedThemes().map((t) => ({ label: t.name, checked: curTheme() === t.id, run: () => applyTheme(t.id) })),
+            { label: '', sep: true },
+            { label: 'Install theme file…', run: () => themeFile.click() },
+            { label: 'Manage themes…', run: () => void manageThemes() },
+          ],
+        },
       ],
     },
     {
