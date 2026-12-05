@@ -279,3 +279,17 @@ Short and functional: 0.12s background and border transitions, 0.16s popover ris
 - **Don't** dress the app as a bank: no seals, rosettes, serif display type or ornamental borders beyond the hairline page inset.
 - **Don't** fall back to the grey-and-blue Acrobat/Fluent default for accents.
 - **Don't** use glyph or emoji icons, or a system display face for headings.
+
+## Landing page (site/)
+
+The marketing page for inkly.sume.uk lives in `site/` as plain HTML, CSS and JS. It reuses the colour tokens, the guilloche paper and the readout rules above, and adds a few things the app does not need.
+
+- **Display face:** Bricolage Grotesque (self-hosted, variable, 200-800) for headings and job names. The app keeps Segoe UI Variable. Body text on the site uses the same Segoe stack with system fallbacks. Readouts use Cascadia Code, self-hosted, as the closest web version of Cascadia Mono.
+- **The ledger:** the page's signature device is a ruled paper sheet. A row is a job name in Bricolage on the left and a tracked tabular readout on the right; the open row plays a small demo and a stopwatch runs. Readouts time the on-page demos only and the page says so. The long sheet below the fold and the privacy rows reuse the same ruled-row grammar. The paper keeps its light colours in both themes.
+- **Markup on the page:** a yellow highlight, a blue underline and a red ring are drawn over headings and screenshots as the app's own markup would be, once per element when it scrolls into view. These marks use the app's markup ink colours (yellow `#ffe45c`, blue `#1f5fbf`, red `#c4372c`), not Security Green.
+- **Green:** still marks only the active row, focus and the primary action. The privacy band is the one drenched field, `#0b4f43`.
+- **Screenshots:** shown as paper exhibits, and as art-directed crops of the relevant panel rather than repeats of the whole window.
+
+### Raster provenance (site/assets/img)
+
+All pictures are screenshots of Inkly itself, captured from the built app by the author and copied from `docs/images`: `hero-light.png`, `hero-dark.png`, `page-editing.png`, `signatures.png`, `text-formatting.png`, `image-editing.png`. `sample-picture.png` is a crop of the sample image inside `image-editing.png`. `icon.svg` and `favicon.svg` are the app icon (`app-icon.svg`). No stock imagery or generated imagery is used.

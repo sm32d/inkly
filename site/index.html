@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkly: sign, mark up and sort PDFs on Windows</title>
+<meta name="description" content="Inkly is a fast, private PDF and image editor for Windows. Sign forms, mark up, reorder and merge pages, crop images. Works offline, no account.">
+<meta name="theme-color" content="#dfe9e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1815" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://inkly.sume.uk/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inkly: sign, mark up and sort PDFs on Windows">
+<meta property="og:description" content="A fast, private PDF and image editor for Windows. Offline, no account.">
+<meta property="og:url" content="https://inkly.sume.uk/">
+<meta property="og:image" content="https://inkly.sume.uk/assets/img/hero-light.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#download">Skip to download</a>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Inkly home"><img src="assets/img/icon.svg" alt="" width="28" height="28"><span>Inkly</span></a>
+  <nav aria-label="Site">
+    <a href="#real">The app</a>
+    <a href="#privacy">Privacy</a>
+    <a href="https://github.com/sm32d/inkly/blob/main/docs/USER_GUIDE.md">Guide</a>
+    <a href="https://github.com/sm32d/inkly">Source</a>
+    <a class="btn btn-sm" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- PAGE 1 -->
+<section class="hero" data-page="1" aria-labelledby="h1">
+  <div class="hero-copy">
+    <h1 id="h1" class="go-h">
+      Your PDF.<br>
+      <span class="mk mk-hl"><span class="mk-t">Signed,</span></span>
+      <span class="mk mk-ul"><span class="mk-t">sorted,</span>
+        <svg class="mk-line" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 40 3, 80 12, 120 6 S 180 4, 197 8"/></svg>
+      </span><br>
+      <span class="mk mk-oval"><span class="mk-t">sent.</span>
+        <svg class="mk-ring" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M52 22 C 120 -2, 226 14, 230 58 C 234 100, 120 118, 52 100 C 2 86, 2 34, 62 16"/></svg>
+      </span>
+    </h1>
+    <p class="lede">Inkly is a fast PDF and image editor for Windows. Sign forms, mark up, reorder and merge pages, crop pictures. It works offline and needs no account.</p>
+    <div class="cta">
+      <a class="btn btn-lg" id="download-top" href="https://github.com/sm32d/inkly/releases/latest">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12"/></svg>
+        Download for Windows
+      </a>
+      <a class="link" href="https://github.com/sm32d/inkly">View source</a>
+    </div>
+    <p class="meta mono">Windows 11 only · 64-bit · free and open source (GPL v3)</p>
+    <button class="link only-sm" type="button" data-url="https://inkly.sume.uk">On a phone? Copy the link for your PC</button>
+    <p class="warn">Not code-signed yet, so Windows may warn about an unknown publisher. <a href="#download">How to check your download</a></p>
+  </div>
+
+  <div class="ledger-wrap">
+    <div class="ledger paper" id="ledger">
+      <div class="lg-head mono" aria-hidden="true"><span>JOB</span><span>DEMO TIME</span></div>
+
+      <div class="job" data-job="sign">
+        <h2 class="job-h"><button type="button" aria-expanded="false" aria-controls="p-sign" id="b-sign"><span class="job-n">Sign a form</span><span class="job-t mono" data-t>0:00.0</span></button></h2>
+        <div class="job-p" id="p-sign" role="region" aria-labelledby="b-sign" inert><div class="job-in">
+          <div class="stage d-sign" aria-hidden="true">
+            <div class="doc">
+              <div class="doc-title">Rental agreement</div>
+              <i class="ln" style="--w:92%"></i><i class="ln" style="--w:78%"></i><i class="ln" style="--w:86%"></i><i class="ln" style="--w:40%"></i>
+              <div class="sigline"><span>Tenant signature</span></div>
+              <svg class="sig" viewBox="0 0 130 44" aria-hidden="true"><path pathLength="1" d="M6 34 C 10 8, 20 4, 22 26 S 30 40, 36 20 S 48 6, 52 26 S 62 38, 68 18 C 74 8, 80 10, 78 24 C 84 22, 100 10, 124 14"/></svg>
+              <span class="sel"><b></b><b></b><b></b><b></b></span>
+            </div>
+            <div class="tools"><span>Select</span><span>Text</span><span class="on">Sign</span></div>
+          </div>
+          <p class="sr">A signature is drawn on the form's signature line, then selected so it can be moved or resized.</p></div></div>
+      </div>
+
+      <div class="job" data-job="order">
+        <h2 class="job-h"><button type="button" aria-expanded="false" aria-controls="p-order" id="b-order"><span class="job-n">Reorder pages</span><span class="job-t mono" data-t>0:00.0</span></button></h2>
+        <div class="job-p" id="p-order" role="region" aria-labelledby="b-order" inert><div class="job-in">
+          <div class="stage d-order" aria-hidden="true">
+            <div class="pg" style="--i:0"><em>1</em><i></i><i></i><i></i></div>
+            <div class="pg" style="--i:1"><em>2</em><i></i><i></i><i></i></div>
+            <div class="pg last" style="--i:2"><em>3</em><i></i><i></i><i></i></div>
+          </div>
+          <p class="sr">Page three is dragged to the front of the document.</p></div></div>
+      </div>
+
+      <div class="job" data-job="merge">
+        <h2 class="job-h"><button type="button" aria-expanded="false" aria-controls="p-merge" id="b-merge"><span class="job-n">Merge two PDFs</span><span class="job-t mono" data-t>0:00.0</span></button></h2>
+        <div class="job-p" id="p-merge" role="region" aria-labelledby="b-merge" inert><div class="job-in">
+          <div class="stage d-merge" aria-hidden="true">
+            <div class="stack a"><i></i><i></i><i></i><span class="cap mono">lease.pdf</span></div>
+            <div class="stack b"><i></i><i></i><span class="cap mono">addendum.pdf</span></div>
+            <div class="chip mono">5 pages</div>
+          </div>
+          <p class="sr">Two documents slide together into one five-page document.</p></div></div>
+      </div>
+
+      <div class="job" data-job="mark">
+        <h2 class="job-h"><button type="button" aria-expanded="false" aria-controls="p-mark" id="b-mark"><span class="job-n">Highlight and annotate</span><span class="job-t mono" data-t>0:00.0</span></button></h2>
+        <div class="job-p" id="p-mark" role="region" aria-labelledby="b-mark" inert><div class="job-in">
+          <div class="stage d-mark" aria-hidden="true">
+            <div class="doc">
+              <p>Rent is <span class="hl"><span>due on the 1st</span></span> of every month.</p>
+              <p>Late payments are <span class="ul"><span>charged after 5 days</span></span>.</p>
+              <p>Monthly total: <span class="bx"><span>$1,200</span></span> <small class="smp">sample</small></p>
+            </div>
+          </div>
+          <p class="sr">A highlight, an underline and a box are drawn over lines of text.</p></div></div>
+      </div>
+
+      <div class="job" data-job="crop">
+        <h2 class="job-h"><button type="button" aria-expanded="false" aria-controls="p-crop" id="b-crop"><span class="job-n">Crop an image</span><span class="job-t mono" data-t>0:00.0</span></button></h2>
+        <div class="job-p" id="p-crop" role="region" aria-labelledby="b-crop" inert><div class="job-in">
+          <div class="stage d-crop" aria-hidden="true">
+            <img class="dim" src="assets/img/sample-picture.png" alt="" width="978" height="611">
+            <img class="lit" src="assets/img/sample-picture.png" alt="" width="978" height="611">
+            <span class="frame"><b></b><b></b><b></b><b></b></span>
+            <div class="chip mono">Cropped</div>
+          </div>
+          <p class="sr">A crop frame is drawn around part of a picture and applied.</p></div></div>
+      </div>
+
+      <div class="job" data-job="pages">
+        <h2 class="job-h"><button type="button" aria-expanded="false" aria-controls="p-pages" id="b-pages"><span class="job-n">Save only some pages</span><span class="job-t mono" data-t>0:00.0</span></button></h2>
+        <div class="job-p" id="p-pages" role="region" aria-labelledby="b-pages" inert><div class="job-in">
+          <div class="stage d-pages" aria-hidden="true">
+            <div class="grid">
+              <div class="th" data-n="1"><i></i><i></i></div><div class="th" data-n="2"><i></i><i></i></div><div class="th" data-n="3"><i></i><i></i></div>
+              <div class="th" data-n="4"><i></i><i></i></div><div class="th" data-n="5"><i></i><i></i></div><div class="th" data-n="6"><i></i><i></i></div>
+            </div>
+            <div class="chip mono">3 pages → new file</div>
+          </div>
+          <p class="sr">Three of six pages are selected and exported as a new file.</p></div></div>
+      </div>
+
+      <p class="lg-foot mono">Readouts time the demos on this page, not your PC.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="real" id="real" data-page="2" aria-labelledby="h-real">
+  <div class="wrap">
+    <h2 id="h-real" class="h2">Made for Windows 11.</h2>
+    <p class="sub">Tabs for each file, a menu bar with every command, keyboard shortcuts, drag and drop, and light and dark themes. Open a PDF straight from File Explorer.</p>
+  </div>
+  <figure class="shot shot-big">
+    <div class="exhibit paper">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/img/hero-dark.png">
+        <img src="assets/img/hero-light.png" width="1282" height="822" alt="Inkly open on a lease with a highlight, a boxed amount, a text note and a signature">
+      </picture>
+    </div>
+  </figure>
+</section>
+
+<!-- PAGE 3 -->
+<section class="feats" data-page="3" aria-label="What you can do">
+  <div class="sheet paper">
+    <article class="entry">
+      <header class="entry-h mono" aria-hidden="true"><span>PAGES</span><span>DRAG · ROTATE · MERGE</span></header>
+      <div class="entry-b">
+        <div class="entry-t">
+          <h2 class="h2">Fix the <span class="mk mk-hl"><span class="mk-t">order.</span></span> Keep what you need.</h2>
+          <p>Drag thumbnails to reorder. Rotate or delete pages, merge another PDF in, or export only the pages you select.</p>
+        </div>
+        <figure class="crop" style="--cw:520;--ch:500;--x:0;--y:125">
+          <img src="assets/img/page-editing.png" width="1282" height="822" loading="lazy" alt="The page sidebar with two page thumbnails and an Insert pages from a PDF button">
+          <span class="pen" style="left:2.5%;top:82.6%;width:40.6%;height:6.4%"></span>
+        </figure>
+      </div>
+    </article>
+    <article class="entry flip">
+      <header class="entry-h mono" aria-hidden="true"><span>SIGN</span><span>DRAW · PHOTO · SAVE</span></header>
+      <div class="entry-b">
+        <div class="entry-t">
+          <h2 class="h2">Sign it <span class="mk mk-ul"><span class="mk-t">your way.</span><svg class="mk-line" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 40 3, 80 12, 120 6 S 180 4, 197 8"/></svg></span></h2>
+          <p>Draw your signature with a mouse, trackpad or pen, or photograph one on paper. Highlight, underline, add text with fonts and a full colour picker. Saved signatures stay on this device.</p>
+        </div>
+        <figure class="crop" style="--cw:600;--ch:300;--x:400;--y:70">
+          <img src="assets/img/signatures.png" width="1282" height="822" loading="lazy" alt="The Sign menu showing a saved signature and the options to use a photo or create a signature">
+          <span class="pen" style="left:15.3%;top:47%;width:35.5%;height:7.6%"></span>
+        </figure>
+      </div>
+    </article>
+    <article class="entry">
+      <header class="entry-h mono" aria-hidden="true"><span>IMAGES</span><span>CROP · ADJUST · CONVERT</span></header>
+      <div class="entry-b">
+        <div class="entry-t">
+          <h2 class="h2"><span class="mk mk-oval"><span class="mk-t">Pictures</span><svg class="mk-ring" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true"><path d="M52 22 C 120 -2, 226 14, 230 58 C 234 100, 120 118, 52 100 C 2 86, 2 34, 62 16"/></svg></span> too.</h2>
+          <p>Open PNG, JPG, WebP, GIF, BMP and AVIF. Crop, rotate, adjust, resize, convert or save as PDF. The same markup tools work on images.</p>
+        </div>
+        <figure class="crop" style="--cw:640;--ch:475;--x:0;--y:125">
+          <img src="assets/img/image-editing.png" width="1282" height="822" loading="lazy" alt="The adjust panel with brightness, contrast and saturation sliders and a Crop image button">
+          <span class="pen" style="left:2.3%;top:88.4%;width:32.5%;height:6.9%"></span>
+        </figure>
+      </div>
+    </article>
+  </div>
+</section>
+<!-- PAGE 4 -->
+<section class="priv" id="privacy" data-page="4" aria-labelledby="h-priv">
+  <div class="priv-in">
+    <h2 id="h-priv" class="h2">Your files never leave your PC.</h2>
+    <p class="sub">Inkly does not use the network. No account, no telemetry, no upload. Signatures and settings live in the app's local storage on this device.</p>
+    <dl class="ledger-rows paper mono">
+      <div><dt>Bytes sent</dt><dd>0 B</dd></div>
+      <div><dt>Accounts needed</dt><dd>0</dd></div>
+      <div><dt>Trackers</dt><dd>0</dd></div>
+      <div><dt>Works offline</dt><dd>Yes</dd></div>
+    </dl>
+    <p class="verify">Don't take our word for it: the <a href="https://github.com/sm32d/inkly">source code</a> is public.</p>
+  </div>
+</section>
+
+<!-- PAGE 5 -->
+<section class="get" id="download" data-page="5" aria-labelledby="h-get">
+  <div class="wrap">
+    <h2 id="h-get" class="h2">Get Inkly.</h2>
+    <div class="cta">
+      <a class="btn btn-lg" href="https://github.com/sm32d/inkly/releases/latest">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12"/></svg>
+        Download for Windows
+      </a>
+      <button class="link" type="button" data-url="https://inkly.sume.uk">On a phone? Copy the link for your PC</button>
+    </div>
+    <p class="meta mono">Windows 11 only · 64-bit · free and open source (GPL v3)</p>
+
+    <ol class="steps">
+      <li><b>Download</b><span>Get <code>Inkly_&lt;version&gt;_x64-setup.exe</code> from the latest release.</span></li>
+      <li><b>Run it</b><span>It installs for you only, needs no administrator rights, and adds WebView2 if your PC lacks it.</span></li>
+      <li><b>Open a PDF</b><span>Right-click any PDF, choose Open with, then Inkly. Or drag a file onto the window.</span></li>
+    </ol>
+
+    <div class="trust">
+      <h3>Windows may warn you</h3>
+      <p>Inkly is not code-signed yet, so Windows SmartScreen can say the publisher is unknown. Choose <b>More info</b>, then <b>Run anyway</b>. Check that your download matches the SHA-256 printed on the release page:</p>
+      <pre class="mono"><code>Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256</code></pre>
+      <p class="small">We're applying for free code signing from the <a href="https://signpath.org">SignPath Foundation</a>. See the <a href="https://github.com/sm32d/inkly/blob/main/docs/CODE_SIGNING_POLICY.md">code signing policy</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>Made by <a href="https://sume.uk">SuMe</a> · GPL v3</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/sm32d/inkly">Source</a>
+      <a href="https://github.com/sm32d/inkly/blob/main/docs/USER_GUIDE.md">User guide</a>
+      <a href="https://github.com/sm32d/inkly/issues">Report a bug</a>
+      <a href="https://github.com/sm32d/inkly/releases">All releases</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="pager mono" aria-hidden="true">PAGE <b id="pg-n">1</b> / 5</div>
+<script src="main.js"></script>
+</body>
+</html>
+
