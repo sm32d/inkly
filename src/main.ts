@@ -11,7 +11,8 @@ import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
 import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
 import { deletePages, hooks, initSidebar, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
 import { samplePdf, sampleImage } from './sample';
-import { guardClose, launchFiles, mountWindowControls, quitApp } from './native';
+import { guardClose, launchFiles, mountWindowControls, openExternal, quitApp } from './native';
+import iconUrl from '../app-icon.svg?url';
 
 /* ---------- static icons ---------- */
 const put = (sel: string, icon: string, label?: string, size = 18) => {
@@ -838,13 +839,47 @@ async function shortcutsDialog() {
   await dialog('Keyboard shortcuts', h('table', { class: 'keys' }, ...rows.map(([a, k]) => h('tr', {}, h('td', {}, a), h('td', {}, h('kbd', {}, k))))), [{ label: 'Close', value: 'ok', primary: true }]);
 }
 
+const REPO = 'https://github.com/sm32d/inkly';
+
 async function aboutDialog() {
-  await dialog(
-    'About Inkly',
-    h('div', {}, h('p', {}, 'Inkly 0.1.0'), h('p', { class: 'hint' }, 'A fast, private PDF and image viewer and editor for Windows. Files never leave this PC.'), h('p', { class: 'hint' }, 'Made by SuMe · sume.uk')),
-    [{ label: 'Close', value: 'ok', primary: true }],
+  const link = (label: string, url: string) =>
+    h('a', { href: url, class: 'about-link', onclick: (e: Event) => { e.preventDefault(); void openExternal(url); } }, label);
+  const check = h('span', { class: 'about-check', 'aria-hidden': 'true' });
+  check.innerHTML = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
+  const dlg = h(
+    'dialog',
+    { class: 'dlg about', 'aria-label': 'About Inkly' },
+    h('div', { class: 'about-brand' }, h('img', { src: iconUrl, alt: '', width: 112, height: 112 })),
+    h(
+      'div',
+      { class: 'about-main' },
+      h('h2', {}, 'Inkly'),
+      h('p', { class: 'about-ver' }, h('span', { class: 'mono-num' }, `Version ${__APP_VERSION__} (64-bit)`), ' · ', link('What’s new', `${REPO}/releases`), ' · ', link('Help', `${REPO}/blob/main/docs/USER_GUIDE.md`)),
+      h('div', { class: 'about-status' }, check, h('div', {}, h('b', {}, 'Everything stays on this PC.'), h('p', {}, 'Inkly never connects to the internet, so it doesn’t check for updates. New versions are on the releases page.'))),
+      h('p', { class: 'about-text' }, 'A fast, private PDF and image viewer and editor for Windows. Designed and built by ', link('SuMe', 'https://sume.uk'), ', and released as free software under the GNU General Public License v3. Inkly is built on PDF.js, pdf-lib and Tauri.'),
+      h(
+        'p',
+        { class: 'about-links' },
+        link('Website', 'https://inkly.sume.uk'),
+        link('Source code', REPO),
+        link('Report a bug', `${REPO}/issues`),
+        link('Licence', `${REPO}/blob/main/LICENSE`),
+        link('Third-party software', `${REPO}/blob/main/README.md#third-party-software`),
+      ),
+      h(
+        'div',
+        { class: 'about-foot' },
+        h('span', {}, 'Copyright © 2026 SuMe. Inkly comes with no warranty.'),
+        h('button', { class: 'btn pri', type: 'button', onclick: () => dlg.close() }, 'Close'),
+      ),
+    ),
   );
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+  (dlg.querySelector('.btn.pri') as HTMLElement).focus();
 }
+
 
 function menuTops(): { label: string; items: MenuItem[] }[] {
   const d = app.active;

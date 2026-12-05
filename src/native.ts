@@ -44,6 +44,16 @@ export async function guardClose(allow: () => Promise<boolean>) {
   });
 }
 
+/** Open one of Inkly's own web pages in the browser. */
+export async function openExternal(url: string) {
+  if (!isTauri) {
+    window.open(url, '_blank', 'noopener');
+    return;
+  }
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('open_url', { url });
+}
+
 export async function quitApp() {
   if (!isTauri) return window.close();
   const { getCurrentWindow } = await import('@tauri-apps/api/window');
