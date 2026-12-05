@@ -4,6 +4,7 @@ import type { Doc, Tool } from './types';
 import { $, baseName, dialog, h, saveBlob, toast } from './util';
 import { ic } from './icons';
 import { openColorPicker } from './colors';
+import { measureText } from './annot';
 import { exportFlattened, exportPdf, insertPdf, openPdf, searchDoc } from './pdfdoc';
 import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
 import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
@@ -1019,7 +1020,8 @@ syncTools();
 renderTabs();
 syncChrome();
 if (matchMedia('(max-width: 900px)').matches) togglePanel(false);
-(window as any).__inkly = { app, openFiles };
+// Small hook for demos, screenshots and tests.
+(window as any).__inkly = { app, openFiles, edit, emit, setTool, setMarkup, measureText };
 
 // Desktop shell: confirm before closing with unexported edits.
 void guardClose(async () => {

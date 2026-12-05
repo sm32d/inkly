@@ -1,0 +1,70 @@
+name: Release
+
+# Push a tag like v0.1.0 to build the Windows installer and open a draft release.
+# Releases are UNSIGNED until code signing is approved; the SHA-256 is published with each one.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      # Runs the web build, then compiles the app and builds the NSIS installer.
+      - run: npx tauri build
+
+      - name: Collect installer and checksum
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          New-Item -ItemType Directory -Force release-files | Out-Null
+          Copy-Item $installer.FullName release-files/
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($installer.Name)" | Out-File -Encoding ascii release-files/SHA256SUMS.txt
+          Get-Content release-files/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inkly-windows-unsigned
+          path: release-files/*
+
+      # Code signing (SignPath Foundation) goes here once the application is approved:
+      # submit the artifact above with signpath/github-action-submit-signing-request, wait for the
+      # signed installer, then recompute SHA256SUMS.txt from the signed file before publishing.
+      # See docs/CODE_SIGNING_POLICY.md.
+
+      - name: Draft GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          ## Windows may warn about an unknown publisher
+
+          This release is not code-signed yet. If SmartScreen appears, choose **More info**, then **Run anyway**.
+          Verify your download against `SHA256SUMS.txt`:
+
+              Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256
+          '@
+          Set-Content -Path release-notes.md -Value $notes -Encoding utf8
+          gh release create "${{ github.ref_name }}" release-files/* --draft --title "Inkly ${{ github.ref_name }}" --notes-file release-notes.md

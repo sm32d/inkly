@@ -1,57 +1,103 @@
-# Inkly
+<p align="center">
+  <img src="app-icon.svg" width="96" alt="Inkly logo">
+</p>
 
-A fast, private PDF and image viewer-editor for Windows, built around Apple Preview's workflow with a Windows 11 look.
+<h1 align="center">Inkly</h1>
 
-Status: the full interface runs as a web app today. The Windows desktop wrapper (Tauri) still needs Rust installed, see below.
+<p align="center">
+  A fast, private PDF and image viewer-editor for Windows.<br>
+  Read, mark up, sign, reorder and convert, with no account and no network.
+</p>
 
-## Run it
+<p align="center">
+  <img src="docs/images/hero-light.png" alt="Inkly showing a lease with a highlight, a boxed amount, a blue text note and a signature" width="900">
+</p>
+
+Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a form, fix page order, merge two PDFs, crop an image, export a smaller file. It opens instantly, works offline and keeps every file on your PC.
+
+## Features
+
+**Read PDFs**
+- Continuous or one-page view, zoom, fit to width, thumbnails, table of contents and text search.
+- Password-protected PDFs, and several files open at once in tabs.
+
+**Mark up and sign**
+- Highlight and underline selected text, add text boxes, rectangles, ellipses and freehand drawing.
+- Text boxes have fonts, size, bold, italic, underline, alignment and a full colour picker. Drag a box's corner to wrap the text.
+- Sign by drawing with a mouse, trackpad or pen, or from a photo of your signature. Signatures are saved on this device only.
+- Move, resize, recolour and delete any mark, with undo and redo.
+
+**Edit pages**
+- Drag thumbnails to reorder. Rotate, delete, insert pages from another PDF (merge), or export just the pages you select.
+
+**Edit images**
+- Open PNG, JPG, WebP, GIF, BMP and AVIF. Adjust brightness, contrast and saturation, crop, rotate, resize, convert format, or save as PDF. The same markup tools work on images.
+
+**Windows 11 feel**
+- Light and dark themes, a menu bar with every command, keyboard shortcuts, drag and drop, and "Open with" for PDFs and images.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Text formatting](docs/images/text-formatting.png) **Text formatting** | ![Colour picker](docs/images/colour-picker.png) **Colour picker** |
+| ![Signatures](docs/images/signatures.png) **Signatures** | ![Page editing](docs/images/page-editing.png) **Page editing** |
+| ![Image editing](docs/images/image-editing.png) **Image editing** | ![Menu bar](docs/images/menu-tools.png) **Menu bar** |
+| ![Dark theme](docs/images/hero-dark.png) **Dark theme** | ![Welcome screen](docs/images/welcome-light.png) **Welcome screen** |
+
+## Install
+
+Download `Inkly_<version>_x64-setup.exe` from the Releases page and run it. It installs for the current user and does not need administrator rights. Windows 11 is the target; the installer adds the WebView2 runtime if your PC lacks it.
+
+**Windows may warn that the publisher is unknown.** Releases are not code-signed yet (see [Code signing](#code-signing)). If SmartScreen appears, choose *More info*, then *Run anyway*. To check your download, compare its SHA-256 with the one listed on the release:
+
+```powershell
+Get-FileHash .\Inkly_0.1.0_x64-setup.exe -Algorithm SHA256
+```
+
+## Privacy
+
+Inkly does not use the network. Files are opened and saved on your PC, nothing is uploaded, and there is no telemetry or account. Saved signatures, recent colours and your theme choice live in the app's local storage on this device.
+
+## Build from source
+
+You need Node.js 20 or newer. For the desktop app you also need Rust and the Visual Studio C++ Build Tools. Full steps are in [docs/BUILDING.md](docs/BUILDING.md).
 
 ```powershell
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check and production build into dist/
+npm run dev          # web version at http://localhost:5173
+npx tauri dev        # desktop window with hot reload
+npx tauri build      # installer in src-tauri\target\release\bundle\nsis\
 ```
 
-Open `http://localhost:5173/?sample=pdf` or `?sample=image` to start with a built-in sample.
+## Documentation
 
-## What works
-
-- **PDFs:** continuous or single-page view, zoom, page thumbnails, contents list, text search, password-protected files, multiple files in tabs.
-- **Markup:** highlight and underline selected text, text boxes, rectangles and ellipses, freehand drawing, saved signatures (stored on this device), form-style text placement. Select, move, resize, delete, undo and redo.
-- **Page editing:** drag thumbnails to reorder, rotate and delete pages, insert pages from another PDF (merge), export selected pages.
-- **Export:** original pages are kept as vector content with marks flattened on top. A "smaller copy" option rasterises pages and only helps scanned or image-heavy PDFs.
-- **Images:** PNG, JPG, WebP, GIF, BMP, AVIF. Brightness, contrast, saturation, crop, rotate, resize, convert to PNG/JPEG/WebP, save as PDF, and the same markup tools.
+- [User guide](docs/USER_GUIDE.md): every feature and shortcut.
+- [Architecture](docs/ARCHITECTURE.md): how the code is organised and how marks are stored and exported.
+- [Building and releasing](docs/BUILDING.md): toolchain, packaging, installer options.
+- [Code signing policy](docs/CODE_SIGNING_POLICY.md)
+- [Contributing](CONTRIBUTING.md)
+- [Product notes](PRODUCT.md) and [design system](DESIGN.md)
 
 ## Known limits
 
-- HEIC images are not supported in the browser build.
-- "Fill form" places typed text on the page. It does not edit PDF form fields.
-- Marks are flattened as an image layer on export, so they are not editable in other PDF apps.
-- Files are saved as copies (`-edited`), not over the original.
+- HEIC photos do not open in this version.
+- "Fill form" places typed text on the page. It does not edit a PDF's own form fields.
+- Marks are flattened into the exported PDF as an image layer, so other PDF apps cannot edit them.
+- Saves are copies named `-edited`; the original is never overwritten.
 
-## Next: the Windows app (Tauri)
+## Code signing
 
-Tauri needs two things this machine does not have yet:
+Releases are currently unsigned. The plan is to apply to the [SignPath Foundation](https://signpath.org) for free open-source code signing; the details are in the [code signing policy](docs/CODE_SIGNING_POLICY.md). This section will be updated when signing is approved.
 
-1. **Rust:** install from https://rustup.rs (choose the default MSVC toolchain).
-2. **Visual Studio Build Tools** with the "Desktop development with C++" workload.
-   WebView2 is already present on Windows 11.
+## Third-party software
 
-Then:
-
-```powershell
-npm install -D @tauri-apps/cli@^2
-npx tauri init     # app name: Inkly, dev URL: http://localhost:5173, dist: ../dist
-npx tauri icon path\to\logo.png
-npx tauri dev
-```
-
-After that, wire file associations (PDF and images), "Open with" arguments, native save dialogs and the Windows share sheet.
-
-## Design
-
-Product facts live in `PRODUCT.md`. The visual direction is "Security Paper": pages sit on a faint line tint like security printing, the shell stays standard Windows 11, and green marks only your active layer (selection, signature, markup). The design contract is in `.impeccable/surfaces/main-window.md`.
+Inkly is built on [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for rendering, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) for saving and merging, and [Tauri](https://tauri.app) (MIT or Apache-2.0) for the desktop shell. It uses the fonts already installed on Windows and bundles none.
 
 ## Name
 
-"Inkly" was picked after a web check found no live software trademark and no same-name PDF app. That check was not a legal search: confirm it in the USPTO database, the Microsoft Store and GitHub, and with a trademark attorney before launch.
+"Inkly" was chosen after a web search found no live software trademark and no PDF app with the same name. That was not a legal search. Before relying on the name commercially, check the USPTO database, the Microsoft Store and GitHub, and consult a trademark attorney.
+
+## Licence
+
+Inkly is free software under the [GNU General Public License v3.0](LICENSE). Copyright © 2026 SuMe, [sume.uk](https://sume.uk).

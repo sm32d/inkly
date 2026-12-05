@@ -23,3 +23,7 @@ Thumbs.db
 # Impeccable scratch output (screenshots and review captures are regenerable)
 .impeccable/review/
 .impeccable/shots/
+
+# Claude Code tooling (local only)
+.claude/
+.impeccable/config.local.json

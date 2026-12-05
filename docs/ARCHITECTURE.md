@@ -1,0 +1,84 @@
+# Architecture
+
+Inkly is a TypeScript web app, bundled with Vite, running inside a small Tauri shell. All document work happens in the web layer; Rust only provides the window and two file commands.
+
+```
+index.html            static shell: title bar, menu bar, toolbars, sidebar, stage, status bar
+src/
+  main.ts             start-up, menus, toolbars, dialogs, shortcuts, file opening, export commands
+  store.ts            app state, event bus, undo and redo
+  types.ts            Annot, PageRef, Doc, ImgState
+  view.ts             page rendering, overlay canvas, every tool interaction, zoom
+  annot.ts            drawing, hit testing, moving, resizing, text layout for marks
+  fmtbar.ts           floating text-format bar
+  colors.ts           colour picker
+  sidebar.ts          thumbnails, contents, marks list, image adjust panel
+  pdfdoc.ts           PDF open, search, outline, export and merge
+  imgdoc.ts           image open, adjust, crop, export
+  native.ts           desktop-only code (window buttons, launch files, close guard)
+  util.ts, icons.ts   DOM helper, dialogs, toasts, save helper, drawn icon set
+  sample.ts           built-in sample PDF and image
+  style.css           design tokens and all styles
+src-tauri/            Rust shell, installer settings and icons
+```
+
+## Libraries
+
+| Library | Use |
+|---|---|
+| [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist`) | Rendering pages, the selectable text layer, search, outline. |
+| [pdf-lib](https://github.com/Hopding/pdf-lib) | Building the exported PDF: copying pages, rotating, merging, embedding mark overlays. |
+| [Tauri 2](https://tauri.app) | Native window, installer, file associations. |
+
+There is no UI framework. The DOM is built with a small `h()` helper in `util.ts`.
+
+## Data model
+
+A `Doc` is one open file (one tab). It holds the source files (`srcs`), an ordered list of `PageRef`s, view settings and undo history.
+
+- A **`PageRef`** points at a page in a source (`src`, `num`) and carries its own rotation and its marks (`annots`). Reordering or deleting pages only changes this list; source bytes are never modified until export. Merging adds another source and refs into it.
+- An **`Annot`** is one mark: highlight, underline, text, rectangle, ellipse, pen stroke or signature. **Geometry is stored as fractions (0 to 1) of the page as displayed**, and stroke width and font size are fractions of page width. That makes marks independent of zoom, device pixel ratio and the page's size in points.
+- **Rotation** remaps every mark on the page (`rotateCW` in `annot.ts`), so marks stay attached to the content.
+- **Image documents** reuse the same model: one `PageRef` whose "page" is the bitmap. Brightness, contrast and saturation live in `ImgState`. Cropping bakes a new bitmap and remaps the marks.
+- **Text marks** carry their formatting (`font`, `bold`, `italic`, `ul`, `align`). With `wrap: true`, `w` is a fixed width the text wraps inside; otherwise `w` is measured from the text.
+
+## State and events
+
+`store.ts` holds one `app` object (open docs, active doc, current tool, colours, selection, text defaults) and a tiny event bus (`emit` and `on`). Views subscribe to events such as `pages`, `annots`, `tool`, `style` and `dirty`.
+
+Every undoable change goes through `edit(doc, fn)`, which snapshots the pages, runs the change, marks the doc dirty and emits an event. Undo and redo restore those snapshots.
+
+## Rendering
+
+`view.ts` creates one `PageView` per page. Each has three layers stacked in a `.pagewrap`: the page canvas (PDF.js output, or the image), the PDF.js text layer (selection and search), and an overlay canvas where marks are drawn by `drawAnnots`. Pages render lazily when they scroll near the viewport (an `IntersectionObserver`) and free their canvases when they leave it.
+
+Text editing uses a real `<textarea>` placed over the page, styled to match the mark; the format bar is a floating element in the same page wrapper. Committing an edit measures the text (`measureText`) and stores the box size.
+
+## Export
+
+`pdfdoc.ts` builds the output with pdf-lib:
+
+1. Copy each `PageRef`'s source page into a new document, in order, applying rotation.
+2. For pages with marks, draw them (`drawAnnots`) onto an offscreen canvas at 3 pixels per point, **un-rotated back to the page's native orientation**, and embed it as a PNG overlay on top of the page.
+
+The result keeps the original page content as vector data and flattens marks on top. A "smaller copy" instead rasterises whole pages to JPEG and is refused when it would not be smaller. Password-protected PDFs cannot be copied by pdf-lib, so they export as flattened copies.
+
+`imgdoc.ts` exports images through a canvas (PNG, JPEG or WebP), and can wrap the result in a one-page PDF.
+
+## Desktop shell
+
+`src-tauri/` is a standard Tauri 2 app with three additions:
+
+- **Window**: no native frame (`decorations: false`). The web layer draws the title bar, tabs and caption buttons (`native.ts`) and marks the bar `data-tauri-drag-region`. `dragDropEnabled` is off so the page receives file drops itself.
+- **Commands** (`src-tauri/src/lib.rs`): `launch_paths` returns files passed on the command line (file associations and "Open with"), and `read_path` returns a file's bytes. The web layer calls them once at start-up.
+- **Close guard**: `native.ts` listens for the window's close request, shows an "unsaved changes" dialog if any tab is dirty, and calls `destroy()` once confirmed. Permissions are listed in `src-tauri/capabilities/default.json`.
+
+When the same code runs in a plain browser, `isTauri` is false and all of this is skipped.
+
+## Design system
+
+Colours, type and spacing are CSS custom properties at the top of `style.css`, with light and dark sets. The rules behind them, such as using green only for the active layer, are in [DESIGN.md](../DESIGN.md).
+
+## Debug hook
+
+`window.__inkly` exposes `app`, `openFiles`, `edit`, `emit`, `setTool`, `setMarkup` and `measureText`. It exists for demos, screenshots and tests; the images in `docs/images` were captured by driving it.

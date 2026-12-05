@@ -1,0 +1,201 @@
+# Inkly user guide
+
+Inkly opens PDFs and images, lets you mark them up, sign them and edit their pages, and saves the result as a new file. Everything happens on your PC.
+
+## Contents
+
+- [Opening files](#opening-files)
+- [Reading a PDF](#reading-a-pdf)
+- [Marking up](#marking-up)
+- [Text boxes](#text-boxes)
+- [Colours](#colours)
+- [Signing](#signing)
+- [Editing pages](#editing-pages)
+- [Working with images](#working-with-images)
+- [Saving and exporting](#saving-and-exporting)
+- [Menus](#menus)
+- [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts)
+- [Themes](#themes)
+- [Limits and FAQ](#limits-and-faq)
+
+## Opening files
+
+- **File → Open…**, the **+** button in the tab bar, or **Ctrl+O**.
+- Drag a file anywhere onto the window.
+- In File Explorer, right-click a PDF or image and choose **Open with → Inkly**. You can also make Inkly the default app in Windows Settings.
+- Each file opens in its own tab. A dot on a tab means it has changes you haven't exported.
+
+Supported files: PDF, PNG, JPG, WebP, GIF, BMP and AVIF. Password-protected PDFs ask for the password when opened.
+
+![Welcome screen](images/welcome-light.png)
+
+## Reading a PDF
+
+The sidebar on the left has three tabs:
+
+- **Pages**: thumbnails of every page. Click one to jump to it.
+- **Contents**: the PDF's own table of contents, if it has one.
+- **Marks**: the marks you've added, grouped by page. Click one to jump to it and select it.
+
+Use the toolbar and the **View** menu to change how the page is shown:
+
+- **Zoom in / out** buttons, or **Ctrl+=** and **Ctrl+−**. **Ctrl+0** fits the page to the window width. The zoom menu also offers 50%, 75%, 100%, 150% and 200%.
+- **Continuous scroll** shows all pages in one long column. **One page at a time** shows a single page; use the arrow keys or PgUp and PgDn to turn it.
+- **Search** with **Ctrl+F**. Matches are highlighted and the box shows how many pages contain the text. Press **Enter** for the next match and **Shift+Enter** for the previous one.
+
+## Marking up
+
+Click **Markup** in the toolbar to show the markup tools. Click **Markup** again to hide them.
+
+| Tool | What it does |
+|---|---|
+| **Select** | Click a mark to select it. Drag to move it. Drag its corner handle to resize it. Press **Delete** to remove it. |
+| **Highlight** | Select text in the PDF, or drag across it, and it is highlighted. |
+| **Underline** | The same, with a line under the text. |
+| **Text** | Click the page and type. See [Text boxes](#text-boxes). |
+| **Rectangle / Ellipse** | Drag on the page. Hold **Shift** for a perfect square or circle. Click the small arrow beside the tool to switch between the two. |
+| **Draw** | Freehand drawing with a mouse, trackpad or pen. |
+| **Sign** | Place a saved signature. See [Signing](#signing). |
+| **Fill form** | Type text onto a form's lines. This places text on the page; it does not edit the PDF's own form fields. |
+
+Pick a colour (and a line thickness for shapes and drawing) from the swatches at the right of the tool row. If a mark is selected, choosing a colour recolours it. **Ctrl+Z** undoes and **Ctrl+Y** redoes, as many steps as you need.
+
+The pointer changes to show what you can do: a hand over a mark you can move, a closed hand while dragging, and a diagonal arrow over a resize handle.
+
+![Markup on a lease](images/hero-light.png)
+
+## Text boxes
+
+Choose **Text**, click where you want the text and type. A formatting bar appears above the box:
+
+- **Font**: Segoe UI, Georgia, Cascadia Mono or Segoe Script.
+- **Size** in points. Use the **−** and **+** buttons or type a number.
+- **Bold**, **italic** and **underline**.
+- **Alignment**: left, centre or right.
+- **Colour**: six quick colours and a button for the full picker.
+
+To finish, click outside the box or press **Ctrl+Enter**. **Esc** cancels. While typing, **Ctrl+B**, **Ctrl+I** and **Ctrl+U** toggle bold, italic and underline.
+
+To change a box later, select it (the same bar appears) or **double-click** it to edit its text. To make the text wrap, select the box and **drag its corner handle**: the width you drag to becomes the width of the box, and the text wraps inside it. Change the font size from the bar.
+
+New text boxes start with the font, size and colour you used last.
+
+![Text formatting](images/text-formatting.png)
+
+## Colours
+
+The rainbow button opens the colour picker:
+
+- **Theme colours**: a grid of greys and ten hues in five shades each.
+- **Standard colours**: ten ready-made colours.
+- **Recent**: the colours you picked last.
+- **Hex field**: type any colour such as `#1D4ED8` and press **Apply**.
+
+![Colour picker](images/colour-picker.png)
+
+## Signing
+
+Open **Sign** in the toolbar. From there you can:
+
+- **Create a signature…**: draw it in the box with a mouse, trackpad, pen or finger, then choose **Use signature**.
+- **Use a photo of your signature…**: sign on plain white paper in good light and photograph it straight on. Pick the photo, then adjust **Ink sensitivity** until the preview shows clean ink on a transparent background.
+- **Saved signatures**: click one to arm it, then click on the page where it should go. Drag it to move it and drag the corner to resize it. The bin button deletes a saved signature.
+
+Signatures are saved on this device only. When a page has a signature, the Export button reads **Export signed copy** and the page's thumbnail gets a **Signed** stamp.
+
+![Signatures](images/signatures.png)
+
+## Editing pages
+
+In the **Pages** tab:
+
+- **Reorder** by dragging a thumbnail to a new position.
+- **Select** pages by clicking. **Ctrl+click** adds or removes a page, **Shift+click** selects a range, and **Ctrl+A** selects all.
+- **Rotate** and **delete** with the small buttons on a thumbnail, or use the **Page** menu and the rotate buttons in the toolbar for the selected pages. **Delete** removes the selected pages.
+- **Insert pages from a PDF…** merges another PDF into this one, after the selected page.
+- **Export only some pages**: select them, then **File → Save selected pages**.
+
+Thumbnails show **Marked** or **Signed** stamps when a page has marks. Marks follow the page when you rotate or reorder it.
+
+![Page editing](images/page-editing.png)
+
+## Working with images
+
+Open a PNG, JPG, WebP, GIF, BMP or AVIF image. The sidebar shows:
+
+- **Adjust**: sliders for brightness, contrast and saturation. The fill grows from the centre, so an unchanged slider reads empty. **Reset adjustments** puts them back.
+- **Size**: width and height in pixels, with the aspect ratio locked.
+- **Crop**: click **Crop image**, drag the frame's edges and corners, then apply it, or choose **Cancel** (or press **Esc**).
+
+Rotate with the toolbar buttons. All the markup tools and signing work on images too.
+
+To save, use **Export → Save as image…** to choose PNG, JPEG or WebP (and quality for JPEG and WebP), or **Save as PDF** to put the image on a PDF page.
+
+![Image editing](images/image-editing.png)
+
+## Saving and exporting
+
+Inkly never overwrites the original. **Ctrl+S** or **Export** saves a copy named `<name>-edited`.
+
+For PDFs, the **Export** menu offers:
+
+- **Save as PDF**: your pages are kept as they were, with your marks flattened on top.
+- **Save a smaller copy (flattened)**: turns each page into an image to shrink the file. It only helps scanned or image-heavy PDFs, the text is no longer selectable, and Inkly refuses and tells you if the result wouldn't be smaller.
+- **Save N selected pages**: exports only the pages selected in the sidebar.
+
+Password-protected PDFs are saved as a flattened copy.
+
+If you close a tab or quit with changes that haven't been exported, Inkly asks first.
+
+## Menus
+
+| Menu | Contents |
+|---|---|
+| **File** | Open, open the sample PDF, save as PDF or image, smaller copy, selected pages, close tab, exit. |
+| **Edit** | Undo, redo, delete the selected mark, select all pages, find. |
+| **View** | Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme. |
+| **Page** | Rotate, delete selected pages, insert pages, first / previous / next / last page. |
+| **Tools** | The markup toolbar and every tool, including **Sign…**. |
+| **Help** | Keyboard shortcuts and About. |
+
+![The Tools menu](images/menu-tools.png)
+
+## Keyboard and mouse shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Open a file | Ctrl+O |
+| Save | Ctrl+S |
+| Close the tab | Ctrl+W |
+| Find in the document | Ctrl+F |
+| Undo / redo | Ctrl+Z / Ctrl+Y |
+| Zoom in / out | Ctrl+= / Ctrl+− or Ctrl+mouse wheel |
+| Fit width | Ctrl+0 |
+| Next / previous page | PgDn / PgUp |
+| First / last page | Home / End |
+| Delete the selected mark or pages | Delete |
+| Deselect, or leave the current tool | Esc |
+| Select all pages (in the sidebar) | Ctrl+A |
+| Bold / italic / underline (while typing) | Ctrl+B / Ctrl+I / Ctrl+U |
+| Finish a text box | Ctrl+Enter |
+| Square or circle while drawing a shape | Hold Shift |
+
+## Themes
+
+Inkly follows your Windows light or dark setting. To force one, use **View → Theme**. The choice is remembered.
+
+![Dark theme](images/hero-dark.png)
+
+## Limits and FAQ
+
+**Is anything sent over the internet?** No. Files stay on your PC and Inkly has no account, telemetry or cloud features.
+
+**Why can't I edit my marks in another PDF app?** Marks are flattened into the exported PDF as an image layer. Keep the original and re-open it in Inkly if you need to change them.
+
+**Can I edit text that's already in the PDF?** No. Inkly adds marks on top of pages; it doesn't rewrite the PDF's own text.
+
+**"Fill form" doesn't fill my form's fields.** It places typed text on the page. It does not edit a PDF's own form fields.
+
+**My HEIC photo won't open.** HEIC isn't supported in this version. Convert it to JPG or PNG first.
+
+**Where are my saved signatures?** In the app's local storage on this device. They aren't uploaded or synced, and they are lost if the app's storage is cleared.
