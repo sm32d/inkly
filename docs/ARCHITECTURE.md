@@ -12,6 +12,7 @@ src/
   annot.ts            drawing, hit testing, moving, resizing, text layout for marks
   fmtbar.ts           floating text-format bar
 forms.ts           fillable PDF fields: read widgets, values, flattened drawing
+pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   colors.ts           colour picker
   sidebar.ts          thumbnails, contents, marks list, image adjust panel
   pdfdoc.ts           PDF open, search, outline, export and merge
@@ -64,7 +65,7 @@ Text editing uses a real `<textarea>` placed over the page, styled to match the 
 1. Copy each `PageRef`'s source page into a new document, in order, applying rotation.
 2. For pages with marks, draw them (`drawAnnots`) onto an offscreen canvas at 3 pixels per point, **un-rotated back to the page's native orientation**, and embed it as a PNG overlay on top of the page.
 
-The result keeps the original page content as vector data and flattens marks on top. A "smaller copy" instead rasterises whole pages to JPEG and is refused when it would not be smaller. Password-protected PDFs cannot be copied by pdf-lib, so they export as flattened copies.
+The result keeps the original page content as vector data. Marks are written by pdfannots.ts as real annotations (Highlight, Underline, Square, Circle, Ink, FreeText, Stamp) with appearance streams, each tagged with an /InklyMark entry holding the original mark; opening a file strips the tagged annotations (pdf.js would draw them twice) and restores them as editable marks, unless another app moved or edited them. "Locked in" export rasterises marks onto the page instead. Files are saved without object streams so the tag stays findable. A "smaller copy" instead rasterises whole pages to JPEG and is refused when it would not be smaller. Password-protected PDFs cannot be copied by pdf-lib, so they export as flattened copies.
 
 `imgdoc.ts` exports images through a canvas (PNG, JPEG or WebP), and can wrap the result in a one-page PDF.
 

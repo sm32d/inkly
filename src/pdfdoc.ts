@@ -5,6 +5,7 @@ import type { Doc, PageRef, Annot } from './types';
 import { uid } from './util';
 import { drawAnnots } from './annot';
 import { drawFormValues, type FormValues } from './forms';
+import { extractMarks, writeMarks } from './pdfannots';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 export { pdfjs };
@@ -41,8 +42,12 @@ async function pagesOf(srcIndex: number, pdf: pdfjs.PDFDocumentProxy): Promise<P
 }
 
 export async function openPdf(bytes: Uint8Array, name: string, askPassword: () => Promise<string | null>): Promise<Doc> {
+  // A file Inkly saved before: take its marks back as editable marks.
+  const prep = await extractMarks(bytes).catch(() => null);
+  if (prep) bytes = prep.bytes;
   const pdf = await loadPdf(bytes, askPassword);
   const pages = await pagesOf(0, pdf);
+  if (prep) pages.forEach((p, i) => (p.annots = prep.marks[i] ?? []));
   return {
     id: uid('d'), name, kind: 'pdf', srcs: [{ bytes, pdf, name }], pages,
     zoom: 1, fit: true, mode: 'cont', cur: 0, sel: [], dirty: false, exported: false, undo: [], redo: [],
@@ -51,10 +56,13 @@ export async function openPdf(bytes: Uint8Array, name: string, askPassword: () =
 
 /** Insert pages from another PDF at index (merge). Returns the new page refs. */
 export async function insertPdf(d: Doc, bytes: Uint8Array, name: string, at: number, askPassword: () => Promise<string | null>) {
+  const prep = await extractMarks(bytes).catch(() => null);
+  if (prep) bytes = prep.bytes;
   const pdf = await loadPdf(bytes, askPassword);
   const idx = d.srcs.length;
   d.srcs.push({ bytes, pdf, name });
   const pages = await pagesOf(idx, pdf);
+  if (prep) pages.forEach((p, i) => (p.annots = prep.marks[i] ?? []));
   d.pages.splice(at, 0, ...pages);
   return pages;
 }
@@ -190,7 +198,8 @@ function fillForm(sd: PDFDocument, src: number, vals: FormValues): boolean {
   return ok;
 }
 
-async function stampMarks(out: PDFDocument, page: PDFPage, p: PageRef) {
+async function stampMarks(out: PDFDocument, page: PDFPage, p: PageRef, locked: boolean) {
+  if (!locked) return writeMarks(out, page, p);
   const layer = annotLayer(p, p.annots, 3);
   if (!layer) return;
   const img = await out.embedPng(await toPng(layer));
@@ -199,11 +208,12 @@ async function stampMarks(out: PDFDocument, page: PDFPage, p: PageRef) {
 }
 
 /**
- * Vector-preserving export: pages are copied as-is, marks are flattened on top.
+ * Vector-preserving export: pages are copied as-is. Marks are written as real annotations that other apps and Inkly can\n * edit, or, when locked, burned into the page as a picture.
  * Typed form values are written into the PDF's real fields. The fields stay fillable when the page
  * list is unchanged; if pages were merged, reordered or dropped, the fields are flattened instead.
  */
-export async function exportPdf(d: Doc, pageUids?: string[]): Promise<Uint8Array> {
+export async function exportPdf(d: Doc, pageUids?: string[], opts: { locked?: boolean } = {}): Promise<Uint8Array> {
+  const locked = !!opts.locked;
   const unchanged =
     !pageUids && d.srcs.length === 1 && d.pages.length === d.srcs[0].pdf.numPages && d.pages.every((p, i) => p.src === 0 && p.num === i + 1);
   if (unchanged && hasValues(d, 0)) {
@@ -212,9 +222,9 @@ export async function exportPdf(d: Doc, pageUids?: string[]): Promise<Uint8Array
     for (let i = 0; i < d.pages.length; i++) {
       const page = sd.getPage(i);
       page.setRotation(degrees(totalRot(d.pages[i])));
-      await stampMarks(sd, page, d.pages[i]);
+      await stampMarks(sd, page, d.pages[i], locked);
     }
-    return sd.save();
+    return sd.save({ useObjectStreams: false });
   }
 
   const out = await PDFDocument.create();
@@ -237,9 +247,9 @@ export async function exportPdf(d: Doc, pageUids?: string[]): Promise<Uint8Array
     const [copied] = await out.copyPages(sd, [p.num - 1]);
     copied.setRotation(degrees(totalRot(p)));
     out.addPage(copied);
-    await stampMarks(out, copied, p);
+    await stampMarks(out, copied, p, locked);
   }
-  return out.save();
+  return out.save({ useObjectStreams: false });
 }
 
 /** Smaller file: every page is rendered to a JPEG. Text is no longer selectable. */

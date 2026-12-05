@@ -88,7 +88,7 @@ npx tauri build      # installer in src-tauri\target\release\bundle\nsis\
 - HEIC photos do not open in this version.
 - If you merge, reorder or drop pages, the form fields in the saved file are flattened into plain page content so they stay correct. With the page list unchanged, they stay fillable.
 - Signature fields and push buttons in a form are not filled by Inkly.
-- Marks are flattened into the exported PDF as an image layer, so other PDF apps cannot edit them.
+- Marks are saved as real PDF annotations (highlights, underlines, shapes, pen strokes, text, signatures), so other PDF apps show them and can edit them, and Inkly gets them back as editable marks when you open the saved file. Another app may restyle a mark it edited, and a mark it moved or changed is shown but is no longer editable in Inkly. "Save with marks locked in" burns them into the page instead.
 - Saves are copies named `-edited`; the original is never overwritten.
 
 ## Code signing

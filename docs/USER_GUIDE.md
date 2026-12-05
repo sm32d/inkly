@@ -154,7 +154,8 @@ Inkly never overwrites the original. **Ctrl+S** or **Export** saves a copy named
 
 For PDFs, the **Export** menu offers:
 
-- **Save as PDF**: your pages are kept as they were, with your marks flattened on top.
+- **Save as PDF**: your pages are kept as they were. Marks are saved as real PDF annotations, so other PDF apps can edit them, and Inkly lets you edit them again when you reopen the file.
+- **Save with marks locked in**: burns the marks into the page as a picture so nobody can move or remove them. Use it for a signed copy you send out.
 - **Save a smaller copy (flattened)**: turns each page into an image to shrink the file. It only helps scanned or image-heavy PDFs, the text is no longer selectable, and Inkly refuses and tells you if the result wouldn't be smaller.
 - **Save N selected pages**: exports only the pages selected in the sidebar.
 
@@ -205,7 +206,7 @@ Inkly follows your Windows light or dark setting. To force one, use **View → T
 
 **Is anything sent over the internet?** No. Files stay on your PC and Inkly has no account, telemetry or cloud features.
 
-**Why can't I edit my marks in another PDF app?** Marks are flattened into the exported PDF as an image layer. Keep the original and re-open it in Inkly if you need to change them.
+**Can I edit my marks after saving?** Yes. Save as PDF stores them as real annotations. Reopen the file in Inkly and they are editable again, and other PDF apps can edit them too. If another app moved or changed a mark, Inkly shows it but treats it as part of the page. Text outside the standard Latin fonts is saved as a picture in the annotation (still editable in Inkly), and other apps may restyle fonts a little. Use "Save with marks locked in" when nobody should be able to change them.
 
 **Can I edit text that's already in the PDF?** No. Inkly adds marks on top of pages; it doesn't rewrite the PDF's own text.
 

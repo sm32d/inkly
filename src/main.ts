@@ -546,6 +546,9 @@ async function signatureFromPhoto(): Promise<string | null> {
   src.width = w;
   src.height = hh;
   const sctx = src.getContext('2d', { willReadFrequently: true })!;
+  // Transparent PNGs (from signature makers) would read as solid black; lay them on white paper first.
+  sctx.fillStyle = '#fff';
+  sctx.fillRect(0, 0, w, hh);
   sctx.drawImage(bmp, 0, 0, w, hh);
   const px = sctx.getImageData(0, 0, w, hh).data;
   // Estimate the paper's brightness by heavy blur, so uneven phone-photo lighting doesn't matter.
@@ -705,7 +708,7 @@ const markExported = (d: Doc) => {
   emit('dirty');
 };
 
-async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean } = {}) {
+async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean; locked?: boolean } = {}) {
   const base = baseName(d.name);
   const bytes = await guard('Exporting', async () => {
     if (d.kind === 'image') return imageToPdf(d);
@@ -720,7 +723,7 @@ async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean } =
       return flat;
     }
     try {
-      return await exportPdf(d, opts.selected ? d.sel : undefined);
+      return await exportPdf(d, opts.selected ? d.sel : undefined, { locked: opts.locked });
     } catch (e: any) {
       if (/encrypt/i.test(String(e?.message))) {
         toast('This PDF is password protected, so it’s being saved as a flattened copy.');

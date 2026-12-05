@@ -17,7 +17,7 @@ export function getImg(src: string): HTMLImageElement | null {
 }
 
 export const FONT = '"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif';
-const LH = 1.28;
+export const LH = 1.28;
 
 export const FONTS: Record<FontId, { label: string; css: string }> = {
   sans: { label: 'Segoe UI', css: FONT },
