@@ -33,6 +33,8 @@ export interface Annot {
   bold?: boolean;
   italic?: boolean;
   ul?: boolean;
+  /** When true the box width is fixed (set by dragging) and text wraps inside it. */
+  wrap?: boolean;
   align?: 'left' | 'center' | 'right';
   rects?: R4[];
   pts?: P2[];

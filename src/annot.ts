@@ -48,13 +48,42 @@ export function bboxOfPts(pts: P2[]) {
 
 let scratch: CanvasRenderingContext2D | null = null;
 /** Measure a text annotation; returns size as fractions of a W x H page. */
-export function measureText(text: string, size: number, W: number, H: number, f: TextFmt = {}) {
+export function measureText(text: string, size: number, W: number, H: number, f: TextFmt = {}, wrapW?: number) {
   scratch ??= document.createElement('canvas').getContext('2d')!;
   const px = size * W;
   scratch.font = fontOf(f, px);
+  if (wrapW) {
+    const lines = wrapLines(text, wrapW * W - px * 0.2, scratch);
+    return { w: wrapW, h: (lines.length * px * LH + px * 0.1) / H };
+  }
   const lines = text.split('\n');
   const wpx = Math.max(...lines.map((l) => scratch!.measureText(l || ' ').width));
   return { w: (wpx + px * 0.2) / W, h: (lines.length * px * LH + px * 0.1) / H };
+}
+
+/** Greedy word wrap to maxPx using the context's current font; long words break by character. */
+export function wrapLines(text: string, maxPx: number, ctx: CanvasRenderingContext2D): string[] {
+  const out: string[] = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const word of para.split(/(?<= )/)) {
+      const trial = line + word;
+      if (line && ctx.measureText(trial.trimEnd()).width > maxPx) {
+        out.push(line.trimEnd());
+        line = '';
+      }
+      let rest = word;
+      while (ctx.measureText(rest.trimEnd()).width > maxPx && rest.length > 1) {
+        let n = rest.length - 1;
+        while (n > 1 && ctx.measureText(rest.slice(0, n)).width > maxPx) n--;
+        out.push(rest.slice(0, n));
+        rest = rest.slice(n);
+      }
+      line += rest;
+    }
+    out.push(line.trimEnd());
+  }
+  return out;
 }
 
 export function drawAnnots(
@@ -126,7 +155,7 @@ export function drawAnnots(
         ctx.font = fontOf(a, px);
         ctx.textBaseline = 'top';
         const inner = a.w * W - px * 0.2;
-        (a.text ?? '').split('\n').forEach((line, i) => {
+        (a.wrap ? wrapLines(a.text ?? '', inner, ctx) : (a.text ?? '').split('\n')).forEach((line, i) => {
           const lw = ctx.measureText(line).width;
           const off = a.align === 'center' ? (inner - lw) / 2 : a.align === 'right' ? inner - lw : 0;
           const x = a.x * W + px * 0.1 + off;
@@ -216,11 +245,10 @@ export function resizeTo(a: Annot, w: number, h: number, W: number, H: number) {
     a.w = w;
     a.h = (w * W * (a.ar ?? 0.3)) / H;
   } else if (a.type === 'text') {
-    const k = h / a.h;
-    a.size = Math.max(0.008, a.size * k);
-    const m = measureText(a.text ?? '', a.size, W, H, a);
-    a.w = m.w;
-    a.h = m.h;
+    // Dragging the handle sets the box width; text wraps inside it and the height follows.
+    a.wrap = true;
+    a.w = Math.max(w, (a.size * W * 2) / W);
+    a.h = measureText(a.text ?? '', a.size, W, H, a, a.w).h;
   } else {
     a.w = w;
     a.h = h;

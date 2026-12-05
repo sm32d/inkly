@@ -44,6 +44,8 @@ class PageView {
     this.slot.append(this.wrap);
     this.wrap.addEventListener('pointerdown', (e) => this.down(e));
     this.wrap.addEventListener('dblclick', (e) => this.dbl(e));
+    this.wrap.addEventListener('pointermove', (e) => this.hover(e));
+    this.wrap.addEventListener('pointerleave', () => delete this.wrap.dataset.hover);
     io.observe(this.slot);
   }
 
@@ -159,6 +161,24 @@ class PageView {
     return { color, stroke: type === 'ul' ? 0.0022 : app.strokeW, size: app.tool === 'form' ? 0.0185 : app.txt.size };
   }
 
+  /** Cursor feedback: grab over a movable mark, a resize cursor over its handle. */
+  hover(e: PointerEvent) {
+    if (app.tool !== 'select' || e.buttons || (e.target as HTMLElement).closest('textarea,.fmtbar,.crop')) {
+      delete this.wrap.dataset.hover;
+      return;
+    }
+    const { fx, fy, W, H } = this.coords(e);
+    const cur = app.selAnnot?.uid === this.p.uid ? this.p.annots.find((a) => a.id === app.selAnnot!.id) : undefined;
+    let state = '';
+    if (cur && canResize(cur)) {
+      const r = this.wrap.getBoundingClientRect();
+      if (Math.abs(e.clientX - r.left - ((cur.x + cur.w) * W + 4)) < 9 && Math.abs(e.clientY - r.top - ((cur.y + cur.h) * H + 4)) < 9) state = 'resize';
+    }
+    if (!state && this.p.annots.some((a) => hit(a, fx, fy, W, H))) state = 'move';
+    if (state) this.wrap.dataset.hover = state;
+    else delete this.wrap.dataset.hover;
+  }
+
   down(e: PointerEvent) {
     const d = app.active;
     if (!d || e.button !== 0 || (e.target as HTMLElement).closest('textarea,.crop,.fmtbar')) return;
@@ -212,6 +232,7 @@ class PageView {
       if (!started) {
         if (Math.hypot(m.clientX - sx, m.clientY - sy) < 3) return;
         started = true;
+        document.body.dataset.drag = mode;
         d.undo.push({ pages: clonePages(d.pages), img: d.img ? { ...d.img } : undefined });
         d.redo.length = 0;
       }
@@ -226,6 +247,7 @@ class PageView {
     const up = () => {
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
+      delete document.body.dataset.drag;
       if (started) {
         d.dirty = true;
         d.exported = false;
@@ -323,7 +345,7 @@ class PageView {
           const { W: w, H: hh } = this.size();
           edit(d, () => {
             Object.assign(live, patch);
-            const m = measureText(live.text ?? '', live.size, w, hh, live);
+            const m = measureText(live.text ?? '', live.size, w, hh, live, live.wrap ? live.w : undefined);
             live.w = m.w;
             live.h = m.h;
           });
@@ -384,6 +406,12 @@ class PageView {
     const fit = () => {
       const px = f.size * W;
       ta.style.height = 'auto';
+      if (existing?.wrap) {
+        // Fixed-width box: wrap inside it and grow downward.
+        Object.assign(ta.style, { whiteSpace: 'pre-wrap', overflowWrap: 'break-word', width: `${existing.w * W}px`, minWidth: '0' });
+        ta.style.height = `${ta.scrollHeight}px`;
+        return;
+      }
       ta.style.height = `${ta.scrollHeight}px`;
       ta.style.width = `${Math.max(px * 4, ta.scrollWidth)}px`;
     };
@@ -407,7 +435,7 @@ class PageView {
       const text = ta.value.replace(/\s+$/, '');
       const fm = { font: f.font, bold: f.bold, italic: f.italic, ul: f.ul, align: f.align, color: f.color, size: f.size };
       if (commit && text) {
-        const m = measureText(text, f.size, W, H, fm);
+        const m = measureText(text, f.size, W, H, fm, existing?.wrap ? existing.w : undefined);
         if (existing) edit(d, () => Object.assign(existing, fm, { text, w: m.w, h: m.h }));
         else {
           const a: Annot = { id: uid('a'), type: 'text', x: fx, y: fy, w: m.w, h: m.h, stroke: base.stroke, text, ...fm };
@@ -423,7 +451,8 @@ class PageView {
     ta.addEventListener('input', fit);
     ta.addEventListener('blur', (ev) => {
       // Moving into the format bar (font list, size box) must not end the edit.
-      if (bar.el.contains(ev.relatedTarget as Node | null)) return;
+      const to = ev.relatedTarget as HTMLElement | null;
+      if (bar.el.contains(to) || to?.closest?.('.colorpop')) return;
       finish(true);
     });
     ta.addEventListener('keydown', (ev) => {

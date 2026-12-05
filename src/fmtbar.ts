@@ -1,5 +1,6 @@
 // Floating text-format bar shown while editing a text box or when one is selected.
 import { FONTS } from './annot';
+import { openColorPicker } from './colors';
 import type { Fmt, FontId } from './types';
 import { h } from './util';
 
@@ -96,6 +97,18 @@ export function createFmtBar(t: FmtTarget) {
     }, 'fb-sw'),
   );
   sw.forEach((b, i) => (b.style.background = COLORS[i][0]));
+  const more: HTMLButtonElement = btn(
+    'More colours',
+    '',
+    () =>
+      openColorPicker(more, t.get().color, (c) => {
+        t.set({ color: c });
+        sync();
+        t.refocus?.();
+      }),
+    'fb-sw more',
+  );
+  sw.push(more);
 
   const sep = () => h('span', { class: 'fb-sep', 'aria-hidden': 'true' });
   el.append(
@@ -121,7 +134,9 @@ export function createFmtBar(t: FmtTarget) {
     bI.setAttribute('aria-pressed', String(s.italic));
     bU.setAttribute('aria-pressed', String(s.ul));
     (['left', 'center', 'right'] as const).forEach((k, i) => al[i].setAttribute('aria-pressed', String(s.align === k)));
-    sw.forEach((b, i) => b.setAttribute('aria-pressed', String(COLORS[i][0].toLowerCase() === s.color.toLowerCase())));
+    const known = COLORS.some(([c]) => c.toLowerCase() === s.color.toLowerCase());
+    sw.forEach((b, i) => b.setAttribute('aria-pressed', String(i < COLORS.length ? COLORS[i][0].toLowerCase() === s.color.toLowerCase() : !known)));
+    more.title = known ? 'More colours' : `More colours (current ${s.color.toUpperCase()})`;
   }
   sync();
   return { el, sync, toggle };

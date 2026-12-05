@@ -3,6 +3,7 @@ import { app, activate, edit, emit, loadSigs, on, redo, saveSigs, setTool, undo 
 import type { Doc, Tool } from './types';
 import { $, baseName, dialog, h, saveBlob, toast } from './util';
 import { ic } from './icons';
+import { openColorPicker } from './colors';
 import { exportFlattened, exportPdf, insertPdf, openPdf, searchDoc } from './pdfdoc';
 import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
 import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
@@ -344,7 +345,7 @@ function syncTools() {
   document.querySelectorAll<HTMLElement>('.tool').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === app.tool)));
   renderStyles();
   const shapeBtn = document.querySelector<HTMLElement>('[data-tool="shape"]')!;
-  shapeBtn.innerHTML = `${ic(app.shape === 'rect' ? 'shape' : 'shape')}<span>${app.shape === 'rect' ? 'Rectangle' : 'Ellipse'}</span>${ic('chevron', 14)}`;
+  shapeBtn.innerHTML = `${ic(app.shape === 'rect' ? 'shape' : 'shape')}<span>${app.shape === 'rect' ? 'Rectangle' : 'Ellipse'}</span><span class="chev" role="button" aria-label="Choose shape" title="Choose shape">${ic('chevron', 14)}</span>`;
   const signBtn = document.querySelector<HTMLElement>('[data-tool="sign"]')!;
   signBtn.innerHTML = `${ic('sign')}<span>Sign</span>${ic('chevron', 14)}`;
 }
@@ -364,29 +365,21 @@ function renderStyles() {
   widths.hidden = !(app.tool === 'shape' || app.tool === 'pen');
   const list = hl ? HLCOLORS : COLORS;
   const cur = hl ? app.hlColor : app.color;
-  styles.replaceChildren(
-    ...list.map((c) =>
-      h('button', {
-        class: 'sw',
-        type: 'button',
-        role: 'radio',
-        'aria-checked': String(c === cur),
-        'aria-label': NAMES[c],
-        title: NAMES[c],
-        style: { background: c },
-        onclick: () => {
-          if (hl) app.hlColor = c;
-          else app.color = c;
-          // Also recolour the selected mark, as in Preview.
-          const s = app.selAnnot;
-          const d = app.active;
-          const a = s && d?.pages.find((p) => p.uid === s.uid)?.annots.find((x) => x.id === s.id);
-          if (d && a && a.type !== 'sig' && a.color !== c) edit(d, () => (a.color = c));
-          emit('style');
-        },
-      }),
-    ),
-  );
+  const applyColor = (c: string) => {
+    if (hl) app.hlColor = c;
+    else app.color = c;
+    // Also recolour the selected mark, as in Preview.
+    const s = app.selAnnot;
+    const d = app.active;
+    const a = s && d?.pages.find((p) => p.uid === s.uid)?.annots.find((x) => x.id === s.id);
+    if (d && a && a.type !== 'sig' && a.color !== c) edit(d, () => (a.color = c));
+    emit('style');
+  };
+  const custom = !list.some((c) => c.toLowerCase() === cur.toLowerCase());
+  const swatch = (c: string, name: string) =>
+    h('button', { class: 'sw', type: 'button', role: 'radio', 'aria-checked': String(c.toLowerCase() === cur.toLowerCase()), 'aria-label': name, title: name, style: { background: c }, onclick: () => applyColor(c) });
+  const more = h('button', { class: 'sw more', type: 'button', 'aria-label': 'More colours', title: 'More colours', onclick: () => openColorPicker(more, cur, applyColor) });
+  styles.replaceChildren(...list.map((c) => swatch(c, NAMES[c])), ...(custom ? [swatch(cur, `Custom ${cur.toUpperCase()}`)] : []), more);
   widths.replaceChildren(
     ...[0.0022, 0.0035, 0.0065].map((w, i) =>
       h(
@@ -410,9 +403,11 @@ function renderStyles() {
 }
 
 document.querySelectorAll<HTMLElement>('.tool').forEach((b) => {
-  b.addEventListener('click', () => {
+  b.addEventListener('click', (ev) => {
     const t = b.dataset.tool as Tool;
     if (t === 'shape') {
+      // The tool itself selects on click; only the arrow opens the shape list.
+      if (!(ev.target as HTMLElement).closest('.chev')) return setTool(app.tool === 'shape' ? 'select' : 'shape');
       return popover(b, (close) =>
         menu(
           [
@@ -447,6 +442,7 @@ function signMenu(anchor: HTMLElement) {
       wrap.append(h('hr'));
     }
     wrap.append(
+      h('button', { type: 'button', role: 'menuitem', onclick: async () => { close(); const s = await signatureFromPhoto(); if (s) { saveSigs([s, ...loadSigs()]); setTool('sign'); app.armedSig = s; toast('Click on the page where it should go.'); } } }, h('span', { class: 'mi', html: ic('image', 16) }), h('span', { class: 'ml' }, 'Use a photo of your signature…')),
       h('button', { type: 'button', role: 'menuitem', onclick: async () => { close(); const s = await signaturePad(); if (s) { saveSigs([s, ...loadSigs()]); setTool('sign'); app.armedSig = s; toast('Click on the page where it should go.'); } } }, h('span', { class: 'mi', html: ic('plus', 16) }), h('span', { class: 'ml' }, 'Create a signature…')),
     );
     return wrap;
@@ -495,20 +491,108 @@ async function signaturePad(): Promise<string | null> {
     { label: 'Use signature', value: 'ok', primary: true },
   ]);
   if (r !== 'ok' || !any) return null;
-  const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
-  let x1 = cv.width, y1 = cv.height, x2 = 0, y2 = 0;
+  return trimToInk(cv);
+}
+
+/** Crop a transparent canvas to its visible ink and return it as a PNG data URL. */
+function trimToInk(cv: HTMLCanvasElement, pad = 8): string | null {
+  const data = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
+  let x1 = cv.width, y1 = cv.height, x2 = -1, y2 = -1;
   for (let y = 0; y < cv.height; y++)
     for (let x = 0; x < cv.width; x++)
       if (data[(y * cv.width + x) * 4 + 3] > 8) {
         x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y);
       }
-  const pad = 8;
+  if (x2 < 0) return null;
   x1 = Math.max(0, x1 - pad); y1 = Math.max(0, y1 - pad); x2 = Math.min(cv.width, x2 + pad); y2 = Math.min(cv.height, y2 + pad);
   const out = document.createElement('canvas');
   out.width = x2 - x1;
   out.height = y2 - y1;
   out.getContext('2d')!.drawImage(cv, x1, y1, out.width, out.height, 0, 0, out.width, out.height);
   return out.toDataURL('image/png');
+}
+
+function pickImage(): Promise<File | null> {
+  return new Promise((res) => {
+    const inp = h('input', { type: 'file', accept: 'image/*' }) as HTMLInputElement;
+    inp.addEventListener('change', () => res(inp.files?.[0] ?? null));
+    inp.addEventListener('cancel', () => res(null));
+    inp.click();
+  });
+}
+
+/** Turn a photo of a signature on paper into a transparent signature. */
+async function signatureFromPhoto(): Promise<string | null> {
+  const file = await pickImage();
+  if (!file) return null;
+  let bmp: ImageBitmap;
+  try {
+    bmp = await createImageBitmap(file);
+  } catch {
+    toast('That image couldn’t be read.', 'error');
+    return null;
+  }
+  const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k));
+  const hh = Math.max(1, Math.round(bmp.height * k));
+  const src = document.createElement('canvas');
+  src.width = w;
+  src.height = hh;
+  const sctx = src.getContext('2d', { willReadFrequently: true })!;
+  sctx.drawImage(bmp, 0, 0, w, hh);
+  const px = sctx.getImageData(0, 0, w, hh).data;
+  // Estimate the paper's brightness by heavy blur, so uneven phone-photo lighting doesn't matter.
+  const bg = document.createElement('canvas');
+  bg.width = w;
+  bg.height = hh;
+  const bctx = bg.getContext('2d', { willReadFrequently: true })!;
+  bctx.filter = `blur(${Math.round(Math.max(w, hh) / 18)}px)`;
+  bctx.drawImage(src, 0, 0);
+  const bpx = bctx.getImageData(0, 0, w, hh).data;
+  const lum = (d: Uint8ClampedArray, i: number) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = hh;
+  const octx = out.getContext('2d')!;
+  const render = (thr: number) => {
+    const img = octx.createImageData(w, hh);
+    for (let i = 0; i < px.length; i += 4) {
+      const rel = lum(px, i) / Math.max(40, lum(bpx, i));
+      const a = Math.max(0, Math.min(1, (thr - rel) / 0.14));
+      img.data[i] = 0x14;
+      img.data[i + 1] = 0x21;
+      img.data[i + 2] = 0x3d;
+      img.data[i + 3] = Math.round(a * 255);
+    }
+    octx.putImageData(img, 0, 0);
+  };
+  const slider = h('input', { type: 'range', min: 50, max: 95, value: 80, 'aria-label': 'Ink sensitivity' }) as HTMLInputElement;
+  const prev = h('canvas', { class: 'photoprev', width: w, height: hh, 'aria-label': 'Signature preview' }) as HTMLCanvasElement;
+  const paint = () => {
+    render(Number(slider.value) / 100);
+    const c = prev.getContext('2d')!;
+    c.clearRect(0, 0, w, hh);
+    c.drawImage(out, 0, 0);
+  };
+  slider.addEventListener('input', paint);
+  paint();
+  const body = h(
+    'div',
+    { class: 'padwrap' },
+    h('p', {}, 'Sign on plain white paper in good light and photograph it straight on. Adjust until the ink is clean.'),
+    h('div', { class: 'padbox photobox' }, prev),
+    h('label', { class: 'fld' }, h('span', { class: 'lab' }, 'Ink sensitivity'), slider),
+  );
+  const r = await dialog('Signature from a photo', body, [
+    { label: 'Cancel', value: 'cancel' },
+    { label: 'Use signature', value: 'ok', primary: true },
+  ]);
+  if (r !== 'ok') return null;
+  render(Number(slider.value) / 100);
+  const data = trimToInk(out);
+  if (!data) toast('No ink was found. Try raising the sensitivity.', 'error');
+  return data;
 }
 
 /* ---------- zoom, view, rotate, undo ---------- */
