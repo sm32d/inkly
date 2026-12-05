@@ -1,0 +1,22 @@
+{
+  "format": "inkly-theme",
+  "version": 1,
+  "id": "high-contrast-light",
+  "name": "High contrast light",
+  "author": "Inkly",
+  "base": "light",
+  "vars": {
+    "mica": "#ffffff",
+    "panel": "#ffffff",
+    "pop": "#ffffff",
+    "ink": "#000000",
+    "muted": "#2b2b2b",
+    "line": "#000000",
+    "hover": "#e8e8e8",
+    "acc": "#0b3d91",
+    "acc-ink": "#0b3d91",
+    "on-acc": "#ffffff",
+    "tint": "#dbe6fb",
+    "danger": "#9b0000"
+  }
+}

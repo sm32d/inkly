@@ -30,7 +30,7 @@ npm run dev         # web version with hot reload, http://localhost:5173
 npx tauri dev       # desktop window with hot reload (starts the dev server for you)
 ```
 
-Open `http://localhost:5173/?sample=pdf` or `?sample=image` to start with a built-in sample. Add `-light` (for example `?sample=pdf-light`) or `?theme=light` to force the light theme.
+Open `http://localhost:5173/?sample=pdf` or `?sample=image` to start with a built-in sample. Add `-light` (for example `?sample=pdf-light`) or `?theme=light` to force the light theme. `-black` and `?theme=black` force pure black.
 
 ## Checks
 

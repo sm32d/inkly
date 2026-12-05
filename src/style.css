@@ -57,6 +57,24 @@
   color-scheme: dark;
 }
 
+/* Pure black: OLED-friendly chrome. The document page keeps its paper colour. */
+:root[data-theme='black'] {
+  --mica: #000000;
+  --panel: #000000;
+  --pop: #0b0b0b;
+  --ink: #ececec;
+  --muted: #a0a8a5;
+  --line: #262a29;
+  --hover: #171a19;
+  --acc: #3fbfa8;
+  --acc-ink: #8fe3d1;
+  --on-acc: #04201a;
+  --tint: #0d2622;
+  --danger: #ff8a80;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+
 /* ---- menu bar ---- */
 .menubar {
   display: flex;
@@ -1239,6 +1257,23 @@ select:disabled {
   flex-direction: column;
   gap: 12px;
 }
+.theme-list {
+  display: grid;
+  gap: 8px;
+  min-width: 320px;
+}
+.theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.theme-row span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dlg-body p {
   color: var(--muted);
 }
@@ -1321,9 +1356,13 @@ select:disabled {
   color: #fff;
 }
 @media (prefers-color-scheme: dark) {
-  .toast.error {
+  :root:not([data-theme='light']) .toast.error {
     color: #1a0705;
   }
+}
+:root[data-theme='dark'] .toast.error,
+:root[data-theme='black'] .toast.error {
+  color: #1a0705;
 }
 .toast.out {
   opacity: 0;

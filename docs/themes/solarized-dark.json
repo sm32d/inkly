@@ -1,0 +1,22 @@
+{
+  "format": "inkly-theme",
+  "version": 1,
+  "id": "solarized-dark",
+  "name": "Solarized dark",
+  "author": "Inkly",
+  "base": "dark",
+  "vars": {
+    "mica": "#002b36",
+    "panel": "#073642",
+    "pop": "#0a4352",
+    "ink": "#eee8d5",
+    "muted": "#93a1a1",
+    "line": "#1d5a68",
+    "hover": "#0d4a5a",
+    "acc": "#2aa198",
+    "acc-ink": "#5fd0c6",
+    "on-acc": "#002b36",
+    "tint": "#0d4a5a",
+    "danger": "#ff8f86"
+  }
+}

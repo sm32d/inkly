@@ -12,6 +12,7 @@ import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, re
 import { deletePages, hooks, initSidebar, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
 import { samplePdf, sampleImage } from './sample';
 import { guardClose, launchFiles, mountWindowControls, openExternal, quitApp } from './native';
+import { BUILT_INS, applyTheme, curTheme, exportThemeBlob, installedThemes, installThemeFile, removeTheme, savedTheme } from './themes';
 import iconUrl from '../app-icon.svg?url';
 
 /* ---------- static icons ---------- */
@@ -234,7 +235,10 @@ window.addEventListener('drop', (e) => {
   e.preventDefault();
   dragDepth = 0;
   veil.hidden = true;
-  const files = Array.from(e.dataTransfer?.files ?? []);
+  const all = Array.from(e.dataTransfer?.files ?? []);
+  const isTheme = (f: File) => /\.json$/i.test(f.name);
+  const files = all.filter((f) => !isTheme(f));
+  if (all.some(isTheme)) void installThemes(all.filter(isTheme));
   if (files.length && !(e.target as HTMLElement).closest?.('.thumbs')) void openFiles(files);
 });
 
@@ -812,25 +816,38 @@ const useTool = (t: Tool) => () => {
   if (!markupOn()) setMarkup(true);
   setTool(t);
 };
-type Theme = 'system' | 'light' | 'dark';
-const THEME_KEY = 'inkly.theme';
-function applyTheme(t: Theme) {
-  if (t === 'system') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = t;
-  try {
-    localStorage.setItem(THEME_KEY, t);
-  } catch {
-    /* storage may be unavailable */
+const themeFile = h('input', { type: 'file', accept: '.json,application/json', hidden: '' }) as HTMLInputElement;
+document.body.append(themeFile);
+themeFile.addEventListener('change', () => {
+  void installThemes(Array.from(themeFile.files ?? []));
+  themeFile.value = '';
+});
+async function installThemes(files: File[]) {
+  for (const f of files) {
+    try {
+      const { theme, warnings } = await installThemeFile(f);
+      applyTheme(theme.id);
+      toast(`Installed theme “${theme.name}”.${warnings.length ? ' ' + warnings[0] : ''}`, 'info');
+    } catch (e: any) {
+      toast(`Couldn’t install ${f.name}: ${e?.message ?? e}`, 'error');
+    }
   }
 }
-const savedTheme = (): Theme => {
-  try {
-    return (localStorage.getItem(THEME_KEY) as Theme) || 'system';
-  } catch {
-    return 'system';
+async function manageThemes() {
+  const list = installedThemes();
+  const body = h('div', { class: 'theme-list' });
+  if (!list.length) body.append(h('p', {}, 'No custom themes installed. Use View → Themes → Install theme file…'));
+  for (const t of list) {
+    body.append(
+      h('div', { class: 'theme-row' },
+        h('span', {}, `${t.name}${t.author ? ` · ${t.author}` : ''}`),
+        h('button', { class: 'btn', type: 'button', onclick: () => void saveBlob(exportThemeBlob(t), `${t.id}.json`) }, 'Export'),
+        h('button', { class: 'btn danger', type: 'button', onclick: (e: Event) => { removeTheme(t.id); (e.currentTarget as HTMLElement).closest('.theme-row')?.remove(); } }, 'Remove'),
+      ),
+    );
   }
-};
-const curTheme = () => document.documentElement.dataset.theme ?? 'system';
+  await dialog('Manage themes', body, [{ label: 'Close', value: 'ok', primary: true }]);
+}
 
 async function shortcutsDialog() {
   const rows: [string, string][] = [
@@ -946,9 +963,10 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: 'Continuous scroll', checked: d?.mode === 'cont', disabled: !pdf, run: () => setMode('cont') },
         { label: 'One page at a time', checked: d?.mode === 'single', disabled: !pdf, run: () => setMode('single') },
         { label: '', sep: true },
-        { label: 'Theme: match Windows', checked: curTheme() === 'system', run: () => applyTheme('system') },
-        { label: 'Theme: light', checked: curTheme() === 'light', run: () => applyTheme('light') },
-        { label: 'Theme: dark', checked: curTheme() === 'dark', run: () => applyTheme('dark') },
+        ...BUILT_INS.map((b) => ({ label: `Theme: ${b.label.toLowerCase()}`, checked: curTheme() === b.id, run: () => applyTheme(b.id) })),
+        ...installedThemes().map((t) => ({ label: `Theme: ${t.name}`, checked: curTheme() === t.id, run: () => applyTheme(t.id) })),
+        { label: 'Install theme file…', run: () => themeFile.click() },
+        { label: 'Manage themes…', run: () => void manageThemes() },
       ],
     },
     {
@@ -1090,5 +1108,6 @@ void launchFiles().then((fs) => { if (fs.length) void openFiles(fs); }).catch((e
 const qs = new URLSearchParams(location.search);
 const sample = qs.get('sample') ?? '';
 if (qs.get('theme') === 'light' || sample.endsWith('-light')) document.documentElement.dataset.theme = 'light';
+else if (qs.get('theme') === 'black' || sample.endsWith('-black')) document.documentElement.dataset.theme = 'black';
 if (sample.startsWith('pdf')) $('#empty-sample-pdf').click();
 else if (sample.startsWith('image')) $('#empty-sample-img').click();

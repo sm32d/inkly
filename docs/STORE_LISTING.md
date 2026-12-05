@@ -24,7 +24,7 @@ Inkly has no ads, no tracking and no telemetry. It is free and open source under
 - Fill in real PDF form fields in place
 - Reorder, rotate, delete, merge and export pages
 - Edit images: adjust, crop, rotate, resize and convert
-- Light and dark themes with keyboard shortcuts
+- Light, dark and pure black themes, plus installable community themes, with keyboard shortcuts
 - Works fully offline; no account, ads or telemetry
 
 ## What's new in this version
