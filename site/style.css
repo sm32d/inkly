@@ -289,3 +289,6 @@ code{font-family:var(--mono);font-size:.88em}
 .ledger-rows div:last-child{border-bottom:0}
 .ledger-rows dt{font:650 clamp(1.1rem,1.8vw,1.5rem)/1.2 var(--display);letter-spacing:-.01em;color:var(--pg-ink)}
 .ledger-rows dd{font-size:clamp(1.1rem,1.8vw,1.5rem);color:var(--pg-green-ink);font-weight:600;margin:0}.smp{font:600 .7rem/1 var(--mono);color:var(--pg-muted);margin-left:8px;text-transform:uppercase;letter-spacing:.06em}
+
+/* stack the long-sheet entries on narrow screens (must follow the base .entry rules) */
+@media (max-width:980px){.entry-b,.entry.flip .entry-b{grid-template-columns:1fr}.entry.flip .entry-t{order:0}}
