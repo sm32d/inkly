@@ -835,7 +835,7 @@ async function shortcutsDialog() {
 async function aboutDialog() {
   await dialog(
     'About Inkly',
-    h('div', {}, h('p', {}, 'Inkly 0.1.0'), h('p', { class: 'hint' }, 'A fast, private PDF and image viewer and editor for Windows. Files never leave this PC.')),
+    h('div', {}, h('p', {}, 'Inkly 0.1.0'), h('p', { class: 'hint' }, 'A fast, private PDF and image viewer and editor for Windows. Files never leave this PC.'), h('p', { class: 'hint' }, 'Made by SuMe · sume.uk')),
     [{ label: 'Close', value: 'ok', primary: true }],
   );
 }

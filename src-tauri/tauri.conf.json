@@ -30,7 +30,24 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "publisher": "SuMe",
+    "homepage": "https://sume.uk",
+    "copyright": "Copyright © 2026 SuMe. Licensed under the GNU GPL v3.",
+    "category": "Productivity",
+    "licenseFile": "../LICENSE",
     "shortDescription": "A fast, private PDF and image viewer-editor.",
+    "longDescription": "Inkly opens PDFs and images, marks them up, signs them and edits their pages, all on your PC. Files never leave your computer.",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/sidebar.bmp",
+        "headerImage": "installer/header.bmp",
+        "displayLanguageSelector": false,
+        "languages": ["English"],
+        "startMenuFolder": "Inkly"
+      }
+    },
     "fileAssociations": [
       { "ext": ["pdf"], "name": "PDF document", "mimeType": "application/pdf", "role": "Editor" },
       { "ext": ["png", "jpg", "jpeg", "webp", "gif", "bmp"], "name": "Image", "role": "Editor" }
