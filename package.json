@@ -1,0 +1,22 @@
+{
+  "name": "inkly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A fast, private PDF and image viewer-editor for Windows.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "4.10.38"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.1"
+  }
+}

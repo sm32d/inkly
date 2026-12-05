@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T06:30:12Z",
+  "title": "Design System: Inkly",
+  "extensions": {
+    "colorMeta": {
+      "security-green": { "role": "primary", "displayName": "Security Green", "canonical": "#17806e", "tonalRamp": ["#062a24", "#0b4f43", "#0f6657", "#17806e", "#3fa592", "#74c4b4", "#b4e2d8", "#e1f1ec"] },
+      "security-green-dark": { "role": "primary", "displayName": "Security Green (dark theme)", "canonical": "#3fbfa8", "tonalRamp": ["#04201a", "#0f4a3f", "#1b6f5f", "#2a9a85", "#3fbfa8", "#6fd5c2", "#8fe3d1", "#c9f2e9"] },
+      "security-green-ink": { "role": "secondary", "displayName": "Deep Security Green", "canonical": "#0b4f43", "tonalRamp": ["#04201a", "#073a31", "#0b4f43", "#106a59", "#17806e", "#4aa595", "#93cfc3", "#d3ece6"] },
+      "green-tint": { "role": "secondary", "displayName": "Green Tint", "canonical": "#e1f1ec", "tonalRamp": ["#1b3a33", "#2c5f53", "#4d8a7c", "#84b5a9", "#b4d6cd", "#cde7e0", "#e1f1ec", "#f0f8f5"] },
+      "ink": { "role": "neutral", "displayName": "Ink Green-Black", "canonical": "#10211d", "tonalRamp": ["#10211d", "#1d332e", "#2f4943", "#4b5e58", "#6f817b", "#9db3ac", "#c3d4cf", "#e5f1ed"] },
+      "mica": { "role": "neutral", "displayName": "Mica Ground", "canonical": "#dfe9e6", "tonalRamp": ["#0e1815", "#15221e", "#2b3f39", "#8fa39d", "#c3d4cf", "#dfe9e6", "#e6efec", "#f3f8f6"] },
+      "panel": { "role": "neutral", "displayName": "Panel", "canonical": "#f3f8f6", "tonalRamp": ["#15221e", "#2b3f39", "#9db3ac", "#c3d4cf", "#dfe9e6", "#e6efec", "#f3f8f6", "#fbfdfc"] },
+      "page": { "role": "neutral", "displayName": "Security Paper", "canonical": "#fbfdfc", "tonalRamp": ["#1a2a25", "#4b5e58", "#9db3ac", "#c3d4cf", "#e6efec", "#f3f8f6", "#fbfdfc", "#ffffff"] },
+      "danger": { "role": "tertiary", "displayName": "Danger Red", "canonical": "#b3261e", "tonalRamp": ["#3a0a07", "#6b1611", "#8f1f19", "#b3261e", "#d3544c", "#ff8a80", "#ffc2bd", "#ffe8e6"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Empty-state heading only." },
+      "title": { "displayName": "Title", "purpose": "Dialog headings." },
+      "body": { "displayName": "Body", "purpose": "Dialog and empty-state copy in muted ink." },
+      "control": { "displayName": "Control", "purpose": "Buttons, tabs, menu rows, tool labels, fields." },
+      "label": { "displayName": "Label", "purpose": "Sidebar section headings and hints." },
+      "readout": { "displayName": "Readout", "purpose": "Tracked Cascadia Mono for zoom, dimensions, page numbers and stamps." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 8px 28px rgba(8, 30, 25, 0.18), 0 1px 3px rgba(8, 30, 25, 0.12)", "purpose": "Popovers, dialogs, toasts, crop bar, thumbnail action pill. Darker in dark theme." },
+      { "name": "paper", "value": "0 2px 14px rgba(8, 30, 25, 0.22), 0 0 0 1px rgba(8, 30, 25, 0.06)", "purpose": "The page on the stage." },
+      { "name": "thumb", "value": "0 1px 3px rgba(0, 0, 0, 0.18)", "purpose": "Mini page thumbnails." },
+      { "name": "raised-segment", "value": "0 1px 2px rgba(0, 0, 0, 0.15)", "purpose": "Selected segmented-control button." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Popover rise, toast rise, stamp landing." },
+      { "name": "state", "value": "0.12s", "purpose": "Background and border color transitions on controls." },
+      { "name": "stamp-land", "value": "0.38s", "purpose": "Stamp chip scales down from 1.6x into place." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "900px" },
+      { "name": "compact", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid-green action per view (Export).",
+      "html": "<button class=\"ds-btn-pri\">Export</button>",
+      "css": ".ds-btn-pri { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:32px; padding:0 12px; border:1px solid transparent; border-radius:6px; background:var(--acc,#17806e); color:var(--on-acc,#fff); font:600 13px/1.4 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; cursor:pointer; transition:background-color .12s; } .ds-btn-pri:hover { background:color-mix(in srgb, var(--acc,#17806e) 88%, #000); } .ds-btn-pri:focus-visible { outline:2px solid var(--acc,#17806e); outline-offset:2px; border-radius:4px; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Quiet command-bar button; transparent until hovered.",
+      "html": "<button class=\"ds-btn\">Markup</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; gap:7px; height:32px; padding:0 12px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--ink,#10211d); font:13px/1.4 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; cursor:pointer; transition:background-color .12s; } .ds-btn:hover { background:var(--hover,#e6efec); } .ds-btn:focus-visible { outline:2px solid var(--acc,#17806e); outline-offset:2px; border-radius:4px; }"
+    },
+    {
+      "name": "Markup Tool (active)",
+      "kind": "button",
+      "refersTo": "tool-active",
+      "description": "Pressed tool: green-tint fill, inset 2px green outline, deep-green label.",
+      "html": "<button class=\"ds-tool\" aria-pressed=\"true\">Sign</button>",
+      "css": ".ds-tool { height:34px; padding:0 11px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--ink,#10211d); font:13px/1.4 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; cursor:pointer; transition:background-color .12s; } .ds-tool:hover { background:var(--hover,#e6efec); } .ds-tool[aria-pressed='true'] { background:var(--tint,#e1f1ec); color:var(--acc-ink,#0b4f43); outline:2px solid var(--acc,#17806e); outline-offset:-2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "32px field on Pop with a Line border; turns green on focus.",
+      "html": "<label class=\"ds-search\"><input placeholder=\"Search\" /><span class=\"ds-count\">0 of 0</span></label>",
+      "css": ".ds-search { display:flex; align-items:center; gap:6px; width:280px; height:32px; padding:0 6px 0 10px; border:1px solid var(--line,#c3d4cf); border-radius:6px; background:var(--pop,#fbfdfc); color:var(--muted,#4b5e58); } .ds-search:focus-within { border-color:var(--acc,#17806e); outline:1px solid var(--acc,#17806e); } .ds-search input { flex:1; min-width:0; border:0; background:none; outline:none; color:var(--ink,#10211d); font:13px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; } .ds-count { font-size:12px; color:var(--muted,#4b5e58); }"
+    },
+    {
+      "name": "Page Thumbnail",
+      "kind": "custom",
+      "refersTo": "thumbnail-current",
+      "description": "Sidebar cell: guilloche mini page, tracked mono number, stamp chip. Current page is framed in green.",
+      "html": "<div class=\"ds-th\"><div class=\"ds-mini\"><span class=\"ds-stamp\">Signed</span></div><span class=\"ds-num\">02</span></div>",
+      "css": ".ds-th { position:relative; display:inline-flex; flex-direction:column; align-items:center; gap:4px; padding:8px 8px 6px; border-radius:8px; background:var(--tint,#e1f1ec); outline:2px solid var(--acc,#17806e); outline-offset:-2px; color:var(--acc-ink,#0b4f43); } .ds-mini { position:relative; width:96px; height:124px; background-color:var(--page,#fbfdfc); background-image:var(--guil-mini); background-size:48px 8px; border:1px solid var(--line,#c3d4cf); box-shadow:0 1px 3px rgba(0,0,0,.18); } .ds-num { font-family:'Cascadia Mono',Consolas,monospace; font-size:12px; letter-spacing:.2em; font-variant-numeric:tabular-nums; } .ds-stamp { position:absolute; right:-6px; bottom:6px; transform:rotate(-5deg); font-family:'Cascadia Mono',Consolas,monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; padding:1px 6px; border:1px solid #10211d; background:#fbfdfc; color:#10211d; border-radius:2px; }"
+    },
+    {
+      "name": "Security Paper Page",
+      "kind": "card",
+      "refersTo": "page",
+      "description": "The document surface: paper fill, guilloche line tint, Paper shadow, hairline green inset border.",
+      "html": "<div class=\"ds-page\"></div>",
+      "css": ".ds-page { position:relative; width:260px; height:340px; background-color:var(--page,#fbfdfc); background-image:var(--guil-page); background-size:96px 16px; box-shadow:0 2px 14px rgba(8,30,25,.22), 0 0 0 1px rgba(8,30,25,.06); overflow:hidden; } .ds-page::after { content:''; position:absolute; inset:9px; border:1px solid rgba(23,128,110,.22); pointer-events:none; }"
+    },
+    {
+      "name": "Readout",
+      "kind": "custom",
+      "refersTo": "readout",
+      "description": "Tracked Cascadia Mono value with tabular numerals, e.g. zoom or dimensions.",
+      "html": "<span class=\"ds-readout\">86%</span>",
+      "css": ".ds-readout { font-family:'Cascadia Mono',Consolas,'SFMono-Regular',monospace; font-size:12px; letter-spacing:.08em; font-variant-numeric:tabular-nums; color:var(--muted,#4b5e58); }"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Inverted Ink pill with Float shadow, bottom center.",
+      "html": "<div class=\"ds-toast\">Saved on this PC</div>",
+      "css": ".ds-toast { display:inline-block; background:var(--ink,#10211d); color:var(--mica,#dfe9e6); padding:9px 14px; border-radius:8px; font:13px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; box-shadow:0 8px 28px rgba(8,30,25,.18), 0 1px 3px rgba(8,30,25,.12); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Security Paper",
+    "overview": "Inkly is an ordinary Windows 11 app wrapped around a document that looks like it was printed to be trusted. The shell is Mica-tinted, quiet and standard (32px controls, 6px corners, Segoe UI Variable). The page, the thumbnails and the signature box carry a faint guilloche line tint, the wavy-line engraving of cheques and banknotes, and a hairline inset border. The system borrows the printing, not the bank: no seals, no ornament, no serif lettering.\n\nOne green does all the signalling. Security green marks the active layer: the current page, the active tool, the selection, focus, the primary action and slider fills. Everything else is a green-leaning neutral, so a glance at the window answers where am I and what is selected. Light and dark follow the OS; in dark the chrome inverts but the page stays paper-light, so the document keeps its identity.\n\nTypography is two voices: Segoe UI Variable for everything a person reads, and Cascadia Mono, widely tracked, for numbers that behave like instruments (page numbers, zoom, dimensions, readouts, stamps).",
+    "keyCharacteristics": [
+      "Green-tinted neutrals (Mica, panel, pop) with a single green accent reserved for the active layer.",
+      "Guilloche tile on page, thumbnails, signature pad and empty state; absent on photos.",
+      "Tracked Cascadia Mono readouts with tabular numerals.",
+      "Drawn icon family: 20px grid, 1.5px stroke, round caps.",
+      "Flat chrome; depth only for floating things and the page itself.",
+      "State changes stamp onto the thumbnail as a small rotated mono chip."
+    ],
+    "rules": [
+      { "name": "The Active Layer Rule", "body": "Green appears only on what is active or selected right now: current page, current tool, focus, the primary action, a live value. Never on decoration, idle icons or section headings.", "section": "colors" },
+      { "name": "The Paper Stays Paper Rule", "body": "The page color and its guilloche tint do not change with the theme; only the chrome around it does.", "section": "colors" },
+      { "name": "The Fill Plus Outline Rule", "body": "Active state is green-tint fill plus a 2px green outline or deep-green text, never color alone.", "section": "colors" },
+      { "name": "The Instrument Rule", "body": "Numbers that change (page, zoom, size, counts) are set in tracked Cascadia Mono with tabular numerals; prose is never mono.", "section": "typography" },
+      { "name": "The Floating Only Rule", "body": "Chrome never casts a shadow at rest. Shadow means above the document or is the document.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do reserve Security Green (#17806e light, #3fbfa8 dark) for the active layer, and pair every green fill with an outline or text change.",
+      "Do put the guilloche tile on page, thumbnail, signature box and empty state, and keep it faint (about 9% on page, 34% on the 48px thumbnail tile).",
+      "Do set changing numbers in Cascadia Mono at +0.08em with tabular numerals.",
+      "Do draw new icons on the 20px grid at 1.5px stroke with round caps.",
+      "Do keep the page light in dark mode; theme only the chrome.",
+      "Do keep controls at standard Windows 11 sizes: 32px buttons, 6px radius, 13px text."
+    ],
+    "donts": [
+      "Don't use green for decoration, idle icons or headings.",
+      "Don't print the guilloche tile on photographs; images show bare.",
+      "Don't add shadows to resting chrome; use tonal steps and Line borders.",
+      "Don't dress the app as a bank: no seals, rosettes, serif display type or ornamental borders beyond the hairline page inset.",
+      "Don't fall back to the grey-and-blue Acrobat/Fluent default for accents.",
+      "Don't use glyph or emoji icons, or a system display face for headings."
+    ]
+  }
+}

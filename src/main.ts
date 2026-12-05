@@ -1,0 +1,965 @@
+import './style.css';
+import { app, activate, edit, emit, loadSigs, on, redo, saveSigs, setTool, undo } from './store';
+import type { Doc, Tool } from './types';
+import { $, baseName, dialog, h, saveBlob, toast } from './util';
+import { ic } from './icons';
+import { exportFlattened, exportPdf, insertPdf, openPdf, searchDoc } from './pdfdoc';
+import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
+import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
+import { deletePages, hooks, initSidebar, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
+import { samplePdf, sampleImage } from './sample';
+import { guardClose, launchFiles, mountWindowControls, quitApp } from './native';
+
+/* ---------- static icons ---------- */
+const put = (sel: string, icon: string, label?: string, size = 18) => {
+  const el = $(sel);
+  el.innerHTML = ic(icon, size) + (label ? `<span>${label}</span>` : '');
+};
+put('#btn-new', 'plus');
+put('#btn-sidebar', 'sidebar');
+put('#btn-zoom-out', 'zoomOut');
+put('#btn-zoom-in', 'zoomIn');
+put('#btn-rotl', 'rotL');
+put('#btn-rotr', 'rotR');
+put('#btn-undo', 'undo');
+put('#btn-redo', 'redo');
+put('#btn-markup', 'markup', 'Markup');
+put('#btn-share', 'share', 'Share');
+put('#btn-sign-quick', 'sign', 'Sign');
+$('#btn-sign-quick').addEventListener('click', (e) => {
+  if ($('#btn-markup').getAttribute('aria-pressed') !== 'true') setMarkup(true);
+  signMenu(e.currentTarget as HTMLElement);
+});
+$('#ic-search').addEventListener('click', () => $<HTMLInputElement>('#search').focus());
+put('#empty-open', 'open', 'Open a file');
+$('#ic-search').innerHTML = ic('search', 16);
+put('#search-prev', 'up', undefined, 16);
+put('#search-next', 'down', undefined, 16);
+$('#btn-export').innerHTML = `<span>Export</span>${ic('chevron', 16)}`;
+$('#btn-zoom').insertAdjacentHTML('beforeend', ic('chevron', 14));
+
+const TOOLS: Record<string, [string, string]> = {
+  select: ['cursor', 'Select'],
+  highlight: ['highlight', 'Highlight'],
+  underline: ['underline', 'Underline'],
+  text: ['text', 'Text'],
+  shape: ['shape', 'Shape'],
+  pen: ['pen', 'Draw'],
+  sign: ['sign', 'Sign'],
+  form: ['form', 'Fill form'],
+};
+document.querySelectorAll<HTMLElement>('.tool').forEach((b) => {
+  const [icon, label] = TOOLS[b.dataset.tool!];
+  b.innerHTML = `${ic(icon)}<span>${label}</span>`;
+});
+
+/* ---------- popovers ---------- */
+let closePop: (() => void) | null = null;
+function popover(anchor: HTMLElement, build: (close: () => void) => HTMLElement, align: 'start' | 'end' = 'start') {
+  closePop?.();
+  const pop = h('div', { class: 'pop', role: 'menu' });
+  const close = () => {
+    pop.remove();
+    anchor.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', key, true);
+    closePop = null;
+  };
+  const outside = (e: Event) => {
+    if (!pop.contains(e.target as Node) && !anchor.contains(e.target as Node)) close();
+  };
+  const key = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+      anchor.focus();
+    }
+  };
+  pop.append(build(close));
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect();
+  const left = align === 'end' ? r.right - pop.offsetWidth : r.left;
+  pop.style.left = `${Math.max(8, Math.min(left, innerWidth - pop.offsetWidth - 8))}px`;
+  pop.style.top = `${r.bottom + 6}px`;
+  anchor.setAttribute('aria-expanded', 'true');
+  document.addEventListener('pointerdown', outside, true);
+  document.addEventListener('keydown', key, true);
+  closePop = close;
+  (pop.querySelector('button:not([disabled])') as HTMLElement | null)?.focus();
+}
+
+interface MenuItem {
+  label: string;
+  icon?: string;
+  kbd?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  sep?: boolean;
+  run?: () => void;
+}
+function menu(items: MenuItem[], close: () => void) {
+  return h(
+    'div',
+    { class: 'menu' },
+    ...items.map((it) =>
+      it.sep
+        ? h('hr')
+        : h(
+            'button',
+            {
+              type: 'button',
+              role: it.checked === undefined ? 'menuitem' : 'menuitemradio',
+              'aria-checked': it.checked === undefined ? undefined : String(it.checked),
+              disabled: it.disabled,
+              onclick: () => {
+                close();
+                it.run?.();
+              },
+            },
+            h('span', { class: 'mi', html: it.checked ? ic('check', 16) : it.icon ? ic(it.icon, 16) : '' }),
+            h('span', { class: 'ml' }, it.label),
+            it.kbd ? h('kbd', {}, it.kbd) : null,
+          ),
+    ),
+  );
+}
+
+/* ---------- opening files ---------- */
+const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+
+async function askPassword(name: string): Promise<string | null> {
+  const inp = h('input', { type: 'password', autocomplete: 'off', 'aria-label': 'Password' }) as HTMLInputElement;
+  const form = h('form', { onsubmit: (e: Event) => e.preventDefault() }, h('p', {}, `“${name}” is protected. Enter its password to open it.`), inp);
+  const r = await dialog('Password needed', form, [
+    { label: 'Cancel', value: 'cancel' },
+    { label: 'Open', value: 'ok', primary: true },
+  ]);
+  return r === 'ok' ? inp.value : null;
+}
+
+async function openFiles(files: File[]) {
+  let last: Doc | null = null;
+  for (const f of files) {
+    try {
+      if (isPdf(f)) last = await openPdf(new Uint8Array(await f.arrayBuffer()), f.name, () => askPassword(f.name));
+      else if (f.type.startsWith('image/')) last = await openImage(f, f.name);
+      else {
+        toast(`“${f.name}” isn’t a PDF or a supported image.`, 'error');
+        continue;
+      }
+      app.docs.push(last);
+    } catch (e: any) {
+      if (e?.message === 'cancelled') continue;
+      toast(
+        /heic|heif/i.test(f.type + f.name)
+          ? `“${f.name}” is HEIC, which needs the Windows app. Convert it to JPG or PNG for now.`
+          : `Couldn’t open “${f.name}”. ${isPdf(f) ? 'The PDF may be damaged.' : 'The image format may not be supported.'}`,
+        'error',
+      );
+      console.error(e);
+    }
+  }
+  emit('docs');
+  if (last) activate(last);
+}
+
+hooks.insertFiles = async (files, at) => {
+  const d = app.active;
+  if (!d || d.kind !== 'pdf') return;
+  const pdfs = files.filter(isPdf);
+  if (!pdfs.length) return toast('Only PDFs can be inserted.', 'error');
+  d.undo.push({ pages: structuredClone(d.pages), img: undefined });
+  d.redo.length = 0;
+  let pos = at;
+  try {
+    for (const f of pdfs) {
+      const pages = await insertPdf(d, new Uint8Array(await f.arrayBuffer()), f.name, pos, () => askPassword(f.name));
+      pos += pages.length;
+    }
+    d.dirty = true;
+    d.exported = false;
+    emit('pages');
+    emit('dirty');
+    toast(`Inserted ${pos - at} page${pos - at === 1 ? '' : 's'}.`);
+  } catch (e: any) {
+    d.undo.pop();
+    if (e?.message !== 'cancelled') toast('Couldn’t insert that PDF.', 'error');
+  }
+};
+
+const fileOpen = $<HTMLInputElement>('#file-open');
+const fileInsert = $<HTMLInputElement>('#file-insert');
+const pickFiles = () => fileOpen.click();
+fileOpen.addEventListener('change', () => {
+  void openFiles(Array.from(fileOpen.files ?? []));
+  fileOpen.value = '';
+});
+fileInsert.addEventListener('change', () => {
+  const d = app.active;
+  if (d) {
+    const last = Math.max(-1, ...d.sel.map((u) => d.pages.findIndex((p) => p.uid === u)));
+    void hooks.insertFiles(Array.from(fileInsert.files ?? []), last >= 0 ? last + 1 : d.pages.length);
+  }
+  fileInsert.value = '';
+});
+$('#btn-new').addEventListener('click', pickFiles);
+$('#empty-open').addEventListener('click', pickFiles);
+$('#empty-sample-pdf').addEventListener('click', async () => openFiles([new File([(await samplePdf()) as BlobPart], 'Lease, 14 Alder St.pdf', { type: 'application/pdf' })]));
+$('#empty-sample-img').addEventListener('click', async () => openFiles([new File([await sampleImage()], 'Site plan.png', { type: 'image/png' })]));
+
+let dragDepth = 0;
+const veil = $('#dropveil');
+window.addEventListener('dragenter', (e) => {
+  if (e.dataTransfer?.types.includes('Files')) {
+    dragDepth++;
+    veil.hidden = false;
+  }
+});
+window.addEventListener('dragleave', () => {
+  if (--dragDepth <= 0) {
+    dragDepth = 0;
+    veil.hidden = true;
+  }
+});
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dragDepth = 0;
+  veil.hidden = true;
+  const files = Array.from(e.dataTransfer?.files ?? []);
+  if (files.length && !(e.target as HTMLElement).closest?.('.thumbs')) void openFiles(files);
+});
+
+/* ---------- tabs ---------- */
+function renderTabs() {
+  const host = $('#tabs');
+  host.replaceChildren(
+    ...app.docs.map((d) => {
+      const on = d === app.active;
+      return h(
+        'div',
+        { class: `tab${on ? ' on' : ''}`, role: 'presentation' },
+        h(
+          'button',
+          {
+            class: 'tab-main',
+            role: 'tab',
+            type: 'button',
+            'aria-selected': String(on),
+            title: d.name,
+            onclick: () => activate(d),
+            onauxclick: (e: MouseEvent) => e.button === 1 && void closeDoc(d),
+          },
+          h('span', { html: ic(d.kind === 'pdf' ? 'file' : 'image', 16) }),
+          h('span', { class: 'tab-name' }, d.name),
+          d.dirty ? h('span', { class: 'dot', title: 'Unsaved changes', 'aria-label': 'Unsaved changes' }) : null,
+        ),
+        h('button', { class: 'tab-x', type: 'button', 'aria-label': `Close ${d.name}`, html: ic('close', 14), onclick: () => void closeDoc(d) }),
+      );
+    }),
+  );
+}
+
+async function closeDoc(d: Doc) {
+  if (d.dirty) {
+    const r = await dialog('Close without saving?', h('p', {}, `“${d.name}” has changes that haven’t been exported. They’ll be lost.`), [
+      { label: 'Keep open', value: 'cancel', primary: true },
+      { label: 'Close anyway', value: 'close', danger: true },
+    ]);
+    if (r !== 'close') return;
+  }
+  const i = app.docs.indexOf(d);
+  app.docs.splice(i, 1);
+  emit('docs');
+  if (app.active === d) activate(app.docs[Math.min(i, app.docs.length - 1)] ?? null);
+}
+
+/* ---------- state sync ---------- */
+function syncChrome() {
+  const d = app.active;
+  const has = !!d;
+  $('#empty').hidden = has;
+  $('#pages').hidden = !has;
+  for (const id of ['btn-zoom-out', 'btn-zoom-in', 'btn-zoom', 'btn-rotl', 'btn-rotr', 'btn-markup', 'btn-sign-quick', 'btn-export', 'search'])
+    ($(`#${id}`) as HTMLButtonElement).disabled = !has;
+  $('#btn-undo').toggleAttribute('disabled', !d?.undo.length);
+  $('#btn-redo').toggleAttribute('disabled', !d?.redo.length);
+  $('#shell').classList.toggle('no-doc', !has);
+  const sideless = !has;
+  $('#side').hidden = sideless;
+  if (!has) {
+    $('#tools').hidden = true;
+    $('#st-page').textContent = '';
+    $('#st-zoom').textContent = '';
+    $('#st-state').textContent = '';
+    document.title = 'Inkly';
+    return;
+  }
+  document.title = `${d.dirty ? '• ' : ''}${d.name} · Inkly`;
+  const signed = d.pages.some((p) => p.annots.some((a) => a.type === 'sig'));
+  $('#btn-export').firstElementChild!.textContent = signed ? 'Export signed copy' : 'Export';
+  $('#zoom-val').textContent = `${Math.round(d.zoom * 100)}%`;
+  $('#st-zoom').textContent = `${Math.round(d.zoom * 100)}%`;
+  $('#st-page').textContent = d.kind === 'pdf' ? `Page ${d.cur + 1} of ${d.pages.length}` : `${outputSize(d).nw} × ${outputSize(d).nh} px`;
+  $('#st-state').textContent = d.dirty ? 'Edited · not exported yet' : d.exported ? 'Exported' : 'No changes';
+  $('#btn-rotl').setAttribute('title', d.kind === 'pdf' ? 'Rotate selected pages left' : 'Rotate left');
+  $('#btn-rotr').setAttribute('title', d.kind === 'pdf' ? 'Rotate selected pages right' : 'Rotate right');
+  $('#btn-share').hidden = !(typeof navigator.canShare === 'function' && typeof navigator.share === 'function');
+  const sideBtn = $('#btn-sidebar');
+  sideBtn.setAttribute('aria-pressed', String(!$('#shell').classList.contains('no-side')));
+}
+
+on('docs', renderTabs);
+on('active', () => {
+  setMarkup(false);
+  resetStage();
+  computeScale();
+  rebuild();
+  renderTabs();
+  syncChrome();
+});
+on('pages', () => {
+  rebuild();
+  renderTabs();
+  syncChrome();
+});
+on('view', syncChrome);
+on('dirty', () => {
+  renderTabs();
+  syncChrome();
+});
+on('img', refresh);
+on('annots', syncChrome);
+
+/* ---------- markup mode & tools ---------- */
+function setMarkup(v: boolean) {
+  $('#btn-markup').setAttribute('aria-pressed', String(v));
+  $('#tools').hidden = !v || !app.active;
+  if (!v) setTool('select');
+  syncChrome();
+}
+$('#btn-markup').addEventListener('click', () => setMarkup($('#btn-markup').getAttribute('aria-pressed') !== 'true'));
+
+function syncTools() {
+  document.querySelectorAll<HTMLElement>('.tool').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === app.tool)));
+  renderStyles();
+  const shapeBtn = document.querySelector<HTMLElement>('[data-tool="shape"]')!;
+  shapeBtn.innerHTML = `${ic(app.shape === 'rect' ? 'shape' : 'shape')}<span>${app.shape === 'rect' ? 'Rectangle' : 'Ellipse'}</span>${ic('chevron', 14)}`;
+  const signBtn = document.querySelector<HTMLElement>('[data-tool="sign"]')!;
+  signBtn.innerHTML = `${ic('sign')}<span>Sign</span>${ic('chevron', 14)}`;
+}
+on('tool', syncTools);
+on('style', syncTools);
+
+const COLORS = ['#10211d', '#c62828', '#1d4ed8', '#17806e'];
+const HLCOLORS = ['#ffe84d', '#8be28b', '#ff9ed2', '#7cc7ff'];
+const NAMES: Record<string, string> = { '#10211d': 'Black', '#c62828': 'Red', '#1d4ed8': 'Blue', '#17806e': 'Green', '#ffe84d': 'Yellow', '#8be28b': 'Green highlight', '#ff9ed2': 'Pink', '#7cc7ff': 'Blue highlight' };
+
+function renderStyles() {
+  const hl = app.tool === 'highlight';
+  const styles = $('#styles');
+  const widths = $('#widths');
+  const hasColor = ['highlight', 'underline', 'text', 'shape', 'pen', 'form'].includes(app.tool);
+  styles.hidden = !hasColor;
+  widths.hidden = !(app.tool === 'shape' || app.tool === 'pen');
+  const list = hl ? HLCOLORS : COLORS;
+  const cur = hl ? app.hlColor : app.color;
+  styles.replaceChildren(
+    ...list.map((c) =>
+      h('button', {
+        class: 'sw',
+        type: 'button',
+        role: 'radio',
+        'aria-checked': String(c === cur),
+        'aria-label': NAMES[c],
+        title: NAMES[c],
+        style: { background: c },
+        onclick: () => {
+          if (hl) app.hlColor = c;
+          else app.color = c;
+          // Also recolour the selected mark, as in Preview.
+          const s = app.selAnnot;
+          const d = app.active;
+          const a = s && d?.pages.find((p) => p.uid === s.uid)?.annots.find((x) => x.id === s.id);
+          if (d && a && a.type !== 'sig' && a.color !== c) edit(d, () => (a.color = c));
+          emit('style');
+        },
+      }),
+    ),
+  );
+  widths.replaceChildren(
+    ...[0.0022, 0.0035, 0.0065].map((w, i) =>
+      h(
+        'button',
+        {
+          class: 'wd',
+          type: 'button',
+          role: 'radio',
+          'aria-checked': String(app.strokeW === w),
+          'aria-label': ['Thin', 'Medium', 'Thick'][i],
+          title: ['Thin', 'Medium', 'Thick'][i],
+          onclick: () => {
+            app.strokeW = w;
+            emit('style');
+          },
+        },
+        h('i', { style: { height: `${[1.5, 2.5, 4.5][i]}px` } }),
+      ),
+    ),
+  );
+}
+
+document.querySelectorAll<HTMLElement>('.tool').forEach((b) => {
+  b.addEventListener('click', () => {
+    const t = b.dataset.tool as Tool;
+    if (t === 'shape') {
+      return popover(b, (close) =>
+        menu(
+          [
+            { label: 'Rectangle', icon: 'shape', checked: app.shape === 'rect', run: () => ((app.shape = 'rect'), setTool('shape'), emit('style')) },
+            { label: 'Ellipse', icon: 'shape', checked: app.shape === 'ellipse', run: () => ((app.shape = 'ellipse'), setTool('shape'), emit('style')) },
+          ],
+          close,
+        ),
+      );
+    }
+    if (t === 'sign') return signMenu(b);
+    setTool(app.tool === t && t !== 'select' ? 'select' : t);
+  });
+});
+
+function signMenu(anchor: HTMLElement) {
+  popover(anchor, (close) => {
+    const sigs = loadSigs();
+    const wrap = h('div', { class: 'menu sigmenu' });
+    if (sigs.length) {
+      wrap.append(h('p', { class: 'mh' }, 'Saved signatures'));
+      sigs.forEach((s, i) =>
+        wrap.append(
+          h(
+            'div',
+            { class: 'sigrow' },
+            h('button', { class: 'sigpick', type: 'button', title: 'Place this signature', onclick: () => ((app.armedSig = s), close(), setTool('sign'), (app.armedSig = s), toast('Click on the page where it should go.')) }, h('img', { src: s, alt: `Signature ${i + 1}` })),
+            h('button', { class: 'ib sm', type: 'button', 'aria-label': `Delete signature ${i + 1}`, html: ic('trash', 14), onclick: () => (saveSigs(sigs.filter((_, j) => j !== i)), close(), signMenu(anchor)) }),
+          ),
+        ),
+      );
+      wrap.append(h('hr'));
+    }
+    wrap.append(
+      h('button', { type: 'button', role: 'menuitem', onclick: async () => { close(); const s = await signaturePad(); if (s) { saveSigs([s, ...loadSigs()]); setTool('sign'); app.armedSig = s; toast('Click on the page where it should go.'); } } }, h('span', { class: 'mi', html: ic('plus', 16) }), h('span', { class: 'ml' }, 'Create a signature…')),
+    );
+    return wrap;
+  });
+}
+
+async function signaturePad(): Promise<string | null> {
+  const cv = h('canvas', { class: 'sigpad', width: 1040, height: 340, 'aria-label': 'Draw your signature here' }) as HTMLCanvasElement;
+  const ctx = cv.getContext('2d')!;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#14213d';
+  let drawing = false;
+  let any = false;
+  let last: [number, number] | null = null;
+  const pt = (e: PointerEvent): [number, number] => {
+    const r = cv.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * cv.width, ((e.clientY - r.top) / r.height) * cv.height];
+  };
+  cv.addEventListener('pointerdown', (e) => {
+    drawing = true;
+    any = true;
+    cv.setPointerCapture(e.pointerId);
+    last = pt(e);
+    ctx.beginPath();
+    ctx.arc(last[0], last[1], 2.5, 0, 7);
+    ctx.fillStyle = '#14213d';
+    ctx.fill();
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drawing || !last) return;
+    const p = pt(e);
+    ctx.beginPath();
+    ctx.moveTo(last[0], last[1]);
+    ctx.lineTo(p[0], p[1]);
+    ctx.stroke();
+    last = p;
+  });
+  const end = () => (drawing = false);
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  const clear = h('button', { class: 'btn', type: 'button', onclick: () => (ctx.clearRect(0, 0, cv.width, cv.height), (any = false)) }, 'Clear');
+  const body = h('div', { class: 'padwrap' }, h('p', {}, 'Draw with a mouse, trackpad, pen or finger.'), h('div', { class: 'padbox' }, cv, h('span', { class: 'padline', 'aria-hidden': 'true' })), clear);
+  const r = await dialog('Create a signature', body, [
+    { label: 'Cancel', value: 'cancel' },
+    { label: 'Use signature', value: 'ok', primary: true },
+  ]);
+  if (r !== 'ok' || !any) return null;
+  const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
+  let x1 = cv.width, y1 = cv.height, x2 = 0, y2 = 0;
+  for (let y = 0; y < cv.height; y++)
+    for (let x = 0; x < cv.width; x++)
+      if (data[(y * cv.width + x) * 4 + 3] > 8) {
+        x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y);
+      }
+  const pad = 8;
+  x1 = Math.max(0, x1 - pad); y1 = Math.max(0, y1 - pad); x2 = Math.min(cv.width, x2 + pad); y2 = Math.min(cv.height, y2 + pad);
+  const out = document.createElement('canvas');
+  out.width = x2 - x1;
+  out.height = y2 - y1;
+  out.getContext('2d')!.drawImage(cv, x1, y1, out.width, out.height, 0, 0, out.width, out.height);
+  return out.toDataURL('image/png');
+}
+
+/* ---------- zoom, view, rotate, undo ---------- */
+$('#btn-zoom-out').addEventListener('click', () => zoomBy(1 / 1.2));
+$('#btn-zoom-in').addEventListener('click', () => zoomBy(1.2));
+$('#btn-zoom').addEventListener('click', (e) => {
+  const d = app.active;
+  if (!d) return;
+  popover(e.currentTarget as HTMLElement, (close) =>
+    menu(
+      [
+        { label: 'Fit width', checked: d.fit, kbd: 'Ctrl+0', run: () => setZoom('fit') },
+        ...[0.5, 0.75, 1, 1.5, 2].map((z) => ({ label: `${z * 100}%`, checked: !d.fit && Math.abs(d.zoom - z) < 0.005, run: () => setZoom(z) })),
+        { label: '', sep: true },
+        { label: 'Continuous scroll', checked: d.mode === 'cont', run: () => setMode('cont') },
+        { label: 'One page at a time', checked: d.mode === 'single', run: () => setMode('single') },
+      ],
+      close,
+    ),
+  );
+});
+
+function setMode(m: 'cont' | 'single') {
+  const d = app.active;
+  if (!d) return;
+  d.mode = m;
+  refresh();
+  goPage(d.cur, false);
+  emit('view');
+}
+
+const rotate = (dir: 1 | -1) => {
+  const d = app.active;
+  if (d) rotatePages(d, d.kind === 'image' ? [d.pages[0].uid] : targetUids(d), dir);
+};
+$('#btn-rotl').addEventListener('click', () => rotate(-1));
+$('#btn-rotr').addEventListener('click', () => rotate(1));
+$('#btn-undo').addEventListener('click', () => app.active && undo(app.active));
+$('#btn-redo').addEventListener('click', () => app.active && redo(app.active));
+$('#btn-sidebar').addEventListener('click', () => togglePanel());
+
+/* ---------- search ---------- */
+const searchEl = $<HTMLInputElement>('#search');
+let searchTimer = 0;
+async function runSearch() {
+  const d = app.active;
+  const q = searchEl.value.trim();
+  if (!d || d.kind !== 'pdf') return;
+  const { hits, total } = await searchDoc(d, q);
+  app.search = { q, hits, i: hits.length ? 0 : -1, total };
+  updateSearchUi();
+  emit('search');
+  if (hits.length) goUid(hits[0].uid);
+}
+function stepSearch(dir: 1 | -1) {
+  const s = app.search;
+  if (!s.hits.length) return;
+  s.i = (s.i + dir + s.hits.length) % s.hits.length;
+  updateSearchUi();
+  emit('search');
+  goUid(s.hits[s.i].uid);
+}
+function updateSearchUi() {
+  const s = app.search;
+  const some = s.hits.length > 0;
+  $('#search-prev').hidden = $('#search-next').hidden = !some;
+  $('#search-count').textContent = !s.q ? '' : some ? `${s.total} on ${s.hits.length} page${s.hits.length === 1 ? '' : 's'}` : 'No matches';
+}
+searchEl.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(runSearch, 220);
+});
+searchEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    stepSearch(e.shiftKey ? -1 : 1);
+  } else if (e.key === 'Escape') {
+    searchEl.value = '';
+    void runSearch();
+    $('#stage').focus();
+  }
+});
+$('#search-prev').addEventListener('click', () => stepSearch(-1));
+$('#search-next').addEventListener('click', () => stepSearch(1));
+on('active', () => {
+  searchEl.value = '';
+  updateSearchUi();
+});
+
+/* ---------- export ---------- */
+async function guard<T>(label: string, fn: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await fn();
+  } catch (e: any) {
+    console.error(e);
+    toast(`${label} failed. ${e?.message ? e.message : ''}`.trim(), 'error');
+  }
+}
+
+const markExported = (d: Doc) => {
+  d.exported = true;
+  d.dirty = false;
+  emit('dirty');
+};
+
+async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean } = {}) {
+  const base = baseName(d.name);
+  const bytes = await guard('Exporting', async () => {
+    if (d.kind === 'image') return imageToPdf(d);
+    if (opts.smaller) {
+      toast('Making a smaller copy. Text won’t be selectable in it.');
+      const flat = await exportFlattened(d);
+      const orig = d.srcs.reduce((n, s) => n + s.bytes.length, 0);
+      if (flat.length >= orig * 0.9) {
+        toast('This PDF is already small, so a flattened copy would be larger. Nothing was saved.', 'error');
+        return undefined;
+      }
+      return flat;
+    }
+    try {
+      return await exportPdf(d, opts.selected ? d.sel : undefined);
+    } catch (e: any) {
+      if (/encrypt/i.test(String(e?.message))) {
+        toast('This PDF is password protected, so it’s being saved as a flattened copy.');
+        return exportFlattened(d, 2, 0.8);
+      }
+      throw e;
+    }
+  });
+  if (!bytes) return;
+  const ok = await saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${base}${opts.smaller ? '-smaller' : opts.selected ? '-selection' : '-edited'}.pdf`, { 'application/pdf': ['.pdf'] });
+  if (ok) {
+    if (!opts.selected) markExported(d);
+    toast('Saved.');
+  }
+}
+
+async function saveImage(d: Doc) {
+  const i = d.img!;
+  const fmtSel = h('select', { 'aria-label': 'Format' }, ...(['png', 'jpeg', 'webp'] as const).map((f) => h('option', { value: f, selected: i.fmt === f }, f === 'jpeg' ? 'JPEG' : f.toUpperCase()))) as HTMLSelectElement;
+  const q = h('input', { type: 'range', min: 40, max: 100, value: Math.round(i.quality * 100), 'aria-label': 'Quality' }) as HTMLInputElement;
+  const qOut = h('output', { class: 'readout' }, `${q.value}`);
+  const qRow = h('label', { class: 'fld' }, h('span', { class: 'lab' }, 'Quality', qOut), q);
+  const sync = () => (qRow.hidden = fmtSel.value === 'png');
+  fmtSel.addEventListener('change', sync);
+  q.addEventListener('input', () => (qOut.textContent = q.value));
+  sync();
+  const sz = outputSize(d);
+  const body = h('div', { class: 'expdlg' }, h('label', { class: 'fld' }, h('span', { class: 'lab' }, 'Format'), fmtSel), qRow, h('p', { class: 'hint' }, `Saves at ${sz.w} × ${sz.h} px with your adjustments and marks.`));
+  const r = await dialog('Save as image', body, [
+    { label: 'Cancel', value: 'cancel' },
+    { label: 'Save', value: 'ok', primary: true },
+  ]);
+  if (r !== 'ok') return;
+  i.fmt = fmtSel.value as typeof i.fmt;
+  i.quality = Number(q.value) / 100;
+  const blob = await guard('Exporting', () => exportImage(d, i.fmt, i.quality));
+  if (!blob) return;
+  const ext = i.fmt === 'jpeg' ? 'jpg' : i.fmt;
+  if (await saveBlob(blob, `${baseName(d.name)}-edited.${ext}`, { [`image/${i.fmt}`]: [`.${ext}`] })) {
+    markExported(d);
+    toast('Saved.');
+  }
+}
+
+function exportMenu() {
+  const d = app.active;
+  if (!d) return;
+  popover(
+    $('#btn-export'),
+    (close) =>
+      menu(
+        d.kind === 'pdf'
+          ? [
+              { label: 'Save as PDF', icon: 'file', kbd: 'Ctrl+S', run: () => void savePdf(d) },
+              { label: 'Save a smaller copy (flattened)', icon: 'file', run: () => void savePdf(d, { smaller: true }) },
+              { label: `Save ${d.sel.length} selected page${d.sel.length === 1 ? '' : 's'}`, icon: 'pages', disabled: !d.sel.length, run: () => void savePdf(d, { selected: true }) },
+            ]
+          : [
+              { label: 'Save as image…', icon: 'image', kbd: 'Ctrl+S', run: () => void saveImage(d) },
+              { label: 'Save as PDF', icon: 'file', run: () => void savePdf(d) },
+            ],
+        close,
+      ),
+    'end',
+  );
+}
+$('#btn-export').addEventListener('click', exportMenu);
+const quickSave = () => {
+  const d = app.active;
+  if (!d) return;
+  if (d.kind === 'image') void saveImage(d);
+  else void savePdf(d);
+};
+
+$('#btn-share').addEventListener('click', async () => {
+  const d = app.active;
+  if (!d) return;
+  const bytes = d.kind === 'image' ? await imageToPdf(d) : await exportPdf(d);
+  const file = new File([bytes as BlobPart], `${baseName(d.name)}.pdf`, { type: 'application/pdf' });
+  if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] }).catch(() => {});
+});
+
+/* ---------- menu bar ---------- */
+const markupOn = () => $('#btn-markup').getAttribute('aria-pressed') === 'true';
+const useTool = (t: Tool) => () => {
+  if (!markupOn()) setMarkup(true);
+  setTool(t);
+};
+type Theme = 'system' | 'light' | 'dark';
+const THEME_KEY = 'inkly.theme';
+function applyTheme(t: Theme) {
+  if (t === 'system') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  try {
+    localStorage.setItem(THEME_KEY, t);
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+const savedTheme = (): Theme => {
+  try {
+    return (localStorage.getItem(THEME_KEY) as Theme) || 'system';
+  } catch {
+    return 'system';
+  }
+};
+const curTheme = () => document.documentElement.dataset.theme ?? 'system';
+
+async function shortcutsDialog() {
+  const rows: [string, string][] = [
+    ['Open a file', 'Ctrl+O'], ['Save', 'Ctrl+S'], ['Close tab', 'Ctrl+W'], ['Find in document', 'Ctrl+F'],
+    ['Undo / Redo', 'Ctrl+Z / Ctrl+Y'], ['Zoom in / out', 'Ctrl+= / Ctrl+−'], ['Fit width', 'Ctrl+0'],
+    ['Next / previous page', 'PgDn / PgUp'], ['Delete selected mark or page', 'Del'], ['Deselect, leave tool', 'Esc'],
+    ['Bold / Italic / Underline (editing text)', 'Ctrl+B / I / U'], ['Finish editing text', 'Ctrl+Enter'],
+  ];
+  await dialog('Keyboard shortcuts', h('table', { class: 'keys' }, ...rows.map(([a, k]) => h('tr', {}, h('td', {}, a), h('td', {}, h('kbd', {}, k))))), [{ label: 'Close', value: 'ok', primary: true }]);
+}
+
+async function aboutDialog() {
+  await dialog(
+    'About Inkly',
+    h('div', {}, h('p', {}, 'Inkly 0.1.0'), h('p', { class: 'hint' }, 'A fast, private PDF and image viewer and editor for Windows. Files never leave this PC.')),
+    [{ label: 'Close', value: 'ok', primary: true }],
+  );
+}
+
+function menuTops(): { label: string; items: MenuItem[] }[] {
+  const d = app.active;
+  const pdf = d?.kind === 'pdf';
+  const sel = d?.sel.length ?? 0;
+  const hasMark = !!app.selAnnot;
+  return [
+    {
+      label: 'File',
+      items: [
+        { label: 'Open…', icon: 'open', kbd: 'Ctrl+O', run: pickFiles },
+        { label: 'Open sample PDF', icon: 'file', run: () => $('#empty-sample-pdf').click() },
+        { label: '', sep: true },
+        { label: pdf || !d ? 'Save as PDF' : 'Save as image…', icon: 'file', kbd: 'Ctrl+S', disabled: !d, run: quickSave },
+        ...(d?.kind === 'image' ? [{ label: 'Save as PDF', icon: 'file', run: () => void savePdf(d) }] : []),
+        { label: 'Save a smaller copy (flattened)', disabled: !pdf, run: () => d && void savePdf(d, { smaller: true }) },
+        { label: `Save ${sel || ''} selected page${sel === 1 ? '' : 's'}`.replace('  ', ' '), disabled: !pdf || !sel, run: () => d && void savePdf(d, { selected: true }) },
+        { label: '', sep: true },
+        { label: 'Close tab', kbd: 'Ctrl+W', disabled: !d, run: () => d && void closeDoc(d) },
+        { label: 'Exit', run: () => void quitApp() },
+      ],
+    },
+    {
+      label: 'Edit',
+      items: [
+        { label: 'Undo', icon: 'undo', kbd: 'Ctrl+Z', disabled: !d?.undo.length, run: () => d && undo(d) },
+        { label: 'Redo', icon: 'redo', kbd: 'Ctrl+Y', disabled: !d?.redo.length, run: () => d && redo(d) },
+        { label: '', sep: true },
+        {
+          label: 'Delete selected mark',
+          kbd: 'Del',
+          disabled: !hasMark,
+          run: () => {
+            const s = app.selAnnot;
+            const p = d?.pages.find((x) => x.uid === s?.uid);
+            if (d && p && s) {
+              edit(d, () => (p.annots = p.annots.filter((a) => a.id !== s.id)));
+              app.selAnnot = null;
+              emit('annots');
+            }
+          },
+        },
+        { label: 'Select all pages', disabled: !pdf, run: () => d && ((d.sel = d.pages.map((p) => p.uid)), emit('sel')) },
+        { label: '', sep: true },
+        { label: 'Find…', icon: 'search', kbd: 'Ctrl+F', disabled: !d, run: () => (searchEl.focus(), searchEl.select()) },
+      ],
+    },
+    {
+      label: 'View',
+      items: [
+        { label: 'Show sidebar', checked: !$('#shell').classList.contains('no-side'), disabled: !d, run: () => togglePanel() },
+        { label: 'Pages', disabled: !pdf, run: () => showTab('pages') },
+        { label: 'Contents', disabled: !pdf, run: () => showTab('contents') },
+        { label: 'Marks', disabled: !pdf, run: () => showTab('marks') },
+        { label: '', sep: true },
+        { label: 'Zoom in', icon: 'zoomIn', kbd: 'Ctrl+=', disabled: !d, run: () => zoomBy(1.2) },
+        { label: 'Zoom out', icon: 'zoomOut', kbd: 'Ctrl+−', disabled: !d, run: () => zoomBy(1 / 1.2) },
+        { label: 'Actual size', disabled: !d, run: () => setZoom(1) },
+        { label: 'Fit width', kbd: 'Ctrl+0', disabled: !d, run: () => setZoom('fit') },
+        { label: '', sep: true },
+        { label: 'Continuous scroll', checked: d?.mode === 'cont', disabled: !pdf, run: () => setMode('cont') },
+        { label: 'One page at a time', checked: d?.mode === 'single', disabled: !pdf, run: () => setMode('single') },
+        { label: '', sep: true },
+        { label: 'Theme: match Windows', checked: curTheme() === 'system', run: () => applyTheme('system') },
+        { label: 'Theme: light', checked: curTheme() === 'light', run: () => applyTheme('light') },
+        { label: 'Theme: dark', checked: curTheme() === 'dark', run: () => applyTheme('dark') },
+      ],
+    },
+    {
+      label: 'Page',
+      items: [
+        { label: pdf ? 'Rotate left' : 'Rotate image left', icon: 'rotL', disabled: !d, run: () => rotate(-1) },
+        { label: pdf ? 'Rotate right' : 'Rotate image right', icon: 'rotR', disabled: !d, run: () => rotate(1) },
+        { label: 'Delete selected pages', disabled: !pdf || !sel, kbd: 'Del', run: () => d && deletePages(d, d.sel) },
+        { label: 'Insert pages from a PDF…', icon: 'pages', disabled: !pdf, run: () => fileInsert.click() },
+        { label: '', sep: true },
+        { label: 'First page', kbd: 'Home', disabled: !pdf, run: () => goPage(0) },
+        { label: 'Previous page', kbd: 'PgUp', disabled: !pdf, run: () => d && goPage(d.cur - 1) },
+        { label: 'Next page', kbd: 'PgDn', disabled: !pdf, run: () => d && goPage(d.cur + 1) },
+        { label: 'Last page', kbd: 'End', disabled: !pdf, run: () => d && goPage(d.pages.length - 1) },
+      ],
+    },
+    {
+      label: 'Tools',
+      items: [
+        { label: 'Markup toolbar', checked: markupOn(), disabled: !d, run: () => setMarkup(!markupOn()) },
+        { label: '', sep: true },
+        { label: 'Select', icon: 'cursor', checked: markupOn() && app.tool === 'select', disabled: !d, run: useTool('select') },
+        { label: 'Highlight', icon: 'highlight', disabled: !pdf, run: useTool('highlight') },
+        { label: 'Underline', icon: 'underline', disabled: !pdf, run: useTool('underline') },
+        { label: 'Text box', icon: 'text', disabled: !d, run: useTool('text') },
+        { label: 'Rectangle', icon: 'shape', disabled: !d, run: () => ((app.shape = 'rect'), useTool('shape')(), emit('style')) },
+        { label: 'Ellipse', icon: 'shape', disabled: !d, run: () => ((app.shape = 'ellipse'), useTool('shape')(), emit('style')) },
+        { label: 'Draw', icon: 'pen', disabled: !d, run: useTool('pen') },
+        { label: 'Fill form (typewriter)', icon: 'form', disabled: !pdf, run: useTool('form') },
+        { label: 'Sign…', icon: 'sign', disabled: !d, run: () => $('#btn-sign-quick').click() },
+      ],
+    },
+    {
+      label: 'Help',
+      items: [
+        { label: 'Keyboard shortcuts', run: () => void shortcutsDialog() },
+        { label: 'About Inkly', run: () => void aboutDialog() },
+      ],
+    },
+  ];
+}
+
+(function mountMenubar() {
+  const barEl = $('#menubar');
+  const labels = ['File', 'Edit', 'View', 'Page', 'Tools', 'Help'];
+  const open = (btn: HTMLElement) => {
+    const top = menuTops().find((t) => t.label === btn.textContent)!;
+    popover(btn, (close) => menu(top.items, close));
+  };
+  for (const l of labels) {
+    const b = h('button', { class: 'mb', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, l);
+    b.addEventListener('click', () => (b.getAttribute('aria-expanded') === 'true' ? closePop?.() : open(b)));
+    b.addEventListener('pointerenter', () => {
+      if (barEl.querySelector('[aria-expanded="true"]') && b.getAttribute('aria-expanded') !== 'true') open(b);
+    });
+    barEl.append(b);
+  }
+})();
+applyTheme(savedTheme());
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown', (e) => {
+  const d = app.active;
+  const t = e.target as HTMLElement;
+  const typing = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement;
+  const mod = e.ctrlKey || e.metaKey;
+  const k = e.key.toLowerCase();
+  if (document.querySelector('dialog[open]')) return;
+  if (mod && k === 'o') return e.preventDefault(), pickFiles();
+  if (!d) return;
+  if (mod && k === 's') return e.preventDefault(), quickSave();
+  if (mod && k === 'f') return e.preventDefault(), searchEl.focus(), searchEl.select();
+  if (mod && k === 'w') return e.preventDefault(), void closeDoc(d);
+  if (typing) return;
+  if (mod && k === 'z') return e.preventDefault(), e.shiftKey ? redo(d) : undo(d);
+  if (mod && k === 'y') return e.preventDefault(), redo(d);
+  if (mod && (k === '=' || k === '+')) return e.preventDefault(), zoomBy(1.2);
+  if (mod && k === '-') return e.preventDefault(), zoomBy(1 / 1.2);
+  if (mod && k === '0') return e.preventDefault(), setZoom('fit');
+  if (mod && k === 'a' && d.kind === 'pdf' && t.closest('#side')) return e.preventDefault(), ((d.sel = d.pages.map((p) => p.uid)), emit('sel'));
+  if (e.key === 'Escape') {
+    if (inCrop()) return cancelCrop();
+    if (app.selAnnot) return (app.selAnnot = null), emit('annots');
+    if (app.tool !== 'select') return setTool('select');
+  }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (app.selAnnot) {
+      const sel = app.selAnnot;
+      const p = d.pages.find((x) => x.uid === sel.uid);
+      if (p) edit(d, () => (p.annots = p.annots.filter((a) => a.id !== sel.id)));
+      app.selAnnot = null;
+      return e.preventDefault();
+    }
+    if (t.closest('#side') && d.kind === 'pdf' && d.sel.length) return e.preventDefault(), deletePages(d, d.sel);
+  }
+  if (!mod && d.kind === 'pdf' && !t.closest('#side')) {
+    if (e.key === 'PageDown' || (d.mode === 'single' && e.key === 'ArrowRight')) return e.preventDefault(), goPage(d.cur + 1);
+    if (e.key === 'PageUp' || (d.mode === 'single' && e.key === 'ArrowLeft')) return e.preventDefault(), goPage(d.cur - 1);
+    if (e.key === 'Home') return e.preventDefault(), goPage(0);
+    if (e.key === 'End') return e.preventDefault(), goPage(d.pages.length - 1);
+  }
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (app.docs.some((d) => d.dirty)) e.preventDefault();
+});
+
+/* ---------- boot ---------- */
+initStage();
+initSidebar();
+syncTools();
+renderTabs();
+syncChrome();
+if (matchMedia('(max-width: 900px)').matches) togglePanel(false);
+(window as any).__inkly = { app, openFiles };
+
+// Desktop shell: confirm before closing with unexported edits.
+void guardClose(async () => {
+  const dirty = app.docs.filter((d) => d.dirty);
+  if (!dirty.length) return true;
+  const names = dirty.map((d) => `“${d.name}”`).join(', ');
+  const r = await dialog(
+    'Quit without saving?',
+    h('p', {}, `${names} ${dirty.length === 1 ? 'has' : 'have'} changes that haven’t been exported. They’ll be lost.`),
+    [
+      { label: 'Keep open', value: 'cancel', primary: true },
+      { label: 'Quit anyway', value: 'quit', danger: true },
+    ],
+  );
+  return r === 'quit';
+}).catch(() => {});
+
+// Desktop shell: caption buttons and files passed at launch.
+void mountWindowControls($('#titlebar'));
+void launchFiles().then((fs) => { if (fs.length) void openFiles(fs); }).catch((e) => toast(`Couldn’t open the launch file: ${e?.message ?? e}`, 'error'));
+
+// ?sample=pdf or ?sample=image opens a built-in sample, handy for demos and screenshots.
+const qs = new URLSearchParams(location.search);
+const sample = qs.get('sample') ?? '';
+if (qs.get('theme') === 'light' || sample.endsWith('-light')) document.documentElement.dataset.theme = 'light';
+if (sample.startsWith('pdf')) $('#empty-sample-pdf').click();
+else if (sample.startsWith('image')) $('#empty-sample-img').click();

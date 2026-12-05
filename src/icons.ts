@@ -1,0 +1,43 @@
+// One icon family: 20px grid, 1.5px stroke, round caps. Drawn here, not glyphs.
+const P: Record<string, string> = {
+  sidebar: '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12"/>',
+  zoomIn: '<circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8M9 6.8v4.4M6.8 9h4.4"/>',
+  zoomOut: '<circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8M6.8 9h4.4"/>',
+  rotL: '<path d="M5 8a6 6 0 1 1-.6 4.2"/><path d="M5 3.5V8h4.5"/>',
+  rotR: '<path d="M15 8a6 6 0 1 0 .6 4.2"/><path d="M15 3.5V8h-4.5"/>',
+  markup: '<path d="m4 16 .8-3.6L13.6 3.6a1.8 1.8 0 0 1 2.6 2.6L7.4 15.2 4 16Z"/><path d="m12 5.2 2.8 2.8"/>',
+  search: '<circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/>',
+  share: '<path d="M10 12V3.5M6.8 6.5 10 3.3l3.2 3.2"/><path d="M5 10.5v5h10v-5"/>',
+  export: '<path d="M10 3.5V12M6.8 9 10 12.2 13.2 9"/><path d="M4.5 14.5v2h11v-2"/>',
+  highlight: '<path d="m5 14 6.5-6.5 3 3L8 17H4.5L5 14Z"/><path d="m11.5 7.5 2-2 3 3-2 2M3.5 17.5h13"/>',
+  underline: '<path d="M6 3.5v6a4 4 0 0 0 8 0v-6M4.5 16.5h11"/>',
+  text: '<path d="M4.5 5.5v-2h11v2M10 3.5v13M7.5 16.5h5"/>',
+  shape: '<rect x="3.5" y="5" width="8" height="8" rx="1.2"/><circle cx="13" cy="12.5" r="3.8"/>',
+  pen: '<path d="M3.5 14c2-5 3.5-8 5-8s.5 5 2.5 5 2.5-3 5.5-3"/>',
+  sign: '<path d="M3 13.5c2-5.5 3.2-8 4.3-8s-.4 6 1.2 6 1.6-3.2 3-3.2 1 2 2.3 2H17"/><path d="M3 16.5h14"/>',
+  form: '<rect x="4" y="3" width="12" height="14" rx="1.8"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3"/>',
+  trash: '<path d="M4.5 6h11M8 6V4h4v2M6 6l.6 9.5h6.8L14 6M8.5 9v4M11.5 9v4"/>',
+  plus: '<path d="M10 4.5v11M4.5 10h11"/>',
+  close: '<path d="m5 5 10 10M15 5 5 15"/>',
+  open: '<path d="M3.5 6.5v8.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H10L8.5 5H4.5a1 1 0 0 0-1 1.5Z"/>',
+  chevron: '<path d="m6 8 4 4 4-4"/>',
+  up: '<path d="m6 12 4-4 4 4"/>',
+  down: '<path d="m6 8 4 4 4-4"/>',
+  undo: '<path d="M7 4.5 3.5 8 7 11.5"/><path d="M3.5 8H12a4.5 4.5 0 0 1 0 9H8"/>',
+  redo: '<path d="M13 4.5 16.5 8 13 11.5"/><path d="M16.5 8H8a4.5 4.5 0 0 0 0 9h4"/>',
+  merge: '<path d="M4 4.5h5l2 2v3M4 4.5v11h6.5"/><path d="M14 11v6M11 14h6"/>',
+  file: '<path d="M5.5 3h6l3.5 3.5V17h-9.5Z"/><path d="M11.5 3v3.5H15"/>',
+  image: '<rect x="3.5" y="4.5" width="13" height="11" rx="1.6"/><circle cx="7.8" cy="8.4" r="1.2"/><path d="m4 14 3.8-3.4 3 2.6 2-1.6 3.2 2.6"/>',
+  crop: '<path d="M6 3v11h11M3 6h11v11"/>',
+  check: '<path d="m4.5 10.5 3.6 3.6 7.4-8"/>',
+  hand: '<path d="M7 10V5.2a1 1 0 0 1 2 0V9m0-4.3a1 1 0 0 1 2 0V9m0-3a1 1 0 0 1 2 0v4.5c0 3-1.6 5-4.2 5C6.8 15.5 6 13.5 5.2 11.5L4.6 10a1 1 0 0 1 1.8-.7L7 10.5"/>',
+  cursor: '<path d="M5 3.5 15.5 9l-4.4 1.4L9 15z"/>',
+  page: '<rect x="5" y="3" width="10" height="14" rx="1.5"/>',
+  pages: '<rect x="6" y="3" width="9" height="11" rx="1.4"/><path d="M4 6v9.5a1.5 1.5 0 0 0 1.5 1.5H12"/>',
+  list: '<path d="M7 5.5h9M7 10h9M7 14.5h9M3.8 5.5h.4M3.8 10h.4M3.8 14.5h.4"/>',
+  marks: '<path d="M4 4.5h12v8.5H9.5L6 16v-3H4Z"/>',
+};
+
+export function ic(name: keyof typeof P | string, size = 18): string {
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] ?? ''}</svg>`;
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Inkly</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='4' fill='%2317806e'/%3E%3Cpath d='M10 21c3-8 5-11 6-11s-1 8 1 8 2-4 5-4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="title" id="titlebar" data-tauri-drag-region>
+        <span class="logo" data-tauri-drag-region>
+          <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="4" fill="var(--acc)"/><path d="M10 21c3-8 5-11 6-11s-1 8 1 8 2-4 5-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+          Inkly
+        </span>
+        <div id="tabs" role="tablist" aria-label="Open files"></div>
+        <button class="ib tab-new" id="btn-new" type="button" title="Open a file (Ctrl+O)" aria-label="Open a file"></button>
+      </header>
+
+      <nav class="menubar" id="menubar" aria-label="Menu"></nav>
+
+      <div class="bar" role="toolbar" aria-label="Document">
+        <button class="ib" id="btn-sidebar" type="button" title="Show or hide sidebar" aria-label="Sidebar" aria-pressed="true"></button>
+        <span class="sepv" aria-hidden="true"></span>
+        <button class="ib" id="btn-zoom-out" type="button" title="Zoom out (Ctrl+−)" aria-label="Zoom out"></button>
+        <button class="btn zoomval" id="btn-zoom" type="button" aria-haspopup="menu" aria-expanded="false" title="Zoom and view"><span id="zoom-val">100%</span></button>
+        <button class="ib" id="btn-zoom-in" type="button" title="Zoom in (Ctrl+=)" aria-label="Zoom in"></button>
+        <span class="sepv" aria-hidden="true"></span>
+        <button class="ib" id="btn-rotl" type="button" title="Rotate left" aria-label="Rotate left"></button>
+        <button class="ib" id="btn-rotr" type="button" title="Rotate right" aria-label="Rotate right"></button>
+        <button class="ib" id="btn-undo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+        <button class="ib" id="btn-redo" type="button" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+        <span class="sepv" aria-hidden="true"></span>
+        <button class="btn tgl" id="btn-markup" type="button" aria-pressed="false"></button>
+        <button class="btn" id="btn-sign-quick" type="button" aria-haspopup="menu" aria-expanded="false" title="Sign this document"></button>
+        <span class="sp"></span>
+        <div class="search" id="search-box" role="search">
+          <span id="ic-search"></span>
+          <input id="search" type="search" placeholder="Search in document" aria-label="Search in document" autocomplete="off" />
+          <span class="count" id="search-count" aria-live="polite"></span>
+          <button class="ib sm" id="search-prev" type="button" aria-label="Previous match" hidden></button>
+          <button class="ib sm" id="search-next" type="button" aria-label="Next match" hidden></button>
+        </div>
+        <button class="btn" id="btn-share" type="button" hidden></button>
+        <button class="btn pri split" id="btn-export" type="button" aria-haspopup="menu" aria-expanded="false"></button>
+      </div>
+
+      <div class="tools" id="tools" role="toolbar" aria-label="Markup tools" hidden>
+        <button class="tool" data-tool="select" type="button" aria-pressed="true"></button>
+        <span class="sepv" aria-hidden="true"></span>
+        <button class="tool" data-tool="highlight" type="button" aria-pressed="false"></button>
+        <button class="tool" data-tool="underline" type="button" aria-pressed="false"></button>
+        <button class="tool" data-tool="text" type="button" aria-pressed="false"></button>
+        <button class="tool" data-tool="shape" type="button" aria-pressed="false" aria-haspopup="menu"></button>
+        <button class="tool" data-tool="pen" type="button" aria-pressed="false"></button>
+        <button class="tool" data-tool="sign" type="button" aria-pressed="false" aria-haspopup="menu"></button>
+        <button class="tool" data-tool="form" type="button" aria-pressed="false"></button>
+        <span class="sp"></span>
+        <div class="styles" id="styles" role="radiogroup" aria-label="Colour"></div>
+        <div class="widths" id="widths" role="radiogroup" aria-label="Line width"></div>
+      </div>
+
+      <div class="shell" id="shell">
+        <aside id="side" aria-label="Sidebar"></aside>
+        <main id="stage" tabindex="-1" aria-label="Document">
+          <div id="pages"></div>
+          <div id="empty">
+            <div class="empty-in">
+              <h1>Open a PDF or image</h1>
+              <p>Drop a file anywhere in this window, or choose one. Files stay on this PC.</p>
+              <div class="empty-act">
+                <button class="btn pri" id="empty-open" type="button"></button>
+                <button class="btn" id="empty-sample-pdf" type="button">Try a sample PDF</button>
+                <button class="btn" id="empty-sample-img" type="button">Try a sample image</button>
+              </div>
+              <p class="hint">PDF, PNG, JPG, WebP, GIF, BMP, AVIF. <kbd>Ctrl</kbd> <kbd>O</kbd> opens the file picker.</p>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <footer class="status" aria-live="off">
+        <span class="mono" id="st-page"></span>
+        <span class="mono" id="st-zoom"></span>
+        <span class="sp"></span>
+        <span id="st-state"></span>
+      </footer>
+    </div>
+    <div id="dropveil" hidden>Drop to open</div>
+    <div id="toasts" aria-live="polite"></div>
+    <input id="file-open" type="file" multiple accept=".pdf,application/pdf,image/*" hidden />
+    <input id="file-insert" type="file" multiple accept=".pdf,application/pdf" hidden />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
