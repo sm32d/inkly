@@ -7,6 +7,7 @@ import { FONTS, bboxOfPts, bboxOfRects, canResize, drawAnnots, getImg, hit, meas
 import { createFmtBar, type FmtState } from './fmtbar';
 import { $, clamp, h, uid } from './util';
 import { bakeCrop } from './imgdoc';
+import { fieldsOf, setValue, valueOf, type Field } from './forms';
 
 const CSS_PER_PT = 4 / 3;
 let stageEl: HTMLElement;
@@ -30,6 +31,9 @@ class PageView {
   base = h('canvas', { class: 'base' });
   text = h('div', { class: 'textLayer' });
   ov = h('canvas', { class: 'ov' });
+  forms = h('div', { class: 'formlayer' });
+  inputs: { f: Field; el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement }[] = [];
+  formsKey = '';
   rendered = '';
   visible = false;
   freeTimer = 0;
@@ -40,7 +44,7 @@ class PageView {
 
   constructor(public p: PageRef) {
     this.slot.dataset.uid = p.uid;
-    this.wrap.append(this.base, this.text, this.ov);
+    this.wrap.append(this.base, this.text, this.ov, this.forms);
     this.slot.append(this.wrap);
     this.wrap.addEventListener('pointerdown', (e) => this.down(e));
     this.wrap.addEventListener('dblclick', (e) => this.dbl(e));
@@ -65,8 +69,82 @@ class PageView {
     const k = dpr();
     this.ov.width = Math.max(1, Math.round(W * k));
     this.ov.height = Math.max(1, Math.round(H * k));
+    this.forms.style.setProperty('--s', String(app.scale));
     this.drawOv();
-    if (this.visible) void this.renderBase();
+    if (this.visible) {
+      void this.renderBase();
+      void this.buildForms();
+    }
+  }
+
+  /** Real form fields of the PDF, drawn as inputs over the page. */
+  async buildForms() {
+    const d = app.active;
+    if (!d || d.kind !== 'pdf') return;
+    const rot = totalRot(this.p);
+    const key = `${d.id}|${this.p.src}|${this.p.num}|${rot}`;
+    if (key === this.formsKey) return;
+    this.formsKey = key;
+    const fields = await fieldsOf(d, this.p, rot);
+    if (this.formsKey !== key) return;
+    this.forms.replaceChildren();
+    this.inputs = [];
+    const group = uid('g');
+    for (const f of fields) {
+      const el = this.makeInput(d, f, group);
+      el.classList.add('ff', `ff-${f.kind}`);
+      el.setAttribute('aria-label', f.name);
+      el.style.left = `${f.x * 100}%`;
+      el.style.top = `${f.y * 100}%`;
+      el.style.width = `${f.w * 100}%`;
+      el.style.height = `${f.h * 100}%`;
+      const pt = f.fs || Math.min(Math.max(f.h * dispPts(this.p).h * 0.62, 7), 14);
+      el.style.setProperty('--fs', String(pt));
+      this.forms.append(el);
+      this.inputs.push({ f, el });
+    }
+  }
+
+  makeInput(d: Doc, f: Field, group: string) {
+    const changed = (v: string | boolean) => {
+      setValue(d, f.key, v);
+      emit('dirty');
+      syncForm(f.key, this);
+    };
+    if (f.kind === 'text') {
+      const el = f.multiline ? h('textarea', { spellcheck: 'false' }) : h('input', { type: f.password ? 'password' : 'text', spellcheck: 'false' });
+      (el as HTMLInputElement).value = String(valueOf(d, f));
+      if (f.maxLen) (el as HTMLInputElement).maxLength = f.maxLen;
+      el.style.textAlign = f.align;
+      el.addEventListener('input', () => changed((el as HTMLInputElement).value));
+      return el as HTMLInputElement | HTMLTextAreaElement;
+    }
+    if (f.kind === 'choice') {
+      const el = h('select', {}) as HTMLSelectElement;
+      el.append(h('option', { value: '' }, ''));
+      for (const o of f.options) el.append(h('option', { value: o.value }, o.label));
+      el.value = String(valueOf(d, f));
+      el.addEventListener('change', () => changed(el.value));
+      return el;
+    }
+    const el = h('input', { type: f.kind === 'check' ? 'checkbox' : 'radio', name: `${group}:${f.key}` }) as HTMLInputElement;
+    const v = valueOf(d, f);
+    el.checked = f.kind === 'check' ? v === true : v === f.on;
+    el.addEventListener('change', () => changed(f.kind === 'check' ? el.checked : f.on));
+    return el;
+  }
+
+  /** Bring inputs in line with a value changed elsewhere (another widget of the same field, or an undo). */
+  syncField(key: string) {
+    const d = app.active;
+    if (!d) return;
+    for (const { f, el } of this.inputs) {
+      if (f.key !== key) continue;
+      const v = valueOf(d, f);
+      if (f.kind === 'check') (el as HTMLInputElement).checked = v === true;
+      else if (f.kind === 'radio') (el as HTMLInputElement).checked = v === f.on;
+      else if ((el as HTMLInputElement).value !== v) (el as HTMLInputElement).value = String(v);
+    }
   }
 
   key(d: Doc) {
@@ -163,7 +241,7 @@ class PageView {
 
   /** Cursor feedback: grab over a movable mark, a resize cursor over its handle. */
   hover(e: PointerEvent) {
-    if (app.tool !== 'select' || e.buttons || (e.target as HTMLElement).closest('textarea,.fmtbar,.crop')) {
+    if (app.tool !== 'select' || e.buttons || (e.target as HTMLElement).closest('textarea,.fmtbar,.crop,.ff')) {
       delete this.wrap.dataset.hover;
       return;
     }
@@ -181,7 +259,7 @@ class PageView {
 
   down(e: PointerEvent) {
     const d = app.active;
-    if (!d || e.button !== 0 || (e.target as HTMLElement).closest('textarea,.crop,.fmtbar')) return;
+    if (!d || e.button !== 0 || (e.target as HTMLElement).closest('textarea,.crop,.fmtbar,.ff')) return;
     const t = app.tool;
     const { fx, fy, W, H } = this.coords(e);
     if (t === 'select') return this.downSelect(e, d, fx, fy, W, H);
@@ -317,7 +395,7 @@ class PageView {
   }
 
   dbl(e: MouseEvent) {
-    if (app.tool !== 'select' || (e.target as HTMLElement).closest('.fmtbar,textarea')) return;
+    if (app.tool !== 'select' || (e.target as HTMLElement).closest('.fmtbar,textarea,.ff')) return;
     const { fx, fy, W, H } = this.coords(e);
     const t = [...this.p.annots].reverse().find((a) => a.type === 'text' && hit(a, fx, fy, W, H));
     if (t) this.editText(t, t.x, t.y);
@@ -489,6 +567,13 @@ class PageView {
     app.selAnnot = { uid: this.p.uid, id: a.id };
     setTool('select');
   }
+}
+
+/** Keep other widgets of the same field in step with an edit. */
+function syncForm(key: string, except: PageView) {
+  views.forEach((v) => {
+    if (v !== except) v.syncField(key);
+  });
 }
 
 function cssVar(name: string) {
@@ -774,7 +859,10 @@ export function initStage() {
         if (!v) continue;
         v.visible = en.isIntersecting;
         clearTimeout(v.freeTimer);
-        if (en.isIntersecting) void v.renderBase();
+        if (en.isIntersecting) {
+          void v.renderBase();
+          void v.buildForms();
+        }
         else v.freeTimer = window.setTimeout(() => !v.visible && v.free(), 2500);
       }
     },

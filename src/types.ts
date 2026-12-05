@@ -92,4 +92,6 @@ export interface Doc {
   exported: boolean;
   undo: Snap[];
   redo: Snap[];
+  /** Values typed into the PDF's own form fields, keyed by `${source index}|${field name}`. */
+  form?: Record<string, string | boolean>;
 }

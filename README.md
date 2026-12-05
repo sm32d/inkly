@@ -27,6 +27,10 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 - Sign by drawing with a mouse, trackpad or pen, or from a photo of your signature. Signatures are saved on this device only.
 - Move, resize, recolour and delete any mark, with undo and redo.
 
+**Fill forms**
+- PDFs with real form fields (text boxes, check boxes, radio buttons, drop-downs) are filled in place: click a field and type. Values are written into the saved PDF's own fields, so other apps and portals can read them.
+- For a PDF with no fields, the **Type on page** tool places text wherever you click.
+
 **Edit pages**
 - Drag thumbnails to reorder. Rotate, delete, insert pages from another PDF (merge), or export just the pages you select.
 
@@ -82,7 +86,8 @@ npx tauri build      # installer in src-tauri\target\release\bundle\nsis\
 ## Known limits
 
 - HEIC photos do not open in this version.
-- "Fill form" places typed text on the page. It does not edit a PDF's own form fields.
+- If you merge, reorder or drop pages, the form fields in the saved file are flattened into plain page content so they stay correct. With the page list unchanged, they stay fillable.
+- Signature fields and push buttons in a form are not filled by Inkly.
 - Marks are flattened into the exported PDF as an image layer, so other PDF apps cannot edit them.
 - Saves are copies named `-edited`; the original is never overwritten.
 

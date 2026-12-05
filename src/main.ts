@@ -6,6 +6,7 @@ import { ic } from './icons';
 import { openColorPicker } from './colors';
 import { measureText } from './annot';
 import { exportFlattened, exportPdf, insertPdf, openPdf, searchDoc } from './pdfdoc';
+import { countFields } from './forms';
 import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
 import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
 import { deletePages, hooks, initSidebar, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
@@ -48,7 +49,7 @@ const TOOLS: Record<string, [string, string]> = {
   shape: ['shape', 'Shape'],
   pen: ['pen', 'Draw'],
   sign: ['sign', 'Sign'],
-  form: ['form', 'Fill form'],
+  form: ['form', 'Type on page'],
 };
 document.querySelectorAll<HTMLElement>('.tool').forEach((b) => {
   const [icon, label] = TOOLS[b.dataset.tool!];
@@ -150,6 +151,10 @@ async function openFiles(files: File[]) {
         continue;
       }
       app.docs.push(last);
+      if (last.kind === 'pdf') {
+        const opened = last;
+        void countFields(opened).then((n) => n && toast(`This PDF has ${n} fillable field${n === 1 ? '' : 's'}. Click one and type.`));
+      }
     } catch (e: any) {
       if (e?.message === 'cancelled') continue;
       toast(
@@ -934,7 +939,7 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: 'Rectangle', icon: 'shape', disabled: !d, run: () => ((app.shape = 'rect'), useTool('shape')(), emit('style')) },
         { label: 'Ellipse', icon: 'shape', disabled: !d, run: () => ((app.shape = 'ellipse'), useTool('shape')(), emit('style')) },
         { label: 'Draw', icon: 'pen', disabled: !d, run: useTool('pen') },
-        { label: 'Fill form (typewriter)', icon: 'form', disabled: !pdf, run: useTool('form') },
+        { label: 'Type on page', icon: 'form', disabled: !pdf, run: useTool('form') },
         { label: 'Sign…', icon: 'sign', disabled: !d, run: () => $('#btn-sign-quick').click() },
       ],
     },
@@ -1021,7 +1026,7 @@ renderTabs();
 syncChrome();
 if (matchMedia('(max-width: 900px)').matches) togglePanel(false);
 // Small hook for demos, screenshots and tests.
-(window as any).__inkly = { app, openFiles, edit, emit, setTool, setMarkup, measureText };
+(window as any).__inkly = { app, openFiles, edit, emit, setTool, setMarkup, measureText, exportPdf };
 
 // Desktop shell: confirm before closing with unexported edits.
 void guardClose(async () => {

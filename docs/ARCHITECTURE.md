@@ -11,6 +11,7 @@ src/
   view.ts             page rendering, overlay canvas, every tool interaction, zoom
   annot.ts            drawing, hit testing, moving, resizing, text layout for marks
   fmtbar.ts           floating text-format bar
+forms.ts           fillable PDF fields: read widgets, values, flattened drawing
   colors.ts           colour picker
   sidebar.ts          thumbnails, contents, marks list, image adjust panel
   pdfdoc.ts           PDF open, search, outline, export and merge
@@ -51,6 +52,8 @@ Every undoable change goes through `edit(doc, fn)`, which snapshots the pages, r
 ## Rendering
 
 `view.ts` creates one `PageView` per page. Each has three layers stacked in a `.pagewrap`: the page canvas (PDF.js output, or the image), the PDF.js text layer (selection and search), and an overlay canvas where marks are drawn by `drawAnnots`. Pages render lazily when they scroll near the viewport (an `IntersectionObserver`) and free their canvases when they leave it.
+
+Form fields come from pdf.js widget annotations and are drawn as real inputs in a layer above the page (PageView.buildForms). Typed values live in Doc.form (keyed by source index and field name) and are written into the PDF's own fields by pdf-lib on export; they are flattened if pages were merged, reordered or dropped.
 
 Text editing uses a real `<textarea>` placed over the page, styled to match the mark; the format bar is a floating element in the same page wrapper. Committing an edit measures the text (`measureText`) and stores the box size.
 

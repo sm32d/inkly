@@ -9,6 +9,7 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - [Marking up](#marking-up)
 - [Text boxes](#text-boxes)
 - [Colours](#colours)
+- [Filling in forms](#filling-in-forms)
 - [Signing](#signing)
 - [Editing pages](#editing-pages)
 - [Working with images](#working-with-images)
@@ -56,7 +57,7 @@ Click **Markup** in the toolbar to show the markup tools. Click **Markup** again
 | **Rectangle / Ellipse** | Drag on the page. Hold **Shift** for a perfect square or circle. Click the small arrow beside the tool to switch between the two. |
 | **Draw** | Freehand drawing with a mouse, trackpad or pen. |
 | **Sign** | Place a saved signature. See [Signing](#signing). |
-| **Fill form** | Type text onto a form's lines. This places text on the page; it does not edit the PDF's own form fields. |
+| **Type on page** | Type text anywhere, such as on the lines of a form that has no fillable fields. This places text on the page. |
 
 Pick a colour (and a line thickness for shapes and drawing) from the swatches at the right of the tool row. If a mark is selected, choosing a colour recolours it. **Ctrl+Z** undoes and **Ctrl+Y** redoes, as many steps as you need.
 
@@ -92,6 +93,20 @@ The rainbow button opens the colour picker:
 - **Hex field**: type any colour such as `#1D4ED8` and press **Apply**.
 
 ![Colour picker](images/colour-picker.png)
+
+## Filling in forms
+
+When a PDF has fillable fields, Inkly tells you how many it found and shows each one with a pale green fill.
+
+- **Text fields**: click and type. Multi-line fields take several lines.
+- **Check boxes and radio buttons**: click to tick or choose.
+- **Drop-down lists**: pick an entry.
+- The fields work while the **Select** tool is active. Choose another tool to mark over a field instead.
+- Tab moves from one field to the next.
+
+Export as usual. The values are written into the PDF's own fields, so other PDF apps and online portals can read them. If you changed the page list (merged, reordered or deleted pages, or exported a selection), the fields are flattened into plain page content instead. Edits to fields are not part of Undo; clear a field by deleting its text.
+
+A PDF with no fillable fields, such as a scan, can still be filled with the **Type on page** tool.
 
 ## Signing
 
@@ -194,7 +209,11 @@ Inkly follows your Windows light or dark setting. To force one, use **View → T
 
 **Can I edit text that's already in the PDF?** No. Inkly adds marks on top of pages; it doesn't rewrite the PDF's own text.
 
-**"Fill form" doesn't fill my form's fields.** It places typed text on the page. It does not edit a PDF's own form fields.
+**Can I fill in a form?** Yes. If the PDF has fillable fields, Inkly shows them with a pale green fill when you open it and tells you how many there are. Click a field and type, tick a box, pick a radio button or choose from a list. The values are saved into the exported PDF's own fields, so they can be read by other apps and websites.
+
+**My form's fields turned into plain text after export.** If you merge, reorder or delete pages, or export only selected pages, Inkly flattens the fields so every value stays in the right place. Export without changing the pages to keep them fillable.
+
+**The tool doesn't fill my form.** Some forms have no real fields (for example a scanned form). Use **Type on page** to type onto the lines. Signature fields are not filled; use **Sign** instead.
 
 **My HEIC photo won't open.** HEIC isn't supported in this version. Convert it to JPG or PNG first.
 

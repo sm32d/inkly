@@ -1416,3 +1416,16 @@ select:disabled {
 }
 
 
+
+/* Fillable fields of the PDF itself */
+.formlayer{position:absolute;inset:0;pointer-events:none;z-index:3}
+.ff{position:absolute;box-sizing:border-box;margin:0;pointer-events:none;font:400 calc(var(--fs, 11) * var(--s, 1) * 1px)/1.2 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;color:#10211d;background:#e8f3f0;border:1px solid color-mix(in srgb, var(--acc) 55%, transparent);border-radius:2px;padding:0 3px;outline:none;transition:background .12s,box-shadow .12s}
+#pages[data-tool='select'] .ff{pointer-events:auto}
+.ff:hover{background:#fff}
+.ff:focus,.ff:focus-visible{background:#fff;box-shadow:0 0 0 2px var(--acc);border-color:var(--acc)}
+textarea.ff{resize:none;padding:2px 3px;line-height:1.25}
+select.ff{padding:0 1px;appearance:auto}
+.ff-check,.ff-radio{appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;display:grid;place-items:center;background:#fff;border-color:#10211d}
+.ff-radio{border-radius:50%}
+.ff-check:checked::after{content:'';width:62%;height:36%;border:solid var(--acc-ink,#0b4f43);border-width:0 0 calc(var(--s,1)*1.8px) calc(var(--s,1)*1.8px);transform:rotate(-45deg) translate(6%,-8%)}
+.ff-radio:checked::after{content:'';width:52%;height:52%;border-radius:50%;background:var(--acc-ink,#0b4f43)}
