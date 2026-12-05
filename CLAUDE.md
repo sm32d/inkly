@@ -1,0 +1,22 @@
+﻿# Working on Inkly with Claude Code
+
+Inkly is a Windows PDF and image viewer-editor: Vite + TypeScript web UI in `src/`, wrapped by Tauri 2 in `src-tauri/`. The landing page for inkly.sume.uk is a static site in `site/`.
+
+Read first: [PRODUCT.md](PRODUCT.md) (who and why), [DESIGN.md](DESIGN.md) (the "Security Paper" design system), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (where things live).
+
+## Commands
+
+- `npm run dev` web version at http://localhost:5173; `npm run build` type-checks and builds (run before finishing).
+- `npx tauri build` makes the Windows installer; see [docs/BUILDING.md](docs/BUILDING.md). Rust must be on PATH.
+- Landing page: `npx vite site --port 5190`.
+
+## Rules
+
+- No UI framework; DOM is built with the `h()` helper. Colours, spacing and type come from CSS variables, never hard-coded.
+- Mark geometry is stored as fractions of the page so zoom, rotation and export keep working.
+- Never use Apple's name or marks in the product or the site.
+- Update `docs/USER_GUIDE.md` and affected screenshots in `docs/images` when the UI changes.
+
+## Shared tooling
+
+`.claude/skills/impeccable` is the design skill the team uses for UI work (Apache-2.0, vendored); `.impeccable/` holds design context. Personal state stays local: `.claude/settings.local.json`, `.impeccable/config.local.json`, `.impeccable/mocks/`.

@@ -24,6 +24,8 @@ Thumbs.db
 .impeccable/review/
 .impeccable/shots/
 
-# Claude Code tooling (local only)
-.claude/
+# Per-machine tooling state (the rest of .claude/ and .impeccable/ is shared)
 .impeccable/config.local.json
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/build/
