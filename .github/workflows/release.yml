@@ -160,4 +160,4 @@ jobs:
           # Tags with a suffix (v0.2.0-beta.1) are marked as pre-releases.
           $extra = @()
           if ($env:TAG -match '-') { $extra += '--prerelease' }
-          gh release create $env:TAG (Get-ChildItem release-files/*).FullName --repo ${{ github.repository }} --title "Inkly $env:TAG" --notes-file release-notes.md @extra
+          gh release create $env:TAG (Get-ChildItem release-files/*).FullName --repo ${{ github.repository }} --title "Inkly $env:TAG" --notes-file release-notes.md --generate-notes @extra
