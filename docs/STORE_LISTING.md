@@ -6,11 +6,15 @@ Copy each block into the matching field in Partner Center, under the submission'
 
 Inkly is a fast, private PDF and image viewer-editor for Windows. Read, mark up, sign, reorder and convert files without an account and without a network connection. Everything stays on your PC.
 
-Read PDFs with continuous or single-page view, zoom, thumbnails, a table of contents and text search. Open password-protected files, and keep several documents open in tabs.
+Read PDFs with continuous or single-page view, zoom, thumbnails, a table of contents and text search. Open password-protected files, save a copy with a password, and keep several documents open in tabs, or in separate windows.
 
 Mark up and sign: highlight and underline text, add text boxes, shapes and freehand drawing, and sign by drawing with a mouse, trackpad or pen, or from a photo of your signature. Fill in PDF forms in place, and type on pages that have no form fields.
 
-Edit pages: drag thumbnails to reorder, rotate or delete pages, merge in pages from another PDF, or export only the pages you select.
+Edit pages: drag thumbnails to reorder, rotate or delete pages, copy pages between open PDFs, merge in pages from another PDF, or export only the pages you select.
+
+Scans and photos: recognise the text on scanned pages (English, done on your PC) so you can search and copy it, and open HEIC photos from your phone. Print through the standard Windows Print dialog.
+
+Built to be used with the keyboard and screen readers, with Windows High Contrast support.
 
 Edit images: open PNG, JPG, WebP, GIF, BMP and AVIF files, adjust brightness, contrast and saturation, crop, rotate, resize, convert formats, or save an image as a PDF.
 
@@ -22,14 +26,18 @@ Inkly has no ads, no tracking and no telemetry. It is free and open source under
 - Highlight, underline, add text, shapes and freehand drawing
 - Sign with a mouse, trackpad, pen or a photo of your signature
 - Fill in real PDF form fields in place
-- Reorder, rotate, delete, merge and export pages
+- Reorder, rotate, delete, merge and export pages, or drag pages between open PDFs
+- Recognise text in scanned pages (OCR) to search and copy it
+- Save copies protected with an AES-256 password
+- Print natively; open HEIC photos
+- Keyboard and screen reader friendly
 - Edit images: adjust, crop, rotate, resize and convert
 - Light, dark and pure black themes, plus installable community themes, with keyboard shortcuts
 - Works fully offline; no account, ads or telemetry
 
 ## What's new in this version
 
-First release on the Microsoft Store.
+Find text in scanned PDFs with built-in OCR, save copies with a password, drag pages between open PDFs, open HEIC photos, print with the Windows Print dialog, and work in several windows. Search now highlights just the word and steps through every match. Better keyboard and screen reader support.
 
 ## Search terms (up to 7)
 
