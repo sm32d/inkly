@@ -74,7 +74,7 @@
                 <button class="btn" id="empty-sample-pdf" type="button">Try a sample PDF</button>
                 <button class="btn" id="empty-sample-img" type="button">Try a sample image</button>
               </div>
-              <p class="hint">PDF, PNG, JPG, WebP, GIF, BMP, AVIF. <kbd>Ctrl</kbd> <kbd>O</kbd> opens the file picker.</p>
+              <p class="hint">PDF, PNG, JPG, WebP, GIF, BMP, AVIF, HEIC. <kbd>Ctrl</kbd> <kbd>O</kbd> opens the file picker.</p>
             </div>
           </div>
         </main>
@@ -89,7 +89,7 @@
     </div>
     <div id="dropveil" hidden>Drop to open</div>
     <div id="toasts" aria-live="polite"></div>
-    <input id="file-open" type="file" multiple accept=".pdf,application/pdf,image/*" hidden />
+    <input id="file-open" type="file" multiple accept=".pdf,application/pdf,image/*,.heic,.heif" hidden />
     <input id="file-insert" type="file" multiple accept=".pdf,application/pdf" hidden />
     <script type="module" src="/src/main.ts"></script>
   </body>
