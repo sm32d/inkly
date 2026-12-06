@@ -19,7 +19,7 @@ pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   imgdoc.ts           image open, adjust, crop, export
   native.ts           desktop-only code (window buttons, launch files, Open dialog, recent files, new window, close guard)
   heic.ts             HEIC/HEIF to PNG, loaded on demand
-  print.ts            Ctrl+P: pages drawn to images in a hidden #print-root, then window.print()
+  print.ts            Ctrl+P: pages drawn to canvases; desktop sends JPEGs to Rust, browser uses #print-root + window.print()
   util.ts, icons.ts   DOM helper, dialogs, toasts, save helper, drawn icon set
   sample.ts           built-in sample PDF and image
   style.css           design tokens and all styles
@@ -33,6 +33,7 @@ src-tauri/            Rust shell, installer settings and icons
 | [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist`) | Rendering pages, the selectable text layer, search, outline. |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | Building the exported PDF: copying pages, rotating, merging, embedding mark overlays. |
 | [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0) | Decoding HEIC photos. Loaded only when one is opened (a separate ~3 MB chunk). |
+| [windows](https://github.com/microsoft/windows-rs) and [image](https://github.com/image-rs/image) (Rust) | The Print dialog and GDI printing; JPEG decoding of the pages sent to the printer. |
 | [Tauri 2](https://tauri.app) | Native window, installer, file associations. |
 
 There is no UI framework. The DOM is built with a small `h()` helper in `util.ts`.
@@ -79,6 +80,7 @@ The result keeps the original page content as vector data. Marks are written by 
 - **Window**: no native frame (`decorations: false`). The web layer draws the title bar, tabs and caption buttons (`native.ts`) and marks the bar `data-tauri-drag-region`. `dragDropEnabled` is off so the page receives file drops itself.
 - **Commands** (`src-tauri/src/lib.rs`): `launch_paths` returns files passed on the command line (file associations and "Open with"), and `read_path` returns a file's bytes. The web layer calls them once at start-up.
 - **Windows and recents**: `new_window` starts another Inkly process, optionally on a file. `write_temp` writes bytes to `%TEMP%\inkly-handoff\<stamp>\<name>` (file name reduced to a plain name; folders older than a day are removed) so a tab can be handed to a new window as an exported file. The Open dialog comes from `tauri-plugin-dialog` (`dialog:allow-open`); the paths it returns feed the recent list in localStorage.
+- **Printing** (`src-tauri/src/print.rs`): WebView2's print preview hangs in this app, so the desktop build doesn't use `window.print()`. `print_begin` shows the Windows Print dialog (`PrintDlgExW`) and starts a GDI document, returning the page numbers the user chose; the web layer then draws each page at 216 dpi, JPEG-encodes it and calls `print_page`, which fits it on the sheet with `StretchDIBits` (flipping the printer's orientation per page); `print_end` finishes or aborts. These commands are synchronous so they run on the main thread that owns the device context. The browser build still uses `window.print()`.
 - **Close guard**: `native.ts` listens for the window's close request, shows an "unsaved changes" dialog if any tab is dirty, and calls `destroy()` once confirmed. Permissions are listed in `src-tauri/capabilities/default.json`.
 
 When the same code runs in a plain browser, `isTauri` is false and all of this is skipped.

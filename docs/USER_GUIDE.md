@@ -169,7 +169,9 @@ Password-protected PDFs are saved as a flattened copy.
 
 ### Printing
 
-**File → Print…** (**Ctrl+P**) prints the whole document with its marks and any form values you typed, through the normal Windows print dialog, which also offers "Microsoft Print to PDF". Pages are scaled to fit the paper. To print only some pages, use **Save N selected pages** first and print that file.
+**File → Print…** (**Ctrl+P**) opens the standard Windows Print dialog. Choose a printer, the number of copies and, if you like, a page range such as 1-3, 5. Inkly then prints those pages with their marks and any form values you typed. Each page is scaled to fit the paper, and landscape pages switch the printer to landscape. Any printer works, including "Microsoft Print to PDF" and "Microsoft XPS Document Writer", which ask where to save the file.
+
+If the dialog shows a printer error and **Print** is greyed out, that printer's Windows setup is damaged. Pick another printer, or reinstall "Microsoft Print to PDF" under Settings → System → Optional features → More Windows features.
 
 If you close a tab or quit with changes that haven't been exported, Inkly asks first.
 

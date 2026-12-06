@@ -1,5 +1,29 @@
 use std::path::Path;
 
+mod print;
+
+/// Show the Windows Print dialog and start a job. Returns the pages to print, or null if cancelled.
+/// Sync on purpose: it must run on the main thread, which owns the window and the dialog.
+#[tauri::command]
+fn print_begin(window: tauri::WebviewWindow, title: String, pages: u32) -> Result<Option<print::Plan>, String> {
+  let hwnd = window.hwnd().map_err(|e| e.to_string())?;
+  print::begin(hwnd, &title, pages)
+}
+
+/// Print one page; the body is the page as JPEG bytes.
+#[tauri::command]
+fn print_page(request: tauri::ipc::Request<'_>) -> Result<(), String> {
+  let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+    return Err("No page image was sent.".into());
+  };
+  print::page(bytes)
+}
+
+#[tauri::command]
+fn print_end(abort: bool) {
+  print::end(abort);
+}
+
 /// Files passed on the command line (file associations, "Open with", drag onto the exe).
 #[tauri::command]
 fn launch_paths() -> Vec<String> {
@@ -121,7 +145,7 @@ fn open_url(url: String) -> Result<(), String> {
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
-    .invoke_handler(tauri::generate_handler![launch_paths, read_path, open_url, new_window, write_temp])
+    .invoke_handler(tauri::generate_handler![launch_paths, read_path, open_url, new_window, write_temp, print_begin, print_page, print_end])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");
 }
