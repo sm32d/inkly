@@ -87,7 +87,7 @@ npx tauri build      # installer in src-tauri\target\release\bundle\nsis\
 
 ## Known limits
 
-- HEIC photos do not open in this version.
+- A few unusual HEIC encodings (some HDR and multi-image files) may not convert. Export those as JPG first.
 - If you merge, reorder or drop pages, the form fields in the saved file are flattened into plain page content so they stay correct. With the page list unchanged, they stay fillable.
 - Signature fields and push buttons in a form are not filled by Inkly.
 - Marks are saved as real PDF annotations (highlights, underlines, shapes, pen strokes, text, signatures), so other PDF apps show them and can edit them, and Inkly gets them back as editable marks when you open the saved file. Another app may restyle a mark it edited, and a mark it moved or changed is shown but is no longer editable in Inkly. "Save with marks locked in" burns them into the page instead.
@@ -99,7 +99,7 @@ The installer on the Releases page is not code-signed. The SignPath Foundation's
 
 ## Third-party software
 
-Inkly is built on [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for rendering, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) for saving and merging, and [Tauri](https://tauri.app) (MIT or Apache-2.0) for the desktop shell. It uses the fonts already installed on Windows and bundles none.
+Inkly is built on [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for rendering, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) for saving and merging, [heic-to](https://github.com/hoppergee/heic-to) (LGPL-3.0, bundling libheif) for opening HEIC photos, and [Tauri](https://tauri.app) (MIT or Apache-2.0) for the desktop shell. It uses the fonts already installed on Windows and bundles none.
 
 ## Name
 

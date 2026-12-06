@@ -10,20 +10,93 @@ const mime = (n: string) =>
   : /\.webp$/i.test(n) ? 'image/webp'
   : /\.gif$/i.test(n) ? 'image/gif'
   : /\.bmp$/i.test(n) ? 'image/bmp'
+  : /\.avif$/i.test(n) ? 'image/avif'
+  : /\.hei[cf]$/i.test(n) ? 'image/heic'
   : '';
 
-/** Files the app was launched with (file association, Open with). */
-export async function launchFiles(): Promise<File[]> {
-  if (!isTauri) return [];
+/** A file read from disk, remembering where it came from. */
+export type PathFile = File & { path?: string };
+
+export async function readPaths(paths: string[]): Promise<PathFile[]> {
   const { invoke } = await import('@tauri-apps/api/core');
-  const paths = await invoke<string[]>('launch_paths');
-  const out: File[] = [];
+  const out: PathFile[] = [];
   for (const p of paths) {
     const buf = await invoke<ArrayBuffer>('read_path', { path: p });
     const name = p.split(/[\\/]/).pop()!;
-    out.push(new File([buf], name, { type: mime(name) }));
+    const f: PathFile = new File([buf], name, { type: mime(name) });
+    f.path = p;
+    out.push(f);
   }
   return out;
+}
+
+/** Files the app was launched with (file association, Open with). */
+export async function launchFiles(): Promise<PathFile[]> {
+  if (!isTauri) return [];
+  const { invoke } = await import('@tauri-apps/api/core');
+  return readPaths(await invoke<string[]>('launch_paths'));
+}
+
+/** Windows' own Open dialog, so we know each file's path (needed for the recent list). */
+export async function pickNative(): Promise<PathFile[]> {
+  const { open } = await import('@tauri-apps/plugin-dialog');
+  const sel = await open({
+    multiple: true,
+    filters: [
+      { name: 'PDFs and images', extensions: ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'heif'] },
+      { name: 'All files', extensions: ['*'] },
+    ],
+  });
+  if (!sel) return [];
+  return readPaths(Array.isArray(sel) ? sel : [sel]);
+}
+
+/** Start another Inkly window, optionally opening a file in it. */
+export async function newWindow(path?: string) {
+  if (!isTauri) {
+    window.open(location.href.split('?')[0], '_blank');
+    return;
+  }
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('new_window', { path: path ?? null });
+}
+
+/** Hand a document to a new window by writing it to a temp file and launching Inkly on it. */
+export async function handOff(bytes: Uint8Array, name: string) {
+  if (!isTauri) throw new Error('Moving a tab to a new window needs the Windows app.');
+  const { invoke } = await import('@tauri-apps/api/core');
+  const path = await invoke<string>('write_temp', bytes, { headers: { 'x-name': encodeURIComponent(name) } });
+  await invoke('new_window', { path });
+}
+
+/* ---------- recent files ---------- */
+const RECENT_KEY = 'inkly.recent';
+export interface Recent { path: string; name: string }
+
+export function recentFiles(): Recent[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((r) => r && typeof r.path === 'string' && typeof r.name === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addRecent(path: string) {
+  const name = path.split(/[\\/]/).pop()!;
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([{ path, name }, ...recentFiles().filter((r) => r.path !== path)].slice(0, 10)));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function forgetRecent(path?: string) {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(path ? recentFiles().filter((r) => r.path !== path) : []));
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 /** Ask before the window closes. `allow` resolves true to let it close. */

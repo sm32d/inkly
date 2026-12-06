@@ -11,7 +11,9 @@ import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
 import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
 import { deletePages, hooks, initSidebar, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
 import { samplePdf, sampleImage } from './sample';
-import { guardClose, launchFiles, mountWindowControls, openExternal, quitApp } from './native';
+import { addRecent, forgetRecent, guardClose, handOff, isTauri, launchFiles, mountWindowControls, newWindow, openExternal, pickNative, quitApp, readPaths, recentFiles, type PathFile } from './native';
+import { heicToPng, isHeicName } from './heic';
+import { printDoc } from './print';
 import { BUILT_INS, applyTheme, curTheme, exportThemeBlob, installedThemes, installThemeFile, removeTheme, savedTheme } from './themes';
 import iconUrl from '../app-icon.svg?url';
 
@@ -170,24 +172,23 @@ async function openFiles(files: File[]) {
   for (const f of files) {
     try {
       if (isPdf(f)) last = await openPdf(new Uint8Array(await f.arrayBuffer()), f.name, () => askPassword(f.name));
-      else if (f.type.startsWith('image/')) last = await openImage(f, f.name);
+      else if (isHeicName(f)) {
+        toast('Converting the HEIC photo…');
+        last = await openImage(await heicToPng(f), f.name);
+      } else if (f.type.startsWith('image/')) last = await openImage(f, f.name);
       else {
         toast(`“${f.name}” isn’t a PDF or a supported image.`, 'error');
         continue;
       }
       app.docs.push(last);
+      if ((f as PathFile).path) addRecent((f as PathFile).path!);
       if (last.kind === 'pdf') {
         const opened = last;
         void countFields(opened).then((n) => n && toast(`This PDF has ${n} fillable field${n === 1 ? '' : 's'}. Click one and type.`));
       }
     } catch (e: any) {
       if (e?.message === 'cancelled') continue;
-      toast(
-        /heic|heif/i.test(f.type + f.name)
-          ? `“${f.name}” is HEIC, which needs the Windows app. Convert it to JPG or PNG for now.`
-          : `Couldn’t open “${f.name}”. ${isPdf(f) ? 'The PDF may be damaged.' : 'The image format may not be supported.'}`,
-        'error',
-      );
+      toast(`Couldn’t open “${f.name}”. ${isPdf(f) ? 'The PDF may be damaged.' : isHeicName(f) ? 'The HEIC photo may be damaged or use an unsupported encoding.' : 'The image format may not be supported.'}`, 'error');
       console.error(e);
     }
   }
@@ -221,7 +222,21 @@ hooks.insertFiles = async (files, at) => {
 
 const fileOpen = $<HTMLInputElement>('#file-open');
 const fileInsert = $<HTMLInputElement>('#file-insert');
-const pickFiles = () => fileOpen.click();
+// The desktop app uses Windows' own Open dialog so it learns each file's path for "Open recent".
+const pickFiles = () => {
+  if (!isTauri) return fileOpen.click();
+  void pickNative()
+    .then((fs) => (fs.length ? openFiles(fs) : undefined))
+    .catch((e) => toast(`Couldn’t open that file. ${e?.message ?? e}`, 'error'));
+};
+async function openRecent(path: string) {
+  try {
+    await openFiles(await readPaths([path]));
+  } catch {
+    forgetRecent(path);
+    toast('That file has moved or been deleted, so it was removed from the list.', 'error');
+  }
+}
 fileOpen.addEventListener('change', () => {
   void openFiles(Array.from(fileOpen.files ?? []));
   fileOpen.value = '';
@@ -273,7 +288,11 @@ function renderTabs() {
       const on = d === app.active;
       return h(
         'div',
-        { class: `tab${on ? ' on' : ''}`, role: 'presentation' },
+        {
+          class: `tab${on ? ' on' : ''}`,
+          role: 'presentation',
+          oncontextmenu: (e: MouseEvent) => (e.preventDefault(), tabMenu(e.currentTarget as HTMLElement, d)),
+        },
         h(
           'button',
           {
@@ -283,6 +302,7 @@ function renderTabs() {
             'aria-selected': String(on),
             title: d.name,
             onclick: () => activate(d),
+            onpointerdown: (e: PointerEvent) => tabDrag(e, d),
             onauxclick: (e: MouseEvent) => e.button === 1 && void closeDoc(d),
           },
           h('span', { html: ic(d.kind === 'pdf' ? 'file' : 'image', 16) }),
@@ -303,10 +323,80 @@ async function closeDoc(d: Doc) {
     ]);
     if (r !== 'close') return;
   }
+  dropDoc(d);
+}
+
+function dropDoc(d: Doc) {
   const i = app.docs.indexOf(d);
+  if (i < 0) return;
   app.docs.splice(i, 1);
   emit('docs');
   if (app.active === d) activate(app.docs[Math.min(i, app.docs.length - 1)] ?? null);
+}
+
+/** Send a tab to its own window. The document travels as an exported file, so marks stay editable
+ *  (PDFs) and the tab only closes here once the new window has been launched. */
+async function moveToNewWindow(d: Doc) {
+  if (!isTauri) return toast('Moving a tab to its own window needs the Windows app.', 'error');
+  try {
+    let bytes: Uint8Array;
+    let name = d.name;
+    if (d.kind === 'image') {
+      bytes = new Uint8Array(await (await exportImage(d, 'png', 1)).arrayBuffer());
+      name = `${baseName(d.name)}.png`;
+    } else {
+      try {
+        bytes = await exportPdf(d);
+      } catch (e: any) {
+        if (!/encrypt/i.test(String(e?.message))) throw e;
+        bytes = await exportFlattened(d, 2, 0.8);
+      }
+    }
+    await handOff(bytes, name);
+    dropDoc(d);
+  } catch (e: any) {
+    console.error(e);
+    toast(`Couldn’t open a new window. ${e?.message ?? ''}`.trim(), 'error');
+  }
+}
+
+/** Drag a tab down (or off the window) to tear it out into its own window. */
+function tabDrag(e: PointerEvent, d: Doc) {
+  if (e.button !== 0 || !isTauri) return;
+  const el = e.currentTarget as HTMLElement;
+  const sx = e.clientX;
+  const sy = e.clientY;
+  const far = (ev: PointerEvent) => Math.abs(ev.clientY - sy) > 56 || ev.clientX < 0 || ev.clientX > innerWidth || ev.clientY < 0;
+  let dragging = false;
+  el.setPointerCapture(e.pointerId);
+  const move = (ev: PointerEvent) => {
+    if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) dragging = true;
+    if (dragging) el.classList.toggle('tearing', far(ev));
+  };
+  const up = (ev: PointerEvent) => {
+    el.removeEventListener('pointermove', move);
+    el.removeEventListener('pointerup', up);
+    el.removeEventListener('pointercancel', up);
+    el.classList.remove('tearing');
+    if (!dragging) return;
+    el.addEventListener('click', (c) => (c.preventDefault(), c.stopImmediatePropagation()), { capture: true, once: true });
+    if (ev.type === 'pointerup' && far(ev)) void moveToNewWindow(d);
+  };
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+}
+
+function tabMenu(anchor: HTMLElement, d: Doc) {
+  popover(anchor, (close) =>
+    menu(
+      [
+        { label: 'Move to new window', disabled: !isTauri, run: () => void moveToNewWindow(d) },
+        { label: 'Close tab', kbd: 'Ctrl+W', run: () => void closeDoc(d) },
+      ],
+      close,
+    ),
+  );
 }
 
 /* ---------- state sync ---------- */
@@ -874,7 +964,7 @@ async function manageThemes() {
 
 async function shortcutsDialog() {
   const rows: [string, string][] = [
-    ['Open a file', 'Ctrl+O'], ['Save', 'Ctrl+S'], ['Close tab', 'Ctrl+W'], ['Find in document', 'Ctrl+F'],
+    ['Open a file', 'Ctrl+O'], ['New window', 'Ctrl+Shift+N'], ['Print', 'Ctrl+P'], ['Save', 'Ctrl+S'], ['Close tab', 'Ctrl+W'], ['Find in document', 'Ctrl+F'],
     ['Undo / Redo', 'Ctrl+Z / Ctrl+Y'], ['Zoom in / out', 'Ctrl+= / Ctrl+−'], ['Fit width', 'Ctrl+0'],
     ['Next / previous page', 'PgDn / PgUp'], ['Delete selected mark or page', 'Del'], ['Deselect, leave tool', 'Esc'],
     ['Bold / Italic / Underline (editing text)', 'Ctrl+B / I / U'], ['Finish editing text', 'Ctrl+Enter'],
@@ -934,13 +1024,27 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
       label: 'File',
       items: [
         { label: 'Open…', icon: 'open', kbd: 'Ctrl+O', run: pickFiles },
+        {
+          label: 'Open recent',
+          disabled: !recentFiles().length,
+          sub: recentFiles().length
+            ? [
+                ...recentFiles().map((r) => ({ label: r.name, run: () => void openRecent(r.path) })),
+                { label: '', sep: true },
+                { label: 'Clear recent files', run: () => forgetRecent() },
+              ]
+            : undefined,
+        },
         { label: 'Open sample PDF', icon: 'file', run: () => $('#empty-sample-pdf').click() },
+        { label: 'New window', kbd: 'Ctrl+Shift+N', run: () => void newWindow() },
         { label: '', sep: true },
         { label: pdf || !d ? 'Save as PDF' : 'Save as image…', icon: 'file', kbd: 'Ctrl+S', disabled: !d, run: quickSave },
         ...(d?.kind === 'image' ? [{ label: 'Save as PDF', icon: 'file', run: () => void savePdf(d) }] : []),
         { label: 'Save a smaller copy (flattened)', disabled: !pdf, run: () => d && void savePdf(d, { smaller: true }) },
         { label: `Save ${sel || ''} selected page${sel === 1 ? '' : 's'}`.replace('  ', ' '), disabled: !pdf || !sel, run: () => d && void savePdf(d, { selected: true }) },
+        { label: 'Print…', kbd: 'Ctrl+P', disabled: !d, run: () => d && void printDoc(d) },
         { label: '', sep: true },
+        { label: 'Move tab to new window', disabled: !d || !isTauri, run: () => d && void moveToNewWindow(d) },
         { label: 'Close tab', kbd: 'Ctrl+W', disabled: !d, run: () => d && void closeDoc(d) },
         { label: 'Exit', run: () => void quitApp() },
       ],
@@ -1066,7 +1170,9 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (document.querySelector('dialog[open]')) return;
   if (mod && k === 'o') return e.preventDefault(), pickFiles();
+  if (mod && e.shiftKey && k === 'n') return e.preventDefault(), void newWindow();
   if (!d) return;
+  if (mod && k === 'p') return e.preventDefault(), void printDoc(d);
   if (mod && k === 's') return e.preventDefault(), quickSave();
   if (mod && k === 'f') return e.preventDefault(), searchEl.focus(), searchEl.select();
   if (mod && k === 'w') return e.preventDefault(), void closeDoc(d);

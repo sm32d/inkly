@@ -24,9 +24,15 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - **File → Open…**, the **+** button in the tab bar, or **Ctrl+O**.
 - Drag a file anywhere onto the window.
 - In File Explorer, right-click a PDF or image and choose **Open with → Inkly**. You can also make Inkly the default app in Windows Settings.
+- **File → Open recent** lists the last ten files you opened with the Open dialog, from File Explorer or by "Open with" (desktop app only; drag and drop doesn't add to it). **Clear recent files** empties the list.
 - Each file opens in its own tab. A dot on a tab means it has changes you haven't exported.
 
-Supported files: PDF, PNG, JPG, WebP, GIF, BMP and AVIF. Password-protected PDFs ask for the password when opened.
+Supported files: PDF, PNG, JPG, WebP, GIF, BMP, AVIF and HEIC/HEIF photos from iPhones and many Android phones. HEIC photos are converted on your PC when opened. Password-protected PDFs ask for the password when opened.
+
+### Several windows
+
+- **File → New window** (**Ctrl+Shift+N**) opens a second Inkly window.
+- To move a tab into its own window, drag it down or off the window, right-click it and choose **Move to new window**, or use **File → Move tab to new window**. Your marks come with it and stay editable. The tab closes in the first window once the new one has opened. Undo history doesn't travel, and an image's marks and adjustments are baked into the picture (saved as PNG). This works in the desktop app only.
 
 ![Welcome screen](images/welcome-light.png)
 
@@ -161,13 +167,17 @@ For PDFs, the **Export** menu offers:
 
 Password-protected PDFs are saved as a flattened copy.
 
+### Printing
+
+**File → Print…** (**Ctrl+P**) prints the whole document with its marks and any form values you typed, through the normal Windows print dialog, which also offers "Microsoft Print to PDF". Pages are scaled to fit the paper. To print only some pages, use **Save N selected pages** first and print that file.
+
 If you close a tab or quit with changes that haven't been exported, Inkly asks first.
 
 ## Menus
 
 | Menu | Contents |
 |---|---|
-| **File** | Open, open the sample PDF, save as PDF or image, smaller copy, selected pages, close tab, exit. |
+| **File** | Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, selected pages, print, move tab to new window, close tab, exit. |
 | **Edit** | Undo, redo, delete the selected mark, select all pages, find. |
 | **View** | Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme. |
 | **Page** | Rotate, delete selected pages, insert pages, first / previous / next / last page. |
@@ -181,6 +191,8 @@ If you close a tab or quit with changes that haven't been exported, Inkly asks f
 | Action | Shortcut |
 |---|---|
 | Open a file | Ctrl+O |
+| New window | Ctrl+Shift+N |
+| Print | Ctrl+P |
 | Save | Ctrl+S |
 | Close the tab | Ctrl+W |
 | Find in the document | Ctrl+F |
@@ -218,6 +230,6 @@ To add community themes, choose **View → Install theme file…** or drag a the
 
 **The tool doesn't fill my form.** Some forms have no real fields (for example a scanned form). Use **Type on page** to type onto the lines. Signature fields are not filled; use **Sign** instead.
 
-**My HEIC photo won't open.** HEIC isn't supported in this version. Convert it to JPG or PNG first.
+**My HEIC photo won't open.** Most HEIC/HEIF photos open directly. A few use encodings the converter can't read (for example some multi-image or HDR files). Export them as JPG from the phone's share sheet, then open the JPG.
 
 **Where are my saved signatures?** In the app's local storage on this device. They aren't uploaded or synced, and they are lost if the app's storage is cleared.
