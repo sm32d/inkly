@@ -5,15 +5,16 @@ import { $, baseName, dialog, h, saveBlob, toast } from './util';
 import { ic } from './icons';
 import { openColorPicker } from './colors';
 import { measureText } from './annot';
-import { exportFlattened, exportPdf, insertPdf, openPdf, searchDoc } from './pdfdoc';
+import { exportFlattened, exportPdf, insertPdf, openPdf, passwordOf, searchDoc } from './pdfdoc';
 import { countFields } from './forms';
 import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
-import { cancelCrop, computeScale, goPage, initStage, inCrop, rebuild, refresh, resetStage, revealSearch, setZoom, zoomBy } from './view';
+import { cancelCrop, computeScale, goPage, initStage, inCrop, rebuild, refresh, refreshOcr, resetStage, revealSearch, setZoom, zoomBy } from './view';
 import { canTakePages, deletePages, hooks, initSidebar, pagesToast, pastePages, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
 import { samplePdf, sampleImage } from './sample';
 import { addRecent, forgetRecent, guardClose, handOff, isTauri, launchFiles, mountWindowControls, newWindow, openExternal, pickNative, quitApp, readPaths, recentFiles, type PathFile } from './native';
 import { heicToPng, isHeicName } from './heic';
 import { printDoc } from './print';
+import { pagesNeedingOcr, recognisePages } from './ocr';
 import { BUILT_INS, applyTheme, curTheme, exportThemeBlob, installedThemes, installThemeFile, removeTheme, savedTheme } from './themes';
 import iconUrl from '../app-icon.svg?url';
 
@@ -66,7 +67,9 @@ function popover(anchor: HTMLElement, build: (close: () => void) => HTMLElement,
   closePop?.();
   const pop = h('div', { class: 'pop', role: 'menu' });
   const close = () => {
+    const hadFocus = pop.contains(document.activeElement);
     pop.remove();
+    if (hadFocus) anchor.focus({ preventScroll: true }); // keep the keyboard where it was
     anchor.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', outside, true);
     document.removeEventListener('keydown', key, true);
@@ -80,6 +83,32 @@ function popover(anchor: HTMLElement, build: (close: () => void) => HTMLElement,
       e.stopPropagation();
       close();
       anchor.focus();
+      return;
+    }
+    if (e.key === 'Tab') return close();
+    const cur = document.activeElement as HTMLElement | null;
+    if (!cur || !pop.contains(cur)) return;
+    // Up, Down, Home and End walk the items of the menu the focus is in (submenus have their own list).
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      const box = (cur.closest('.menu') ?? pop.querySelector('.menu')) as HTMLElement;
+      const list = [...box.querySelectorAll<HTMLElement>(':scope > button:not([disabled]), :scope > .msub > button')];
+      if (!list.length) return;
+      const i = list.indexOf(cur);
+      const to = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+      e.preventDefault();
+      e.stopPropagation();
+      list[to].focus();
+      return;
+    }
+    // In the menu bar, Left and Right move to the neighbouring menu.
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && anchor.classList.contains('mb')) {
+      if (e.key === 'ArrowRight' && cur.hasAttribute('aria-haspopup')) return; // opens its own submenu
+      if (e.key === 'ArrowLeft' && cur.closest('.sub')) return; // closes its own submenu
+      const mbs = [...anchor.parentElement!.querySelectorAll<HTMLElement>('.mb')];
+      const next = mbs[(mbs.indexOf(anchor) + (e.key === 'ArrowRight' ? 1 : mbs.length - 1)) % mbs.length];
+      e.preventDefault();
+      e.stopPropagation();
+      next.click();
     }
   };
   pop.append(build(close));
@@ -165,6 +194,63 @@ async function askPassword(name: string): Promise<string | null> {
     { label: 'Open', value: 'ok', primary: true },
   ]);
   return r === 'ok' ? inp.value : null;
+}
+
+/** Ask for a new password to protect a saved copy (typed twice). Returns null if cancelled. */
+async function askNewPassword(): Promise<string | null> {
+  const a = h('input', { type: 'password', autocomplete: 'new-password', 'aria-label': 'Password' }) as HTMLInputElement;
+  const b = h('input', { type: 'password', autocomplete: 'new-password', 'aria-label': 'Type the password again' }) as HTMLInputElement;
+  const msg = h('p', { class: 'hint', role: 'alert' }, '');
+  const form = h(
+    'form',
+    { class: 'expdlg', onsubmit: (e: Event) => e.preventDefault() },
+    h('p', {}, 'Anyone opening the saved copy will need this password. Inkly can’t recover it if you forget it.'),
+    h('label', { class: 'fld' }, h('span', { class: 'lab' }, 'Password'), a),
+    h('label', { class: 'fld' }, h('span', { class: 'lab' }, 'Type it again'), b),
+    msg,
+  );
+  for (;;) {
+    const r = await dialog('Save with a password', form, [
+      { label: 'Cancel', value: 'cancel' },
+      { label: 'Save…', value: 'ok', primary: true },
+    ]);
+    if (r !== 'ok') return null;
+    if (!a.value) msg.textContent = 'Type a password.';
+    else if (a.value !== b.value) msg.textContent = 'The two passwords don’t match.';
+    else return a.value;
+  }
+}
+
+/** Find the text on scanned pages (Tools menu). Runs on this PC; the result is saved into exported PDFs as invisible text. */
+let ocrRunning = false;
+async function runOcr(d: Doc) {
+  if (d.kind !== 'pdf' || ocrRunning) return;
+  const todo = await pagesNeedingOcr(d);
+  if (!todo.length) return toast('Every page already has text, so there is nothing to recognise.');
+  ocrRunning = true;
+  let stop = false;
+  const t = toast(`Recognising text… 0 of ${todo.length} page${todo.length === 1 ? '' : 's'}`, 'info', { sticky: true, onCancel: () => (stop = true) });
+  try {
+    const found = await recognisePages(d, todo, (n) => t.set(`Recognising text… ${n} of ${todo.length} page${todo.length === 1 ? '' : 's'}`), () => stop);
+    if (found.size) {
+      edit(d, () => {
+        for (const p of d.pages) {
+          const w = found.get(p.uid);
+          if (w) p.ocr = w;
+        }
+      });
+      refreshOcr();
+      if (app.search.q) void runSearch();
+    }
+    const words = [...found.values()].reduce((n, w) => n + w.length, 0);
+    toast(stop ? `Stopped. Recognised ${found.size} of ${todo.length} pages.` : words ? `Recognised ${words} words on ${found.size} page${found.size === 1 ? '' : 's'}. You can search and select the text now.` : 'No text found on those pages.');
+  } catch (e: any) {
+    console.error(e);
+    toast(`Text recognition failed. ${e?.message ?? ''}`.trim(), 'error');
+  } finally {
+    t.close();
+    ocrRunning = false;
+  }
 }
 
 async function openFiles(files: File[]) {
@@ -302,6 +388,24 @@ function tabDragOver(e: DragEvent, d: Doc) {
     }, 700);
 }
 
+/** Keys on a tab: arrows and Home/End switch tabs, Delete closes, the Menu key (or Shift+F10) opens its menu. */
+function tabKey(e: KeyboardEvent, d: Doc) {
+  const i = app.docs.indexOf(d);
+  const n = app.docs.length;
+  let to = -1;
+  if (e.key === 'ArrowRight') to = (i + 1) % n;
+  else if (e.key === 'ArrowLeft') to = (i - 1 + n) % n;
+  else if (e.key === 'Home') to = 0;
+  else if (e.key === 'End') to = n - 1;
+  else if (e.key === 'Delete') return e.preventDefault(), e.stopPropagation(), void closeDoc(d);
+  else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) return e.preventDefault(), e.stopPropagation(), tabMenu(e.currentTarget as HTMLElement, d);
+  if (to < 0) return;
+  e.preventDefault();
+  e.stopPropagation(); // the page-level Home/End/arrow keys must not also fire
+  activate(app.docs[to]);
+  (document.querySelector('#tabs .tab.on .tab-main') as HTMLElement | null)?.focus();
+}
+
 function renderTabs() {
   const host = $('#tabs');
   host.replaceChildren(
@@ -338,8 +442,10 @@ function renderTabs() {
             role: 'tab',
             type: 'button',
             'aria-selected': String(on),
+            tabindex: on ? 0 : -1,
             title: d.name,
             onclick: () => activate(d),
+            onkeydown: (e: KeyboardEvent) => tabKey(e, d),
             onpointerdown: (e: PointerEvent) => tabDrag(e, d),
             onauxclick: (e: MouseEvent) => e.button === 1 && void closeDoc(d),
           },
@@ -347,7 +453,8 @@ function renderTabs() {
           h('span', { class: 'tab-name' }, d.name),
           d.dirty ? h('span', { class: 'dot', title: 'Unsaved changes', 'aria-label': 'Unsaved changes' }) : null,
         ),
-        h('button', { class: 'tab-x', type: 'button', 'aria-label': `Close ${d.name}`, html: ic('close', 14), onclick: () => void closeDoc(d) }),
+        // A mouse shortcut: keyboard users close a tab with Delete or Ctrl+W, so this stays out of the tab order.
+        h('button', { class: 'tab-x', type: 'button', tabindex: -1, 'aria-hidden': 'true', title: `Close ${d.name}`, html: ic('close', 14), onclick: () => void closeDoc(d) }),
       );
     }),
   );
@@ -864,8 +971,15 @@ const markExported = (d: Doc) => {
   emit('dirty');
 };
 
-async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean; locked?: boolean } = {}) {
+async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean; locked?: boolean; protect?: boolean; plain?: boolean } = {}) {
   const base = baseName(d.name);
+  // undefined keeps the password the file was opened with; a string sets a new one; null saves without one.
+  let password: string | null | undefined = opts.plain ? null : undefined;
+  if (opts.protect) {
+    const pw = await askNewPassword();
+    if (pw === null) return;
+    password = pw;
+  }
   const bytes = await guard('Exporting', async () => {
     if (d.kind === 'image') return imageToPdf(d);
     if (opts.smaller) {
@@ -879,10 +993,10 @@ async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean; lo
       return flat;
     }
     try {
-      return await exportPdf(d, opts.selected ? d.sel : undefined, { locked: opts.locked });
+      return await exportPdf(d, opts.selected ? d.sel : undefined, { locked: opts.locked, password });
     } catch (e: any) {
       if (/encrypt/i.test(String(e?.message))) {
-        toast('This PDF is password protected, so it’s being saved as a flattened copy.');
+        toast('Couldn’t copy this protected PDF as it is, so it’s being saved as a flattened copy.');
         return exportFlattened(d, 2, 0.8);
       }
       throw e;
@@ -892,7 +1006,7 @@ async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: boolean; lo
   const ok = await saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${base}${opts.smaller ? '-smaller' : opts.selected ? '-selection' : '-edited'}.pdf`, { 'application/pdf': ['.pdf'] });
   if (ok) {
     if (!opts.selected) markExported(d);
-    toast('Saved.');
+    toast(password ? 'Saved with the new password.' : password === undefined && passwordOf(d) ? 'Saved. It keeps its password.' : 'Saved.');
   }
 }
 
@@ -935,6 +1049,8 @@ function exportMenu() {
           ? [
               { label: 'Save as PDF', icon: 'file', kbd: 'Ctrl+S', run: () => void savePdf(d) },
               { label: 'Save a smaller copy (flattened)', icon: 'file', run: () => void savePdf(d, { smaller: true }) },
+              { label: 'Save with a password…', icon: 'file', run: () => void savePdf(d, { protect: true }) },
+              ...(passwordOf(d) ? [{ label: 'Save without the password', icon: 'file', run: () => void savePdf(d, { plain: true }) }] : []),
               { label: `Save ${d.sel.length} selected page${d.sel.length === 1 ? '' : 's'}`, icon: 'pages', disabled: !d.sel.length, run: () => void savePdf(d, { selected: true }) },
             ]
           : [
@@ -1080,6 +1196,8 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: pdf || !d ? 'Save as PDF' : 'Save as image…', icon: 'file', kbd: 'Ctrl+S', disabled: !d, run: quickSave },
         ...(d?.kind === 'image' ? [{ label: 'Save as PDF', icon: 'file', run: () => void savePdf(d) }] : []),
         { label: 'Save a smaller copy (flattened)', disabled: !pdf, run: () => d && void savePdf(d, { smaller: true }) },
+        { label: 'Save with a password…', disabled: !pdf, run: () => d && void savePdf(d, { protect: true }) },
+        ...(d && pdf && passwordOf(d) ? [{ label: 'Save without the password', run: () => void savePdf(d, { plain: true }) }] : []),
         { label: `Save ${sel || ''} selected page${sel === 1 ? '' : 's'}`.replace('  ', ' '), disabled: !pdf || !sel, run: () => d && void savePdf(d, { selected: true }) },
         { label: 'Print…', kbd: 'Ctrl+P', disabled: !d, run: () => d && void printDoc(d) },
         { label: '', sep: true },
@@ -1170,6 +1288,8 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: 'Draw', icon: 'pen', disabled: !d, run: useTool('pen') },
         { label: 'Type on page', icon: 'form', disabled: !pdf, run: useTool('form') },
         { label: 'Sign…', icon: 'sign', disabled: !d, run: () => $('#btn-sign-quick').click() },
+        { label: '', sep: true },
+        { label: 'Recognise text in scans (OCR)', icon: 'search', disabled: !pdf, run: () => d && void runOcr(d) },
       ],
     },
     {
@@ -1197,6 +1317,16 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
     });
     barEl.append(b);
   }
+  // Closed menu bar: arrows move between the menus, Down opens one.
+  barEl.addEventListener('keydown', (e) => {
+    const cur = document.activeElement as HTMLElement;
+    const mbs = [...barEl.querySelectorAll<HTMLElement>('.mb')];
+    const i = mbs.indexOf(cur);
+    if (i < 0) return;
+    if (e.key === 'ArrowDown') return e.preventDefault(), cur.click();
+    const to = e.key === 'ArrowRight' ? (i + 1) % mbs.length : e.key === 'ArrowLeft' ? (i - 1 + mbs.length) % mbs.length : e.key === 'Home' ? 0 : e.key === 'End' ? mbs.length - 1 : -1;
+    if (to >= 0) (e.preventDefault(), mbs[to].focus());
+  });
 })();
 applyTheme(savedTheme());
 

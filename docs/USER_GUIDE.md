@@ -14,6 +14,8 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - [Editing pages](#editing-pages)
 - [Working with images](#working-with-images)
 - [Saving and exporting](#saving-and-exporting)
+- [Scanned pages (OCR)](#scanned-pages-ocr)
+- [Using Inkly with the keyboard or a screen reader](#using-inkly-with-the-keyboard-or-a-screen-reader)
 - [Menus](#menus)
 - [Keyboard and mouse shortcuts](#keyboard-and-mouse-shortcuts)
 - [Themes](#themes)
@@ -27,7 +29,7 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - **File → Open recent** lists the last ten files you opened with the Open dialog, from File Explorer or by "Open with" (desktop app only; drag and drop doesn't add to it). **Clear recent files** empties the list.
 - Each file opens in its own tab. A dot on a tab means it has changes you haven't exported.
 
-Supported files: PDF, PNG, JPG, WebP, GIF, BMP, AVIF and HEIC/HEIF photos from iPhones and many Android phones. HEIC photos are converted on your PC when opened. Password-protected PDFs ask for the password when opened.
+Supported files: PDF, PNG, JPG, WebP, GIF, BMP, AVIF and HEIC/HEIF photos from iPhones and many Android phones. HEIC photos are converted on your PC when opened. Password-protected PDFs ask for the password when opened and keep it when saved.
 
 ### Several windows
 
@@ -164,9 +166,10 @@ For PDFs, the **Export** menu offers:
 - **Save as PDF**: your pages are kept as they were. Marks are saved as real PDF annotations, so other PDF apps can edit them, and Inkly lets you edit them again when you reopen the file.
 - **Save with marks locked in**: burns the marks into the page as a picture so nobody can move or remove them. Use it for a signed copy you send out.
 - **Save a smaller copy (flattened)**: turns each page into an image to shrink the file. It only helps scanned or image-heavy PDFs, the text is no longer selectable, and Inkly refuses and tells you if the result wouldn't be smaller.
+- **Save with a password…**: asks for a password (twice) and saves a copy that needs it to open. It uses AES-256 encryption. Inkly can't recover a forgotten password.
 - **Save N selected pages**: exports only the pages selected in the sidebar.
 
-Password-protected PDFs are saved as a flattened copy.
+A PDF you opened with a password keeps it when you save: Inkly encrypts the copy with the same password. Choose **Save without the password** (it appears in the menu for such files) to save an unprotected copy.
 
 ### Printing
 
@@ -176,15 +179,23 @@ If the dialog shows a printer error and **Print** is greyed out, that printer's 
 
 If you close a tab or quit with changes that haven't been exported, Inkly asks first.
 
+## Scanned pages (OCR)
+
+A scanned page is just a picture, so you can't search or select its text. Choose **Tools → Recognise text in scans (OCR)** and Inkly reads every page that has no text of its own. A small message shows the progress and has a **Cancel** button; pages already done are kept.
+
+When it finishes you can search the document, see matches highlighted on the scan, and select and copy the words. The text also goes into the PDF you save, invisibly under the picture, so other apps can search it too. Recognition covers English, runs entirely on your PC, and can be undone with **Ctrl+Z**. Pages that already have text are left alone, and images (as opposed to PDFs) are not recognised.
+
+Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, handwriting and very small print give poorer results.
+
 ## Menus
 
 | Menu | Contents |
 |---|---|
-| **File** | Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, selected pages, print, move tab to new window, close tab, exit. |
+| **File** | Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, print, move tab to new window, close tab, exit. |
 | **Edit** | Undo, redo, delete the selected mark, select all pages, find. |
 | **View** | Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme. |
 | **Page** | Rotate, delete selected pages, insert pages, first / previous / next / last page. |
-| **Tools** | The markup toolbar and every tool, including **Sign…**. |
+| **Tools** | The markup toolbar and every tool, including **Sign…**, and **Recognise text in scans (OCR)**. |
 | **Help** | Keyboard shortcuts and About. |
 
 ![The File menu with Open recent](images/menu-file.png)
@@ -214,6 +225,19 @@ If you close a tab or quit with changes that haven't been exported, Inkly asks f
 | Finish a text box | Ctrl+Enter |
 | Square or circle while drawing a shape | Hold Shift |
 
+## Using Inkly with the keyboard or a screen reader
+
+Everything can be done without a mouse, except placing marks, which needs a pointer.
+
+- **Skip link:** the first Tab stop is *Skip to the document*.
+- **Menus:** Tab to the menu bar, then use **Left/Right** to move between menus and **Down** to open one. In an open menu, **Up/Down/Home/End** move between items, **Right/Left** open and close submenus, **Enter** chooses, and **Esc** closes and returns you to the menu bar.
+- **Tabs:** the open files form one tab list. **Left/Right/Home/End** switch files, **Delete** closes the tab, and the **Menu key** (or **Shift+F10**) opens the tab's menu.
+- **Sidebar:** **Left/Right** switch between Pages, Contents and Marks. In the page strip, **Up/Down/Home/End** move between pages, **Shift+Up/Down** extends the selection, **Enter** or **Space** selects, **Alt+Up/Down** moves the selected pages, and **Delete** removes them.
+- **The document:** it is a tab stop too, so the arrow keys and **PgUp/PgDn** scroll it. Each page is named (for example *Page 3 of 12*), and the text of a PDF is available to screen readers.
+- **Search:** the match count (for example *3 of 33*) is announced as you move with **Enter** or **F3**.
+- **Dialogs:** **Enter** in a text box confirms, **Esc** cancels.
+- **Windows High Contrast** and the reduced-motion setting are respected.
+
 ## Themes
 
 Inkly follows your Windows light or dark setting. To force one, use **View → Theme**: Light, Dark, or **Pure black** (true black panels for OLED screens; the document page keeps its paper colour). The choice is remembered.
@@ -224,7 +248,7 @@ To add community themes, choose **View → Install theme file…** or drag a the
 
 ## Limits and FAQ
 
-**Is anything sent over the internet?** No. Files stay on your PC and Inkly has no account, telemetry or cloud features.
+**Is anything sent over the internet?** No. Files stay on your PC and Inkly has no account, telemetry or cloud features. Text recognition included: its engine and English data are part of the app.
 
 **Can I edit my marks after saving?** Yes. Save as PDF stores them as real annotations. Reopen the file in Inkly and they are editable again, and other PDF apps can edit them too. If another app moved or changed a mark, Inkly shows it but treats it as part of the page. Text outside the standard Latin fonts is saved as a picture in the annotation (still editable in Inkly), and other apps may restyle fonts a little. Use "Save with marks locked in" when nobody should be able to change them.
 
@@ -237,5 +261,9 @@ To add community themes, choose **View → Install theme file…** or drag a the
 **The tool doesn't fill my form.** Some forms have no real fields (for example a scanned form). Use **Type on page** to type onto the lines. Signature fields are not filled; use **Sign** instead.
 
 **My HEIC photo won't open.** Most HEIC/HEIF photos open directly. A few use encodings the converter can't read (for example some multi-image or HDR files). Export them as JPG from the phone's share sheet, then open the JPG.
+
+**I reopened a PDF I saved with a password and my marks aren't editable.** A protected file hides its contents from other apps, and Inkly's marks are inside it, so on reopening they show on the page but are treated as part of it. Keep an unprotected copy if you want to keep editing.
+
+**I reopened a PDF I saved with a password and my marks aren't editable.** A protected file hides its contents from other apps, and Inkly's marks are inside it, so on reopening they show on the page but are treated as part of it. Keep an unprotected copy if you want to keep editing.
 
 **Where are my saved signatures?** In the app's local storage on this device. They aren't uploaded or synced, and they are lost if the app's storage is cleared.

@@ -1,4 +1,4 @@
-﻿/* Inkly: Security Paper. Windows 11 shell; green marks only the active layer. */
+/* Inkly: Security Paper. Windows 11 shell; green marks only the active layer. */
 :root {
   --mica: #dfe9e6;
   --panel: #f3f8f6;
@@ -154,6 +154,35 @@ button {
 button:disabled {
   opacity: 0.42;
   cursor: default;
+}
+.toolbars {
+  display: contents;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--mica);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
 }
 [hidden] {
   display: none !important;
@@ -614,6 +643,9 @@ kbd {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.12s;
+}
+.th-act .ib {
+  cursor: pointer;
 }
 .th:hover .th-act,
 .th:focus-within .th-act {
@@ -1123,7 +1155,7 @@ select:disabled {
   padding: 36px 40px;
   background: var(--panel);
 }
-.empty-in h1 {
+.empty-in h2 {
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -1398,6 +1430,27 @@ select:disabled {
   opacity: 0;
   transition: opacity 0.35s;
 }
+.toast-act {
+  margin-left: 14px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.toast-act:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* Words found by text recognition: invisible, but selectable and searchable like real text. */
+.textLayer span.ocr {
+  position: absolute;
+  white-space: pre;
+  line-height: 1;
+  transform-origin: 0 0;
+  color: transparent;
+}
 @keyframes toast-in {
   from {
     opacity: 0;
@@ -1531,3 +1584,27 @@ select.ff{padding:0 1px;appearance:auto}
 }
 .tab-main.tearing { opacity: 0.5; }
 .tab.drop-target { background: var(--tint); box-shadow: inset 0 0 0 2px var(--acc); }
+
+/* Windows High Contrast: let the system colours through and keep every control and state visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+  .tab[aria-selected='true'],
+  .tab-main[aria-selected='true'],
+  .tool[aria-pressed='true'],
+  .seg button.on,
+  .th[aria-selected='true'],
+  .btn[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  ::highlight(inkly-match) {
+    background-color: Mark;
+    color: MarkText;
+  }
+  ::highlight(inkly-cur) {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}

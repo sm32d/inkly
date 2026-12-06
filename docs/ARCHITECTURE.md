@@ -17,6 +17,7 @@ pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   sidebar.ts          thumbnails, contents, marks list, image adjust panel, page drag and drop
   transfer.ts         copyPages: copy pages between open PDFs (sources, marks, form values); unit-tested
   pdfdoc.ts           PDF open, search, outline, export and merge
+  ocr.ts, ocrmath.ts  text recognition for scanned pages (Tesseract.js, loaded on demand) and the word-box maths; unit-tested
   searchmatch.ts      find-in-document helpers (find all, locate the Nth match); matches are painted with the CSS Highlight API; unit-tested
   imgdoc.ts           image open, adjust, crop, export
   native.ts           desktop-only code (window buttons, launch files, Open dialog, recent files, new window, close guard)
@@ -33,7 +34,8 @@ src-tauri/            Rust shell, installer settings and icons
 | Library | Use |
 |---|---|
 | [PDF.js](https://github.com/mozilla/pdf.js) (`pdfjs-dist`) | Rendering pages, the selectable text layer, search, outline. |
-| [pdf-lib](https://github.com/Hopding/pdf-lib) | Building the exported PDF: copying pages, rotating, merging, embedding mark overlays. |
+| [pdf-lib](https://github.com/Hopding/pdf-lib), as the `@cantoo/pdf-lib` fork (installed under the name `pdf-lib`) | Building the exported PDF: copying pages, rotating, merging, embedding mark overlays. The fork reads encrypted files and writes AES-256 ones. |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) | Text recognition. The worker, WebAssembly core and English data are copied to `public/ocr` by `scripts/copy-ocr.mjs` and loaded from there, never from a CDN. |
 | [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0) | Decoding HEIC photos. Loaded only when one is opened (a separate ~3 MB chunk). |
 | [windows](https://github.com/microsoft/windows-rs) and [image](https://github.com/image-rs/image) (Rust) | The Print dialog and GDI printing; JPEG decoding of the pages sent to the printer. |
 | [Tauri 2](https://tauri.app) | Native window, installer, file associations. |
@@ -71,7 +73,9 @@ Text editing uses a real `<textarea>` placed over the page, styled to match the 
 1. Copy each `PageRef`'s source page into a new document, in order, applying rotation.
 2. For pages with marks, draw them (`drawAnnots`) onto an offscreen canvas at 3 pixels per point, **un-rotated back to the page's native orientation**, and embed it as a PNG overlay on top of the page.
 
-The result keeps the original page content as vector data. Marks are written by pdfannots.ts as real annotations (Highlight, Underline, Square, Circle, Ink, FreeText, Stamp) with appearance streams, each tagged with an /InklyMark entry holding the original mark; opening a file strips the tagged annotations (pdf.js would draw them twice) and restores them as editable marks, unless another app moved or edited them. "Locked in" export rasterises marks onto the page instead. Files are saved without object streams so the tag stays findable. A "smaller copy" instead rasterises whole pages to JPEG and is refused when it would not be smaller. Password-protected PDFs cannot be copied by pdf-lib, so they export as flattened copies.
+The result keeps the original page content as vector data. Marks are written by pdfannots.ts as real annotations (Highlight, Underline, Square, Circle, Ink, FreeText, Stamp) with appearance streams, each tagged with an /InklyMark entry holding the original mark; opening a file strips the tagged annotations (pdf.js would draw them twice) and restores them as editable marks, unless another app moved or edited them. "Locked in" export rasterises marks onto the page instead. Files are saved without object streams so the tag stays findable. A "smaller copy" instead rasterises whole pages to JPEG and is refused when it would not be smaller. A PDF opened with a password remembers it on its `Src` (`password`), so export can read it and then re-encrypt the output with the same password (AES-256, random owner password); "Save with a password…" sets a new one and "Save without the password" clears it. Marks inside a protected file can't be found on reopening, so they stay part of the page.
+
+Recognised text (`PageRef.ocr`) is stored as word boxes in fractions of the unrotated page. In the viewer the words become invisible spans in pdf.js's text layer (which pdf.js already turns with the page), so selection and search work; on export they are drawn as fully transparent Helvetica text under the marks.
 
 `imgdoc.ts` exports images through a canvas (PNG, JPEG or WebP), and can wrap the result in a one-page PDF.
 

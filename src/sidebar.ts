@@ -92,16 +92,37 @@ function render() {
     ...(['pages', 'contents', 'marks'] as Tab[]).map((t) =>
       h(
         'button',
-        { class: tab === t ? 'on' : '', role: 'tab', 'aria-selected': String(tab === t), type: 'button', onclick: () => ((tab = t), render()) },
+        {
+          class: tab === t ? 'on' : '',
+          role: 'tab',
+          'aria-selected': String(tab === t),
+          tabindex: tab === t ? 0 : -1,
+          type: 'button',
+          onclick: () => ((tab = t), render()),
+          onkeydown: (e: KeyboardEvent) => sideTabKey(e, t),
+        },
         { pages: 'Pages', contents: 'Contents', marks: 'Marks' }[t],
       ),
     ),
   );
-  const body = h('div', { class: 'side-body' });
+  const body = h('div', { class: 'side-body', role: 'tabpanel', 'aria-label': { pages: 'Pages', contents: 'Contents', marks: 'Marks' }[tab] });
   side.append(seg, body);
   if (tab === 'pages') renderPages(d, body);
   else if (tab === 'contents') void renderContents(d, body);
   else renderMarks(d, body);
+}
+
+/** Left and Right switch between the sidebar's Pages, Contents and Marks tabs. */
+function sideTabKey(e: KeyboardEvent, t: Tab) {
+  const order: Tab[] = ['pages', 'contents', 'marks'];
+  const i = order.indexOf(t);
+  const to = e.key === 'ArrowRight' ? (i + 1) % 3 : e.key === 'ArrowLeft' ? (i + 2) % 3 : e.key === 'Home' ? 0 : e.key === 'End' ? 2 : -1;
+  if (to < 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  tab = order[to];
+  render();
+  side.querySelector<HTMLElement>('.seg [aria-selected="true"]')?.focus();
 }
 
 function renderPages(d: Doc, body: HTMLElement) {
@@ -115,6 +136,11 @@ function renderPages(d: Doc, body: HTMLElement) {
     if (!el) return;
     const r = el.getBoundingClientRect();
     el.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after');
+  });
+  list.addEventListener('focusin', (e) => {
+    const th = (e.target as HTMLElement).closest('.th');
+    if (!th) return;
+    list.querySelectorAll<HTMLElement>('.th').forEach((x) => (x.tabIndex = x === th ? 0 : -1));
   });
   list.addEventListener('dragleave', (e) => {
     if (e.relatedTarget && list.contains(e.relatedTarget as Node)) return;
@@ -152,6 +178,38 @@ function renderPages(d: Doc, body: HTMLElement) {
   updateState();
 }
 
+/**
+ * Keys on a page thumbnail. Up/Down/Home/End move between pages (with Shift they extend the selection),
+ * Enter or Space selects, Alt+Up/Down moves the selected pages one place (the keyboard way to reorder),
+ * and Delete (handled in main.ts) removes them.
+ */
+function thumbKeys(e: KeyboardEvent, d: Doc, p: PageRef) {
+  const i = d.pages.indexOf(p);
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    return select(d, p, i, e as unknown as MouseEvent);
+  }
+  const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (step && e.altKey) {
+    e.preventDefault();
+    e.stopPropagation();
+    const uids = d.sel.includes(p.uid) ? d.sel : [p.uid];
+    const idx = d.pages.map((x, n) => (uids.includes(x.uid) ? n : -1)).filter((n) => n >= 0);
+    const at = step < 0 ? idx[0] - 1 : idx[idx.length - 1] + 2;
+    if (at < 0 || at > d.pages.length + 1 || (step > 0 && idx[idx.length - 1] >= d.pages.length - 1)) return;
+    reorder(d, uids, at);
+    side.querySelector<HTMLElement>(`.th[data-uid="${p.uid}"]`)?.focus();
+    toast(`Moved to page ${d.pages.indexOf(p) + 1} of ${d.pages.length}.`);
+    return;
+  }
+  const to = step ? i + step : e.key === 'Home' ? 0 : e.key === 'End' ? d.pages.length - 1 : -1;
+  if (to < 0 || to >= d.pages.length) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.shiftKey) select(d, d.pages[to], to, e as unknown as MouseEvent);
+  side.querySelector<HTMLElement>(`.th[data-uid="${d.pages[to].uid}"]`)?.focus();
+}
+
 function thumb(d: Doc, p: PageRef, i: number) {
   const dp = dispPts(p);
   const k = TW / dp.w;
@@ -163,16 +221,11 @@ function thumb(d: Doc, p: PageRef, i: number) {
     {
       class: 'th',
       role: 'option',
-      tabindex: 0,
+      tabindex: -1,
       draggable: 'true',
       dataset: { uid: p.uid },
       onclick: (e: MouseEvent) => select(d, p, i, e),
-      onkeydown: (e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          select(d, p, i, e as unknown as MouseEvent);
-        }
-      },
+      onkeydown: (e: KeyboardEvent) => thumbKeys(e, d, p),
       ondragstart: (e: DragEvent) => {
         if (!d.sel.includes(p.uid)) {
           d.sel = [p.uid];
@@ -189,10 +242,11 @@ function thumb(d: Doc, p: PageRef, i: number) {
     h('span', { class: 'num' }, String(i + 1)),
     h(
       'div',
-      { class: 'th-act' },
-      h('button', { class: 'ib', type: 'button', title: 'Rotate left', 'aria-label': `Rotate page ${i + 1} left`, html: ic('rotL', 16), onclick: (e: Event) => (e.stopPropagation(), rotatePages(d, [p.uid], -1)) }),
-      h('button', { class: 'ib', type: 'button', title: 'Rotate right', 'aria-label': `Rotate page ${i + 1} right`, html: ic('rotR', 16), onclick: (e: Event) => (e.stopPropagation(), rotatePages(d, [p.uid], 1)) }),
-      h('button', { class: 'ib', type: 'button', title: 'Delete page', 'aria-label': `Delete page ${i + 1}`, html: ic('trash', 16), onclick: (e: Event) => (e.stopPropagation(), deletePages(d, [p.uid])) }),
+      // Mouse shortcuts. For the keyboard: Delete removes the page, the toolbar and Page menu rotate it.
+      { class: 'th-act', 'aria-hidden': 'true' },
+      h('span', { class: 'ib', title: 'Rotate left', 'aria-label': `Rotate page ${i + 1} left`, html: ic('rotL', 16), onclick: (e: Event) => (e.stopPropagation(), rotatePages(d, [p.uid], -1)) }),
+      h('span', { class: 'ib', title: 'Rotate right', 'aria-label': `Rotate page ${i + 1} right`, html: ic('rotR', 16), onclick: (e: Event) => (e.stopPropagation(), rotatePages(d, [p.uid], 1)) }),
+      h('span', { class: 'ib', title: 'Delete page', 'aria-label': `Delete page ${i + 1}`, html: ic('trash', 16), onclick: (e: Event) => (e.stopPropagation(), deletePages(d, [p.uid])) }),
     ),
   );
   io.observe(el);
@@ -260,6 +314,9 @@ function updateState() {
     el.querySelector('.num')!.textContent = String(i + 1);
     const st = el.querySelector('.stamp') as HTMLElement;
     const label = d.exported ? 'Exported' : p.annots.some((a) => a.type === 'sig') ? 'Signed' : p.annots.length ? 'Marked' : '';
+    el.setAttribute('aria-label', `Page ${i + 1} of ${d.pages.length}${label ? `, ${label.toLowerCase()}` : ''}`);
+    // One tab stop for the whole strip: the current page (or the focused one while it has focus).
+    if (!side.contains(document.activeElement) || !document.activeElement?.classList.contains('th')) el.tabIndex = i === d.cur ? 0 : -1;
     if (st.textContent !== label && label) {
       st.classList.remove('land');
       void st.offsetWidth;

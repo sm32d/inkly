@@ -20,6 +20,8 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 **Read PDFs**
 - Continuous or one-page view, zoom, fit to width, thumbnails, table of contents and text search.
 - Password-protected PDFs, and several files open at once in tabs.
+- **Scanned pages:** recognise the text (OCR, English) so you can search, select and copy it. The text is saved into the PDF too. It runs on your PC.
+- Works with the keyboard and screen readers: menus, tabs and the page strip all have arrow-key navigation, pages are named, and Windows High Contrast is respected.
 
 **Mark up and sign**
 - Highlight and underline selected text, add text boxes, rectangles, ellipses and freehand drawing.
@@ -99,7 +101,7 @@ The installer on the Releases page is not code-signed. The SignPath Foundation's
 
 ## Third-party software
 
-Inkly is built on [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for rendering, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT) for saving and merging, [heic-to](https://github.com/hoppergee/heic-to) (LGPL-3.0, bundling libheif) for opening HEIC photos, and [Tauri](https://tauri.app) (MIT or Apache-2.0) for the desktop shell. It uses the fonts already installed on Windows and bundles none.
+Inkly is built on [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for rendering, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT, in the [@cantoo fork](https://github.com/cantoo-scribe/pdf-lib) that adds AES-256 encryption) for saving and merging, [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0, with its English language data) for text recognition, [heic-to](https://github.com/hoppergee/heic-to) (LGPL-3.0, bundling libheif) for opening HEIC photos, and [Tauri](https://tauri.app) (MIT or Apache-2.0) for the desktop shell. It uses the fonts already installed on Windows and bundles none.
 
 ## Name
 

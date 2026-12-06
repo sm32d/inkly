@@ -5,6 +5,8 @@
   "type": "module",
   "description": "A fast, private PDF and image viewer-editor for Windows.",
   "scripts": {
+    "predev": "node scripts/copy-ocr.mjs",
+    "prebuild": "node scripts/copy-ocr.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
@@ -14,9 +16,11 @@
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "heic-to": "^1.6.7",
-    "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "4.10.38"
+    "pdf-lib": "npm:@cantoo/pdf-lib@^2.11.1",
+    "pdfjs-dist": "4.10.38",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

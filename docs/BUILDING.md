@@ -39,7 +39,7 @@ npm test            # unit tests (Vitest): mark rotation and the PDF annotation 
 npm run build       # type-check (tsc --noEmit) and production bundle into dist/
 ```
 
-There is no separate test runner yet. CI runs the same build.
+`npm test` runs the Vitest unit tests; CI runs them and the same build. `npm run dev` and `npm run build` first copy the text-recognition engine (Tesseract worker, WebAssembly core and English data, about 7 MB) from `node_modules` into `public/ocr` with `scripts/copy-ocr.mjs`. That folder is git-ignored, and the files ship inside the installer, so recognition never touches the network.
 
 ## Building the installer
 

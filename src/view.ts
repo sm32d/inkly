@@ -62,6 +62,12 @@ class PageView {
 
   layout() {
     const { W, H } = this.size();
+    // Name the page for screen readers; the picture itself is decoration (its text is in the text layer).
+    const pages = app.active?.pages ?? [];
+    this.slot.setAttribute('role', 'group');
+    this.slot.setAttribute('aria-label', `Page ${pages.indexOf(this.p) + 1} of ${pages.length}`);
+    this.base.setAttribute('aria-hidden', 'true');
+    this.ov.setAttribute('aria-hidden', 'true');
     this.slot.style.width = `${W}px`;
     this.slot.style.height = `${H}px`;
     this.wrap.style.width = `${W}px`;
@@ -191,6 +197,7 @@ class PageView {
       this.text.style.setProperty('--total-scale-factor', String(app.scale));
       const layer = new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: this.text, viewport: cssVp });
       await layer.render();
+      this.ocrSpans();
       this.marks();
     } catch (e: any) {
       if (e?.name !== 'RenderingCancelledException') {
@@ -198,6 +205,30 @@ class PageView {
         console.error(e);
       }
     }
+  }
+
+  /** Add invisible spans for words found by text recognition, so they can be selected, copied and searched. */
+  ocrSpans() {
+    this.text.querySelectorAll('.ocr').forEach((n) => n.remove());
+    const words = this.p.ocr;
+    if (!words?.length || !this.rendered) return;
+    // pdf.js lays the text layer out in the page's native orientation and turns the whole layer to match the
+    // page's rotation, so words go where they were on the scan, with no rotation of their own.
+    const nw = this.p.w * app.scale;
+    const nh = this.p.h * app.scale;
+    const made = words.map((w) => {
+      const s = h('span', { class: 'ocr' }, w.t);
+      s.style.left = `${w.x * nw}px`;
+      s.style.top = `${w.y * nh}px`;
+      s.style.fontSize = `${w.h * nh}px`;
+      return { s, want: w.w * nw };
+    });
+    this.text.append(...made.map((m) => m.s));
+    // Measure after they are all in (one layout), then squeeze or stretch each word to the width it had on the scan.
+    const have = made.map((m) => m.s.offsetWidth);
+    made.forEach((m, i) => {
+      if (have[i] > 0) m.s.style.transform = `scaleX(${m.want / have[i]})`;
+    });
   }
 
   free() {
@@ -737,6 +768,15 @@ export function goUid(u: string) {
 
 export function redrawOverlays() {
   views.forEach((v) => v.drawOv());
+}
+
+/** Recognised text changed (or was undone): rebuild those spans on every page that is drawn. */
+export function refreshOcr() {
+  views.forEach((v) => {
+    v.ocrSpans();
+    v.marks(false);
+  });
+  paintMatches();
 }
 
 export function redrawMarks() {

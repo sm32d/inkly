@@ -1,6 +1,6 @@
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { PDFBool, PDFCheckBox, PDFDocument, PDFDropdown, PDFName, PDFOptionList, PDFRadioGroup, PDFTextField, degrees, type PDFPage } from 'pdf-lib';
+import { PDFBool, PDFCheckBox, PDFDocument, PDFDropdown, PDFName, PDFOptionList, PDFRadioGroup, PDFTextField, StandardFonts, degrees, type PDFPage } from 'pdf-lib';
 import type { Doc, PageRef, Annot } from './types';
 import { uid } from './util';
 import { drawAnnots } from './annot';
@@ -14,12 +14,12 @@ export { pdfjs };
 export const totalRot = (p: PageRef) => (((p.intrinsic + p.rot) % 360) + 360) % 360;
 export const dispPts = (p: PageRef) => (totalRot(p) % 180 === 0 ? { w: p.w, h: p.h } : { w: p.h, h: p.w });
 
-async function loadPdf(bytes: Uint8Array, askPassword: () => Promise<string | null>) {
+async function loadPdf(bytes: Uint8Array, askPassword: () => Promise<string | null>): Promise<{ pdf: pdfjs.PDFDocumentProxy; password?: string }> {
   let password: string | undefined;
   for (;;) {
     const task = pdfjs.getDocument({ data: bytes.slice(), password, isEvalSupported: false });
     try {
-      return await task.promise;
+      return { pdf: await task.promise, password };
     } catch (e: any) {
       if (e?.name === 'PasswordException') {
         const pw = await askPassword();
@@ -46,11 +46,11 @@ export async function openPdf(bytes: Uint8Array, name: string, askPassword: () =
   // A file Inkly saved before: take its marks back as editable marks.
   const prep = await extractMarks(bytes).catch(() => null);
   if (prep) bytes = prep.bytes;
-  const pdf = await loadPdf(bytes, askPassword);
+  const { pdf, password } = await loadPdf(bytes, askPassword);
   const pages = await pagesOf(0, pdf);
   if (prep) pages.forEach((p, i) => (p.annots = prep.marks[i] ?? []));
   return {
-    id: uid('d'), name, kind: 'pdf', srcs: [{ bytes, pdf, name }], pages,
+    id: uid('d'), name, kind: 'pdf', srcs: [{ bytes, pdf, name, password }], pages,
     zoom: 1, fit: true, mode: 'cont', cur: 0, sel: [], dirty: false, exported: false, undo: [], redo: [],
   };
 }
@@ -59,9 +59,9 @@ export async function openPdf(bytes: Uint8Array, name: string, askPassword: () =
 export async function insertPdf(d: Doc, bytes: Uint8Array, name: string, at: number, askPassword: () => Promise<string | null>) {
   const prep = await extractMarks(bytes).catch(() => null);
   if (prep) bytes = prep.bytes;
-  const pdf = await loadPdf(bytes, askPassword);
+  const { pdf, password } = await loadPdf(bytes, askPassword);
   const idx = d.srcs.length;
-  d.srcs.push({ bytes, pdf, name });
+  d.srcs.push({ bytes, pdf, name, password });
   const pages = await pagesOf(idx, pdf);
   if (prep) pages.forEach((p, i) => (p.annots = prep.marks[i] ?? []));
   d.pages.splice(at, 0, ...pages);
@@ -102,12 +102,13 @@ export async function outlineOf(d: Doc): Promise<Outline[]> {
 
 const textCache = new Map<string, string>();
 export async function pageText(d: Doc, p: PageRef): Promise<string> {
-  const key = `${d.id}:${p.src}:${p.num}`;
+  const key = `${d.id}:${p.src}:${p.num}:${p.ocr?.length ?? 0}`;
   const hit = textCache.get(key);
   if (hit !== undefined) return hit;
   const page = await d.srcs[p.src].pdf.getPage(p.num);
   const tc = await page.getTextContent();
-  const t = tc.items.map((i: any) => i.str).join(' ');
+  // The page's own text, then any words found by text recognition (same order the text layer shows them in).
+  const t = [tc.items.map((i: any) => i.str).join(' '), (p.ocr ?? []).map((w) => w.t).join(' ')].filter(Boolean).join(' ');
   textCache.set(key, t);
   return t;
 }
@@ -196,7 +197,38 @@ function fillForm(sd: PDFDocument, src: number, vals: FormValues): boolean {
   return ok;
 }
 
+/** The password a document was opened with (the first protected source), so saving keeps it protected. */
+export const passwordOf = (d: Doc): string | null => d.srcs.find((s) => s.password)?.password ?? null;
+
+/** Encrypt the output with AES-256 when a password is given; the owner password is random so only the open password matters. */
+function lock(doc: PDFDocument, password: string | null): PDFDocument {
+  if (!password) return doc;
+  const owner = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  doc.encrypt({ userPassword: password, ownerPassword: owner });
+  return doc;
+}
+/** Write recognised words as invisible text under the page, so the saved PDF is searchable and selectable elsewhere. */
+async function stampOcr(out: PDFDocument, page: PDFPage, p: PageRef) {
+  if (!p.ocr?.length) return;
+  const font = await out.embedFont(StandardFonts.Helvetica);
+  const box = page.getCropBox();
+  for (const w of p.ocr) {
+    const t = w.t.replace(/[^\x20-\x7E -ÿ]/g, '');
+    if (!t.trim()) continue;
+    const natural = font.widthOfTextAtSize(t, 1);
+    const size = Math.max(2, Math.min((w.w * box.width) / natural, w.h * box.height * 1.2));
+    page.drawText(t, {
+      x: box.x + w.x * box.width,
+      y: box.y + (1 - w.y - w.h) * box.height + w.h * box.height * 0.2,
+      size,
+      font,
+      opacity: 0,
+    });
+  }
+}
+
 async function stampMarks(out: PDFDocument, page: PDFPage, p: PageRef, locked: boolean) {
+  await stampOcr(out, page, p);
   if (!locked) return writeMarks(out, page, p);
   const layer = annotLayer(p, p.annots, 3);
   if (!layer) return;
@@ -210,19 +242,20 @@ async function stampMarks(out: PDFDocument, page: PDFPage, p: PageRef, locked: b
  * Typed form values are written into the PDF's real fields. The fields stay fillable when the page
  * list is unchanged; if pages were merged, reordered or dropped, the fields are flattened instead.
  */
-export async function exportPdf(d: Doc, pageUids?: string[], opts: { locked?: boolean } = {}): Promise<Uint8Array> {
+export async function exportPdf(d: Doc, pageUids?: string[], opts: { locked?: boolean; password?: string | null } = {}): Promise<Uint8Array> {
   const locked = !!opts.locked;
+  const password = opts.password === undefined ? passwordOf(d) : opts.password;
   const unchanged =
     !pageUids && d.srcs.length === 1 && d.pages.length === d.srcs[0].pdf.numPages && d.pages.every((p, i) => p.src === 0 && p.num === i + 1);
   if (unchanged && hasValues(d, 0)) {
-    const sd = await PDFDocument.load(d.srcs[0].bytes, { ignoreEncryption: false });
+    const sd = await PDFDocument.load(d.srcs[0].bytes, { password: d.srcs[0].password });
     fillForm(sd, 0, d.form!);
     for (let i = 0; i < d.pages.length; i++) {
       const page = sd.getPage(i);
       page.setRotation(degrees(totalRot(d.pages[i])));
       await stampMarks(sd, page, d.pages[i], locked);
     }
-    return sd.save({ useObjectStreams: false });
+    return lock(sd, password).save({ useObjectStreams: false });
   }
 
   const out = await PDFDocument.create();
@@ -231,7 +264,7 @@ export async function exportPdf(d: Doc, pageUids?: string[], opts: { locked?: bo
   for (const p of pages) {
     let sd = srcDocs.get(p.src);
     if (!sd) {
-      sd = await PDFDocument.load(d.srcs[p.src].bytes, { ignoreEncryption: false });
+      sd = await PDFDocument.load(d.srcs[p.src].bytes, { password: d.srcs[p.src].password });
       if (hasValues(d, p.src)) {
         fillForm(sd, p.src, d.form!);
         try {
@@ -247,7 +280,7 @@ export async function exportPdf(d: Doc, pageUids?: string[], opts: { locked?: bo
     out.addPage(copied);
     await stampMarks(out, copied, p, locked);
   }
-  return out.save({ useObjectStreams: false });
+  return lock(out, password).save({ useObjectStreams: false });
 }
 
 /** Smaller file: every page is rendered to a JPEG. Text is no longer selectable. */
@@ -272,5 +305,5 @@ export async function exportFlattened(d: Doc, pxPerPt = 1.4, quality = 0.62, onP
     const pg = out.addPage([vp.width / pxPerPt, vp.height / pxPerPt]);
     pg.drawImage(jpg, { x: 0, y: 0, width: pg.getWidth(), height: pg.getHeight() });
   }
-  return out.save();
+  return lock(out, passwordOf(d)).save();
 }

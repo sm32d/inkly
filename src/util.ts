@@ -70,12 +70,22 @@ export function baseName(name: string) {
   return name.replace(/\.[^.]+$/, '');
 }
 
-export function toast(msg: string, kind: 'info' | 'error' = 'info') {
+/**
+ * Show a short message. A `sticky` toast stays until `close()` is called, can be updated with `set()`, and shows a
+ * Cancel button when `onCancel` is given (for long jobs like text recognition).
+ */
+export function toast(msg: string, kind: 'info' | 'error' = 'info', opts: { sticky?: boolean; onCancel?: () => void } = {}) {
   const host = document.getElementById('toasts')!;
-  const t = h('div', { class: `toast ${kind}`, role: kind === 'error' ? 'alert' : 'status' }, msg);
+  const text = h('span', {}, msg);
+  const t = h('div', { class: `toast ${kind}`, role: kind === 'error' ? 'alert' : 'status' }, text);
+  if (opts.onCancel) t.append(h('button', { class: 'toast-act', type: 'button', onclick: opts.onCancel }, 'Cancel'));
   host.append(t);
-  setTimeout(() => t.classList.add('out'), kind === 'error' ? 6000 : 2800);
-  setTimeout(() => t.remove(), kind === 'error' ? 6400 : 3200);
+  const close = () => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 400);
+  };
+  if (!opts.sticky) setTimeout(close, kind === 'error' ? 6000 : 2800);
+  return { set: (m: string) => (text.textContent = m), close };
 }
 
 export interface DialogBtn {
@@ -110,6 +120,14 @@ export function dialog(title: string, body: Node | string, buttons: DialogBtn[])
     d.addEventListener('close', () => {
       d.remove();
       resolve(result);
+    });
+    // Enter in a text box confirms, like a form would.
+    d.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (e.key === 'Enter' && t instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'file'].includes(t.type)) {
+        e.preventDefault();
+        foot.querySelector<HTMLElement>('.btn.pri')?.click();
+      }
     });
     document.body.append(d);
     d.showModal();

@@ -1,4 +1,5 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import type { OcrWord } from './ocrmath';
 
 export type Tool = 'select' | 'highlight' | 'underline' | 'text' | 'shape' | 'pen' | 'sign' | 'form';
 export type AType = 'hl' | 'ul' | 'text' | 'rect' | 'ellipse' | 'pen' | 'sig';
@@ -47,6 +48,8 @@ export interface Src {
   bytes: Uint8Array;
   pdf: PDFDocumentProxy;
   name: string;
+  /** The password the file was opened with, if it had one: needed to read it again when exporting. */
+  password?: string;
 }
 
 export interface PageRef {
@@ -59,6 +62,8 @@ export interface PageRef {
   w: number;
   h: number;
   annots: Annot[];
+  /** Words found by text recognition (scanned pages), in the page's native orientation. */
+  ocr?: OcrWord[];
 }
 
 export interface ImgState {
