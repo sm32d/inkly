@@ -58,11 +58,10 @@ if (-not (Test-Path $exe)) { throw "Missing $exe" }
 
 # Stage the package contents.
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-New-Item -ItemType Directory -Force (Join-Path $stage 'Assets') | Out-Null
+New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item $exe $stage
-foreach ($logo in 'StoreLogo', 'Square44x44Logo', 'Square150x150Logo') {
-  Copy-Item (Join-Path $tauri "icons\$logo.png") (Join-Path $stage "Assets\$logo.png")
-}
+# Icons come pre-rendered in several sizes (scripts/make-msix-assets.ps1); resources.pri below indexes them.
+Copy-Item (Join-Path $tauri 'msix\Assets') (Join-Path $stage 'Assets') -Recurse
 
 $esc = { param($s) [System.Security.SecurityElement]::Escape($s) }
 $manifest = Get-Content (Join-Path $tauri 'msix\AppxManifest.xml.template') -Raw
@@ -72,6 +71,20 @@ $manifest = $manifest.Replace('{{IDENTITY_NAME}}', (& $esc $IdentityName)).
   Replace('{{DISPLAY_NAME}}', (& $esc $DisplayName)).
   Replace('{{VERSION}}', $version)
 [System.IO.File]::WriteAllText((Join-Path $stage 'AppxManifest.xml'), $manifest, (New-Object System.Text.UTF8Encoding($false)))
+
+# Index the scaled and target-sized icons so Windows picks the right one (and no white plate) per surface.
+$makepri = Join-Path $sdkBin.FullName 'x64\makepri.exe'
+$priConfig = Join-Path $outDir 'priconfig.xml'
+& $makepri createconfig /cf $priConfig /dq en-US /pv 10.0.0 /o
+if ($LASTEXITCODE -ne 0) { throw 'makepri createconfig failed' }
+# The default config splits resources into per-scale .pri packs; keep one resources.pri instead.
+$cfg = New-Object System.Xml.XmlDocument
+$cfg.Load($priConfig)
+$pack = $cfg.SelectSingleNode('/resources/packaging')
+if ($pack) { [void]$pack.ParentNode.RemoveChild($pack) }
+$cfg.Save($priConfig)
+& $makepri new /pr $stage /cf $priConfig /mn (Join-Path $stage 'AppxManifest.xml') /of (Join-Path $stage 'resources.pri') /o
+if ($LASTEXITCODE -ne 0) { throw 'makepri new failed' }
 
 $msix = Join-Path $outDir "Inkly_${version}_x64.msix"
 if (Test-Path $msix) { Remove-Item $msix -Force }

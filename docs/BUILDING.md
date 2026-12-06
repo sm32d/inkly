@@ -80,7 +80,7 @@ The Store takes an MSIX, which Microsoft signs itself, so it is uploaded unsigne
 .\scripts\build-msix.ps1 -SelfSign    # also signs a throwaway copy with a test certificate
 ```
 
-The script's defaults are Inkly's Partner Center identity (package name, publisher ID, display name "Inkly PDF"). The Store version is the app version plus a `.0` revision, and must go up on every submission. To test-install the self-signed copy, trust its `.cer` in an elevated PowerShell as the script prints, then `Add-AppxPackage` it, and remove it afterwards with `Get-AppxPackage *Inkly* | Remove-AppxPackage`. Never upload the self-signed copy. Copy for the Store listing is in [STORE_LISTING.md](STORE_LISTING.md).
+The package icons (transparent, in every size Windows asks for) live in `src-tauri/msix/Assets` and are indexed into `resources.pri` by the script. They are rendered from `app-icon.svg` by `scripts/make-msix-assets.ps1`; rerun that only when the artwork changes. The script's defaults are Inkly's Partner Center identity (package name, publisher ID, display name "Inkly PDF"). The Store version is the app version plus a `.0` revision, and must go up on every submission. To test-install the self-signed copy, trust its `.cer` in an elevated PowerShell as the script prints, then `Add-AppxPackage` it, and remove it afterwards with `Get-AppxPackage *Inkly* | Remove-AppxPackage`. Never upload the self-signed copy. Copy for the Store listing is in [STORE_LISTING.md](STORE_LISTING.md).
 
 ## Releasing
 
