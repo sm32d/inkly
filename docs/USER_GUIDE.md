@@ -186,6 +186,8 @@ If you close a tab or quit with changes that haven't been exported, Inkly asks f
 | **Tools** | The markup toolbar and every tool, including **Sign…**. |
 | **Help** | Keyboard shortcuts and About. |
 
+![The File menu with Open recent](images/menu-file.png)
+
 ![The Tools menu](images/menu-tools.png)
 
 ## Keyboard and mouse shortcuts
