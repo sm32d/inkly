@@ -101,9 +101,11 @@ jobs:
           Get-Content release-files/SHA256SUMS.txt
 
           $notes = @'
-          ## Windows may warn about an unknown publisher
+          **Recommended:** [get Inkly PDF from the Microsoft Store](https://apps.microsoft.com/detail/9N64KWSGZW3T). It is signed by Microsoft, has no publisher warning, and updates automatically.
 
-          This installer is not code-signed. If SmartScreen appears, choose **More info**, then **Run anyway**.
+          ## Or use this installer
+
+          This installer is not code-signed, so Windows may warn about an unknown publisher. If SmartScreen appears, choose **More info**, then **Run anyway**.
           Verify your download against `SHA256SUMS.txt`:
 
               Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256

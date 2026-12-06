@@ -49,15 +49,14 @@
     </h1>
     <p class="lede">Inkly is a fast PDF and image editor for Windows. Sign forms, mark up, reorder and merge pages, crop pictures. It works offline and needs no account.</p>
     <div class="cta">
-      <a class="btn btn-lg" id="download-top" href="https://github.com/sm32d/inkly/releases/latest">
+      <a class="btn btn-lg" id="download-top" href="https://apps.microsoft.com/detail/9N64KWSGZW3T">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12"/></svg>
-        Download for Windows
+        Get it from Microsoft Store
       </a>
       <a class="link" href="https://github.com/sm32d/inkly">View source</a>
     </div>
     <p class="meta mono">Built for Windows 11 · 64-bit · free and open source (GPL v3)</p>
     <button class="link only-sm" type="button" data-url="https://inkly.sume.uk">On a phone? Copy the link for your PC</button>
-    <p class="warn">Not code-signed yet, so Windows may warn about an unknown publisher. <a href="#download">How to check your download</a></p>
   </div>
 
   <div class="ledger-wrap">
@@ -225,26 +224,25 @@
   <div class="wrap">
     <h2 id="h-get" class="h2">Get Inkly.</h2>
     <div class="cta">
-      <a class="btn btn-lg" href="https://github.com/sm32d/inkly/releases/latest">
+      <a class="btn btn-lg" href="https://apps.microsoft.com/detail/9N64KWSGZW3T">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 17h12"/></svg>
-        Download for Windows
+        Get it from Microsoft Store
       </a>
       <button class="link" type="button" data-url="https://inkly.sume.uk">On a phone? Copy the link for your PC</button>
     </div>
     <p class="meta mono">Built for Windows 11 · 64-bit · free and open source (GPL v3)</p>
 
     <ol class="steps">
-      <li><b>Download</b><span>Get <code>Inkly_&lt;version&gt;_x64-setup.exe</code> from the latest release.</span></li>
-      <li><b>Run it</b><span>It installs for you only, needs no administrator rights, and adds WebView2 if your PC lacks it.</span></li>
+      <li><b>Get it</b><span>Open Inkly PDF in the Microsoft Store and choose Get. Microsoft signs it, so Windows shows no publisher warning, and the Store keeps it up to date.</span></li>
       <li><b>Open a PDF</b><span>Right-click any PDF, choose Open with, then Inkly. Or drag a file onto the window.</span></li>
     </ol>
 
-    <div class="trust">
-      <h3>Windows may warn you</h3>
-      <p>Inkly is not code-signed yet, so Windows SmartScreen can say the publisher is unknown. Choose <b>More info</b>, then <b>Run anyway</b>. Check that your download matches the SHA-256 printed on the release page:</p>
+    <details class="trust">
+      <summary>Can't use the Microsoft Store? Get the installer</summary>
+      <p>Download <code>Inkly_&lt;version&gt;_x64-setup.exe</code> from the <a href="https://github.com/sm32d/inkly/releases/latest">latest GitHub release</a>. It installs for you only and needs no administrator rights. It is not code-signed, so Windows SmartScreen can say the publisher is unknown. Choose <b>More info</b>, then <b>Run anyway</b>. Check that your download matches the SHA-256 printed on the release page:</p>
       <pre class="mono"><code>Get-FileHash .\Inkly_*_x64-setup.exe -Algorithm SHA256</code></pre>
-      <p class="small">A Microsoft Store version is in review; Microsoft signs Store apps, so it has no publisher warning. See the <a href="https://github.com/sm32d/inkly/blob/main/docs/CODE_SIGNING_POLICY.md">code signing policy</a>.</p>
-    </div>
+      <p class="small">See the <a href="https://github.com/sm32d/inkly/blob/main/docs/CODE_SIGNING_POLICY.md">code signing policy</a> for why the installer is unsigned.</p>
+    </details>
   </div>
 </section>
 

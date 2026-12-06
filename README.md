@@ -51,9 +51,11 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 
 ## Install
 
-Download `Inkly_<version>_x64-setup.exe` from the Releases page and run it. It installs for the current user and does not need administrator rights. Windows 11 is the target; the installer adds the WebView2 runtime if your PC lacks it.
+**Recommended: [get Inkly PDF from the Microsoft Store](https://apps.microsoft.com/detail/9N64KWSGZW3T).** Microsoft signs Store apps, so there is no publisher warning, and the Store keeps it up to date.
 
-**Windows may warn that the publisher is unknown.** Releases are not code-signed yet (see [Code signing](#code-signing)). If SmartScreen appears, choose *More info*, then *Run anyway*. To check your download, compare its SHA-256 with the one listed on the release:
+**Or use the installer.** Download `Inkly_<version>_x64-setup.exe` from the Releases page and run it. It installs for the current user and does not need administrator rights. Windows 11 is the target; the installer adds the WebView2 runtime if your PC lacks it.
+
+**Windows may warn that the publisher is unknown.** The installer is not code-signed (see [Code signing](#code-signing)). If SmartScreen appears, choose *More info*, then *Run anyway*. To check your download, compare its SHA-256 with the one listed on the release:
 
 ```powershell
 Get-FileHash .\Inkly_0.1.0_x64-setup.exe -Algorithm SHA256
@@ -93,7 +95,7 @@ npx tauri build      # installer in src-tauri\target\release\bundle\nsis\
 
 ## Code signing
 
-The installer on the Releases page is not code-signed. The SignPath Foundation's free programme asks for more public adoption than Inkly has yet, so we may reapply later. A Microsoft Store version ("Inkly PDF") has been submitted; Microsoft signs Store packages, so it has no publisher warning. This section will link it once it is live. See the [code signing policy](docs/CODE_SIGNING_POLICY.md).
+The installer on the Releases page is not code-signed. The SignPath Foundation's free programme asks for more public adoption than Inkly has yet, so we may reapply later. The [Microsoft Store version ("Inkly PDF")](https://apps.microsoft.com/detail/9N64KWSGZW3T) is signed by Microsoft, so it has no publisher warning. See the [code signing policy](docs/CODE_SIGNING_POLICY.md).
 
 ## Third-party software
 

@@ -7,7 +7,7 @@
 We applied to the [SignPath Foundation](https://signpath.org) open-source programme and were told the project does not yet show enough public adoption for a Foundation certificate. We may reapply once Inkly has more users and contributors. Until then there are two ways to get Inkly:
 
 - **GitHub release (unsigned).** Check the download against the SHA-256 on the release page.
-- **Microsoft Store (signed by Microsoft).** The Store listing, "Inkly PDF", is built from the same source as an MSIX package. Microsoft signs Store packages, so there is no publisher warning. The README will link the listing once it is live.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9N64KWSGZW3T) (signed by Microsoft, recommended).** The listing, "Inkly PDF", is built from the same source as an MSIX package. Microsoft signs Store packages, so there is no publisher warning.
 
 ## How builds are made
 

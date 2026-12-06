@@ -219,6 +219,9 @@ code{font-family:var(--mono);font-size:.88em}
 .trust b{color:var(--ink)}
 .trust pre{margin:16px 0;padding:14px 16px;background:var(--mica);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font-size:.82rem;letter-spacing:.02em;color:var(--ink)}
 .trust .small{font-size:.9rem;margin-top:4px}
+.trust summary{font:700 1.1rem/1.3 var(--display);letter-spacing:-.02em;cursor:pointer}
+.trust summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+.trust[open] summary{margin-bottom:10px}
 .trust a{color:var(--ink);text-underline-offset:3px}
 
 /* footer */
