@@ -35,6 +35,7 @@ Open `http://localhost:5173/?sample=pdf` or `?sample=image` to start with a buil
 ## Checks
 
 ```powershell
+npm test            # unit tests (Vitest): mark rotation and the PDF annotation round-trip
 npm run build       # type-check (tsc --noEmit) and production bundle into dist/
 ```
 
@@ -89,7 +90,7 @@ Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`, which build
 Before tagging:
 
 1. Update the version in the three files above.
-2. Run `npm run build` and, ideally, `npx tauri build`, then install the result and open a PDF and an image.
+2. Run `npm test` and `npm run build` and, ideally, `npx tauri build`, then install the result and open a PDF and an image.
 3. Update the screenshots in `docs/images` if the interface changed.
 
 ## Regenerating the icon

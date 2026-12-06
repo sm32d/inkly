@@ -15,5 +15,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Mark geometry and the PDF annotation round-trip.
+      - run: npm test
       # Type-checks, then builds the production bundle.
       - run: npm run build

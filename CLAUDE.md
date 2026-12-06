@@ -6,7 +6,7 @@ Read first: [PRODUCT.md](PRODUCT.md) (who and why), [DESIGN.md](DESIGN.md) (the 
 
 ## Commands
 
-- `npm run dev` web version at http://localhost:5173; `npm run build` type-checks and builds (run before finishing).
+- `npm run dev` web version at http://localhost:5173; `npm run build` type-checks and builds (run before finishing); `npm test` runs the Vitest unit tests (mark rotation, PDF annotation round-trip). Add a test when you touch `annot.ts` or `pdfannots.ts`.
 - `npx tauri build` makes the Windows installer; see [docs/BUILDING.md](docs/BUILDING.md). Rust must be on PATH.
 - Landing page: `npx vite site --port 5190`.
 
