@@ -9,7 +9,7 @@ import { exportFlattened, exportPdf, insertPdf, openPdf, searchDoc } from './pdf
 import { countFields } from './forms';
 import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
 import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
-import { deletePages, hooks, initSidebar, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
+import { canTakePages, deletePages, hooks, initSidebar, pagesToast, pastePages, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
 import { samplePdf, sampleImage } from './sample';
 import { addRecent, forgetRecent, guardClose, handOff, isTauri, launchFiles, mountWindowControls, newWindow, openExternal, pickNative, quitApp, readPaths, recentFiles, type PathFile } from './native';
 import { heicToPng, isHeicName } from './heic';
@@ -281,6 +281,27 @@ window.addEventListener('drop', (e) => {
 });
 
 /* ---------- tabs ---------- */
+let springTimer = 0;
+function clearSpring(el?: HTMLElement) {
+  clearTimeout(springTimer);
+  springTimer = 0;
+  (el ? [el] : Array.from(document.querySelectorAll('.tab.drop-target'))).forEach((t) => t.classList.remove('drop-target'));
+}
+function tabDragOver(e: DragEvent, d: Doc) {
+  if (!canTakePages(e, d)) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  const el = e.currentTarget as HTMLElement;
+  el.classList.add('drop-target');
+  // Hovering opens the tab, so pages can be dropped at an exact spot in its Pages strip.
+  if (!springTimer)
+    springTimer = window.setTimeout(() => {
+      springTimer = 0;
+      clearSpring();
+      if (d !== app.active) activate(d);
+    }, 700);
+}
+
 function renderTabs() {
   const host = $('#tabs');
   host.replaceChildren(
@@ -292,6 +313,23 @@ function renderTabs() {
           class: `tab${on ? ' on' : ''}`,
           role: 'presentation',
           oncontextmenu: (e: MouseEvent) => (e.preventDefault(), tabMenu(e.currentTarget as HTMLElement, d)),
+          // Pages dragged from another tab: drop on this tab to add them at the end, or hover to open
+          // the tab and drop between its thumbnails.
+          ondragenter: (e: DragEvent) => tabDragOver(e, d),
+          ondragover: (e: DragEvent) => tabDragOver(e, d),
+          ondragleave: (e: DragEvent) => {
+            const el = e.currentTarget as HTMLElement;
+            if (e.relatedTarget && el.contains(e.relatedTarget as Node)) return;
+            clearSpring(el);
+          },
+          ondrop: (e: DragEvent) => {
+            const el = e.currentTarget as HTMLElement;
+            clearSpring(el);
+            if (!canTakePages(e, d)) return;
+            e.preventDefault();
+            const made = pastePages(d, d.pages.length);
+            if (made.length) pagesToast(made.length, d.name);
+          },
         },
         h(
           'button',

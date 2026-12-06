@@ -6,6 +6,7 @@ import { dispPts, outlineOf, totalRot, type Outline } from './pdfdoc';
 import { drawImageDoc, outputSize } from './imgdoc';
 import { goPage, goUid, startCrop, inCrop } from './view';
 import { rotateAnnots } from './annot';
+import { copyPages } from './transfer';
 
 export const hooks = { insertFiles: (_files: File[], _at: number) => {} };
 
@@ -15,6 +16,9 @@ let side: HTMLElement;
 let io: IntersectionObserver;
 const thumbKey = new WeakMap<HTMLCanvasElement, string>();
 let dragUids: string[] = [];
+/** Pages being dragged, and the document they came from (so another tab can accept them). */
+let dragSource: { doc: Doc; uids: string[] } | null = null;
+export const PAGES_MIME = 'application/x-inkly-pages';
 let outlineFor = '';
 let outlineData: Outline[] = [];
 
@@ -35,7 +39,34 @@ export function initSidebar() {
   });
   on('sel', updateState);
   on('dirty', updateState);
+  // A drag that ends anywhere (dropped, cancelled) forgets its pages. Runs after the drop handlers.
+  const forget = () => setTimeout(() => ((dragSource = null), (dragUids = [])), 0);
+  document.addEventListener('drop', forget, true);
+  document.addEventListener('dragend', forget, true);
 }
+
+/** The pages currently being dragged out of a PDF, if a drag from the Pages strip is under way. */
+export const draggingPages = () => dragSource;
+
+/** Is this drag a set of Inkly pages that `target` could take from another document? */
+export function canTakePages(e: DragEvent, target: Doc) {
+  return !!dragSource && dragSource.doc !== target && target.kind === 'pdf' && !!e.dataTransfer?.types.includes(PAGES_MIME);
+}
+
+/** Copy the dragged pages into `target` at `at` (one undo step). Returns the new pages. */
+export function pastePages(target: Doc, at: number): PageRef[] {
+  const src = dragSource;
+  dragSource = null;
+  dragUids = [];
+  if (!src || src.doc === target || target.kind !== 'pdf') return [];
+  let made: PageRef[] = [];
+  edit(target, () => (made = copyPages(src.doc, target, src.uids, at)), true);
+  if (!made.length) target.undo.pop();
+  else target.sel = made.map((p) => p.uid);
+  return made;
+}
+
+export const pagesToast = (n: number, name: string) => toast(`Copied ${n === 1 ? '1 page' : `${n} pages`} to “${name}”. Ctrl+Z there to undo.`);
 
 export function showTab(t: Tab) {
   tab = t;
@@ -78,6 +109,7 @@ function renderPages(d: Doc, body: HTMLElement) {
   d.pages.forEach((p, i) => list.append(thumb(d, p, i)));
   list.addEventListener('dragover', (e) => {
     e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = canTakePages(e, d) ? 'copy' : 'move';
     const el = (e.target as HTMLElement).closest('.th') as HTMLElement | null;
     list.querySelectorAll('.drop-before,.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
     if (!el) return;
@@ -100,6 +132,11 @@ function renderPages(d: Doc, body: HTMLElement) {
     }
     const files = Array.from(e.dataTransfer?.files ?? []);
     if (files.length) return hooks.insertFiles(files, at);
+    if (canTakePages(e, d)) {
+      const made = pastePages(d, at);
+      if (made.length) pagesToast(made.length, d.name);
+      return;
+    }
     if (dragUids.length) reorder(d, dragUids, at);
     dragUids = [];
   });
@@ -142,8 +179,10 @@ function thumb(d: Doc, p: PageRef, i: number) {
           updateState();
         }
         dragUids = d.pages.filter((x) => d.sel.includes(x.uid)).map((x) => x.uid);
+        dragSource = { doc: d, uids: dragUids };
         e.dataTransfer?.setData('text/plain', 'inkly-pages');
-        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer?.setData(PAGES_MIME, String(dragUids.length));
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copyMove';
       },
     },
     h('div', { class: 'mini' }, cv, h('span', { class: 'stamp' })),

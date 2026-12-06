@@ -134,6 +134,7 @@ In the **Pages** tab:
 - **Select** pages by clicking. **Ctrl+click** adds or removes a page, **Shift+click** selects a range, and **Ctrl+A** selects all.
 - **Rotate** and **delete** with the small buttons on a thumbnail, or use the **Page** menu and the rotate buttons in the toolbar for the selected pages. **Delete** removes the selected pages.
 - **Insert pages from a PDF…** merges another PDF into this one, after the selected page.
+- **Copy pages to another open PDF** by dragging their thumbnails onto that PDF's tab. They are added at the end. To choose the spot, keep the thumbnails over the tab for a moment: the tab opens, and you can drop them between its thumbnails. The original pages stay where they are, and marks, rotation and typed form values come along. **Ctrl+Z** in the receiving tab undoes it.
 - **Export only some pages**: select them, then **File → Save selected pages**.
 
 Thumbnails show **Marked** or **Signed** stamps when a page has marks. Marks follow the page when you rotate or reorder it.

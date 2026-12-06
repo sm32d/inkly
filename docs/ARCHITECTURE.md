@@ -14,7 +14,8 @@ src/
 forms.ts           fillable PDF fields: read widgets, values, flattened drawing
 pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   colors.ts           colour picker
-  sidebar.ts          thumbnails, contents, marks list, image adjust panel
+  sidebar.ts          thumbnails, contents, marks list, image adjust panel, page drag and drop
+  transfer.ts         copyPages: copy pages between open PDFs (sources, marks, form values); unit-tested
   pdfdoc.ts           PDF open, search, outline, export and merge
   imgdoc.ts           image open, adjust, crop, export
   native.ts           desktop-only code (window buttons, launch files, Open dialog, recent files, new window, close guard)
