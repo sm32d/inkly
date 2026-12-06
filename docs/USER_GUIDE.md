@@ -198,7 +198,9 @@ If you close a tab or quit with changes that haven't been exported, Inkly asks f
 
 ## Themes
 
-Inkly follows your Windows light or dark setting. To force one, use **View → Theme**. The choice is remembered.
+Inkly follows your Windows light or dark setting. To force one, use **View → Theme**: Light, Dark, or **Pure black** (true black panels for OLED screens; the document page keeps its paper colour). The choice is remembered.
+
+To add community themes, choose **View → Install theme file…** or drag a theme `.json` onto the window. Remove or export themes with **View → Manage themes…**. To make your own, see [Making and installing themes](THEMES.md).
 
 ![Dark theme](images/hero-dark.png)
 

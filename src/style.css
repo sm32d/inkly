@@ -57,6 +57,24 @@
   color-scheme: dark;
 }
 
+/* Pure black: OLED-friendly chrome. The document page keeps its paper colour. */
+:root[data-theme='black'] {
+  --mica: #000000;
+  --panel: #000000;
+  --pop: #0b0b0b;
+  --ink: #ececec;
+  --muted: #a0a8a5;
+  --line: #262a29;
+  --hover: #171a19;
+  --acc: #3fbfa8;
+  --acc-ink: #8fe3d1;
+  --on-acc: #04201a;
+  --tint: #0d2622;
+  --danger: #ff8a80;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+
 /* ---- menu bar ---- */
 .menubar {
   display: flex;
@@ -1188,6 +1206,38 @@ select:disabled {
 .menu .ml {
   flex: 1;
 }
+.msub {
+  position: relative;
+}
+.msub > button {
+  width: 100%;
+}
+.msub:hover > button,
+.msub:focus-within > button {
+  background: var(--hover);
+}
+.menu.sub {
+  display: none;
+  position: absolute;
+  top: -5px;
+  left: calc(100% + 2px);
+  min-width: 200px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  background: var(--pop);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 4px;
+}
+.msub.flip > .menu.sub {
+  left: auto;
+  right: calc(100% + 2px);
+}
+.msub:hover > .menu.sub,
+.msub:focus-within > .menu.sub {
+  display: flex;
+}
 .menu hr {
   border: 0;
   border-top: 1px solid var(--line);
@@ -1238,6 +1288,23 @@ select:disabled {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.theme-list {
+  display: grid;
+  gap: 8px;
+  min-width: 320px;
+}
+.theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.theme-row span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .dlg-body p {
   color: var(--muted);
@@ -1321,9 +1388,13 @@ select:disabled {
   color: #fff;
 }
 @media (prefers-color-scheme: dark) {
-  .toast.error {
+  :root:not([data-theme='light']) .toast.error {
     color: #1a0705;
   }
+}
+:root[data-theme='dark'] .toast.error,
+:root[data-theme='black'] .toast.error {
+  color: #1a0705;
 }
 .toast.out {
   opacity: 0;
