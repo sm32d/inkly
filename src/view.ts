@@ -7,6 +7,7 @@ import { FONTS, bboxOfPts, bboxOfRects, canResize, drawAnnots, getImg, hit, meas
 import { createFmtBar, type FmtState } from './fmtbar';
 import { $, clamp, h, uid } from './util';
 import { bakeCrop } from './imgdoc';
+import { findAll, locate } from './searchmatch';
 import { fieldsOf, setValue, valueOf, type Field } from './forms';
 
 const CSS_PER_PT = 4 / 3;
@@ -41,6 +42,7 @@ class PageView {
   draft: Annot | null = null;
   fmt: ReturnType<typeof createFmtBar> | null = null;
   fmtId = '';
+  ranges: Range[] = [];
 
   constructor(public p: PageRef) {
     this.slot.dataset.uid = p.uid;
@@ -203,17 +205,43 @@ class PageView {
     this.base.width = 1;
     this.base.height = 1;
     this.text.replaceChildren();
+    this.ranges = [];
     this.rendered = '';
   }
 
-  marks() {
-    const q = app.search.q.toLowerCase();
-    const cur = app.search.hits[app.search.i]?.uid === this.p.uid;
-    this.text.querySelectorAll('span').forEach((s) => {
-      const m = !!q && (s.textContent ?? '').toLowerCase().includes(q);
-      s.classList.toggle('match', m);
-      s.classList.toggle('cur-match', m && cur);
-    });
+  /** Work out the ranges of the searched word on this page (only the word, not its whole line). */
+  marks(paint = true) {
+    this.ranges = [];
+    const q = app.search.q;
+    if (q && this.text.childElementCount) {
+      const nodes: { node: Text; start: number }[] = [];
+      let joined = '';
+      this.text.querySelectorAll('span').forEach((s) => {
+        const node = [...s.childNodes].find((n): n is Text => n.nodeType === Node.TEXT_NODE);
+        if (!node) return;
+        if (nodes.length) joined += ' '; // same separator pageText() uses, so counts agree
+        nodes.push({ node, start: joined.length });
+        joined += node.data;
+      });
+      const at = (off: number) => {
+        let j = nodes.length - 1;
+        while (j > 0 && nodes[j].start > off) j--;
+        const n = nodes[j];
+        return [n.node, Math.min(Math.max(off - n.start, 0), n.node.length)] as const;
+      };
+      for (const i of findAll(joined, q)) {
+        const [a, ao] = at(i);
+        const [b, bo] = at(i + q.length);
+        const r = new Range();
+        r.setStart(a, ao);
+        r.setEnd(b, bo);
+        this.ranges.push(r);
+      }
+    }
+    if (paint) {
+      paintMatches();
+      if (revealPending) revealSearch(false);
+    }
   }
 
   drawOv() {
@@ -712,7 +740,42 @@ export function redrawOverlays() {
 }
 
 export function redrawMarks() {
-  views.forEach((v) => v.marks());
+  views.forEach((v) => v.marks(false));
+  paintMatches();
+}
+
+/** Show every match of the search word, with the current one stronger (CSS Custom Highlight API: no DOM changes). */
+function paintMatches() {
+  const hl = (CSS as any).highlights;
+  if (!hl) return;
+  const cur = locate(app.search.hits, app.search.i);
+  const all: Range[] = [];
+  const now: Range[] = [];
+  views.forEach((v) => {
+    all.push(...v.ranges);
+    if (cur && v.p.uid === cur.uid && v.ranges[cur.k]) now.push(v.ranges[cur.k]);
+  });
+  const mk = (rs: Range[], priority: number) => Object.assign(new (window as any).Highlight(...rs), { priority });
+  hl.set('inkly-match', mk(all, 0));
+  hl.set('inkly-cur', mk(now, 1));
+}
+
+let revealPending = false;
+/** Scroll the current search match to the middle of the stage; waits for the page to render if it has to. */
+export function revealSearch(fresh = true) {
+  const cur = locate(app.search.hits, app.search.i);
+  if (!cur) return;
+  if (fresh) revealPending = true;
+  const r = views.get(cur.uid)?.ranges[cur.k];
+  if (!r) {
+    if (fresh) goUid(cur.uid);
+    return;
+  }
+  revealPending = false;
+  const a = r.getBoundingClientRect();
+  const s = stageEl.getBoundingClientRect();
+  if (!a.width && !a.height) return;
+  stageEl.scrollBy({ top: a.top - s.top - s.height / 2, left: a.left - s.left - s.width / 2, behavior: 'auto' });
 }
 
 function onScroll() {

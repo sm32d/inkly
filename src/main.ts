@@ -8,7 +8,7 @@ import { measureText } from './annot';
 import { exportFlattened, exportPdf, insertPdf, openPdf, searchDoc } from './pdfdoc';
 import { countFields } from './forms';
 import { exportImage, imageToPdf, openImage, outputSize } from './imgdoc';
-import { cancelCrop, computeScale, goPage, goUid, initStage, inCrop, rebuild, refresh, resetStage, setZoom, zoomBy } from './view';
+import { cancelCrop, computeScale, goPage, initStage, inCrop, rebuild, refresh, resetStage, revealSearch, setZoom, zoomBy } from './view';
 import { canTakePages, deletePages, hooks, initSidebar, pagesToast, pastePages, rotatePages, showTab, targetUids, togglePanel } from './sidebar';
 import { samplePdf, sampleImage } from './sample';
 import { addRecent, forgetRecent, guardClose, handOff, isTauri, launchFiles, mountWindowControls, newWindow, openExternal, pickNative, quitApp, readPaths, recentFiles, type PathFile } from './native';
@@ -810,21 +810,22 @@ async function runSearch() {
   app.search = { q, hits, i: hits.length ? 0 : -1, total };
   updateSearchUi();
   emit('search');
-  if (hits.length) goUid(hits[0].uid);
+  revealSearch();
 }
+/** Move to the next or previous occurrence of the word, wrapping around, across pages. */
 function stepSearch(dir: 1 | -1) {
   const s = app.search;
-  if (!s.hits.length) return;
-  s.i = (s.i + dir + s.hits.length) % s.hits.length;
+  if (!s.total) return;
+  s.i = (s.i + dir + s.total) % s.total;
   updateSearchUi();
   emit('search');
-  goUid(s.hits[s.i].uid);
+  revealSearch();
 }
 function updateSearchUi() {
   const s = app.search;
-  const some = s.hits.length > 0;
+  const some = s.total > 0;
   $('#search-prev').hidden = $('#search-next').hidden = !some;
-  $('#search-count').textContent = !s.q ? '' : some ? `${s.total} on ${s.hits.length} page${s.hits.length === 1 ? '' : 's'}` : 'No matches';
+  $('#search-count').textContent = !s.q ? '' : some ? `${s.i + 1} of ${s.total}` : 'No matches';
 }
 searchEl.addEventListener('input', () => {
   clearTimeout(searchTimer);
@@ -1212,6 +1213,7 @@ document.addEventListener('keydown', (e) => {
   if (!d) return;
   if (mod && k === 'p') return e.preventDefault(), void printDoc(d);
   if (mod && k === 's') return e.preventDefault(), quickSave();
+  if (k === 'f3') return e.preventDefault(), stepSearch(e.shiftKey ? -1 : 1);
   if (mod && k === 'f') return e.preventDefault(), searchEl.focus(), searchEl.select();
   if (mod && k === 'w') return e.preventDefault(), void closeDoc(d);
   if (typing) return;

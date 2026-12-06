@@ -48,7 +48,7 @@ Use the toolbar and the **View** menu to change how the page is shown:
 
 - **Zoom in / out** buttons, or **Ctrl+=** and **Ctrl+−**. **Ctrl+0** fits the page to the window width. The zoom menu also offers 50%, 75%, 100%, 150% and 200%.
 - **Continuous scroll** shows all pages in one long column. **One page at a time** shows a single page; use the arrow keys or PgUp and PgDn to turn it.
-- **Search** with **Ctrl+F**. Matches are highlighted and the box shows how many pages contain the text. Press **Enter** for the next match and **Shift+Enter** for the previous one.
+- **Search** with **Ctrl+F**. Only the words you typed are highlighted, and the current match is darker orange. The box shows where you are, for example "3 of 33". Press **Enter** (or **F3**) for the next match and **Shift+Enter** (or **Shift+F3**) for the previous one, or use the arrows beside the box. This steps through every match, including several on one page, and wraps around at the end.
 
 ## Marking up
 
@@ -201,6 +201,7 @@ If you close a tab or quit with changes that haven't been exported, Inkly asks f
 | Save | Ctrl+S |
 | Close the tab | Ctrl+W |
 | Find in the document | Ctrl+F |
+| Next / previous match | F3 / Shift+F3 (or Enter / Shift+Enter in the search box) |
 | Undo / redo | Ctrl+Z / Ctrl+Y |
 | Zoom in / out | Ctrl+= / Ctrl+− or Ctrl+mouse wheel |
 | Fit width | Ctrl+0 |

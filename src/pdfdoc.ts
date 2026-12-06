@@ -6,6 +6,7 @@ import { uid } from './util';
 import { drawAnnots } from './annot';
 import { drawFormValues, type FormValues } from './forms';
 import { extractMarks, writeMarks } from './pdfannots';
+import { findAll } from './searchmatch';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 export { pdfjs };
@@ -114,12 +115,9 @@ export async function pageText(d: Doc, p: PageRef): Promise<string> {
 export async function searchDoc(d: Doc, q: string) {
   const hits: { uid: string; n: number }[] = [];
   let total = 0;
-  const needle = q.toLowerCase();
-  if (!needle) return { hits, total };
+  if (!q) return { hits, total };
   for (const p of d.pages) {
-    const t = (await pageText(d, p)).toLowerCase();
-    let n = 0;
-    for (let i = t.indexOf(needle); i !== -1; i = t.indexOf(needle, i + needle.length)) n++;
+    const n = findAll(await pageText(d, p), q).length;
     if (n) {
       hits.push({ uid: p.uid, n });
       total += n;

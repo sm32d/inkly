@@ -954,13 +954,11 @@ button:disabled,
 select:disabled {
   cursor: default;
 }
-.textLayer span.match {
-  background: rgba(255, 224, 60, 0.4);
-  border-radius: 2px;
+::highlight(inkly-match) {
+  background-color: rgba(255, 224, 60, 0.45);
 }
-.textLayer span.cur-match {
-  background: rgba(255, 190, 30, 0.6);
-  outline: 2px solid var(--acc);
+::highlight(inkly-cur) {
+  background-color: rgba(255, 140, 0, 0.7);
 }
 .textLayer ::selection {
   background: rgba(23, 128, 110, 0.32);

@@ -17,6 +17,7 @@ pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   sidebar.ts          thumbnails, contents, marks list, image adjust panel, page drag and drop
   transfer.ts         copyPages: copy pages between open PDFs (sources, marks, form values); unit-tested
   pdfdoc.ts           PDF open, search, outline, export and merge
+  searchmatch.ts      find-in-document helpers (find all, locate the Nth match); matches are painted with the CSS Highlight API; unit-tested
   imgdoc.ts           image open, adjust, crop, export
   native.ts           desktop-only code (window buttons, launch files, Open dialog, recent files, new window, close guard)
   heic.ts             HEIC/HEIF to PNG, loaded on demand
