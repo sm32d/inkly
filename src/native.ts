@@ -83,6 +83,7 @@ export function recentFiles(): Recent[] {
 }
 
 export function addRecent(path: string) {
+  if (/[\\/]inkly-handoff[\\/]/i.test(path)) return; // temp file from "Move to new window"
   const name = path.split(/[\\/]/).pop()!;
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify([{ path, name }, ...recentFiles().filter((r) => r.path !== path)].slice(0, 10)));
