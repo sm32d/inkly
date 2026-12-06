@@ -1342,6 +1342,11 @@ select:disabled {
 .dlg-body input[type='password'] {
   width: 100%;
 }
+.dlg-body > form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .dlg-foot {
   display: flex;
   justify-content: flex-end;
