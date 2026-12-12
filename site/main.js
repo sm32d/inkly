@@ -108,6 +108,11 @@
   const eo = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('go'); eo.unobserve(e.target); } }), { threshold: 0.35 });
   document.querySelectorAll('.entry').forEach((e) => eo.observe(e));
 
+  // ---- footer heart draws once it is fully on screen ----
+  const heart = document.querySelector('.sg-heart');
+  const ho = new IntersectionObserver(([e]) => { if (e.isIntersecting) { heart.classList.add('go'); ho.disconnect(); } }, { threshold: 1 });
+  ho.observe(heart);
+
   // ---- copy link ----
   document.querySelectorAll('[data-url]').forEach((copy) => copy.addEventListener('click', async () => {
     const label = copy.textContent;

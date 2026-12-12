@@ -231,6 +231,13 @@ code{font-family:var(--mono);font-size:.88em}
 .foot a{text-decoration:none;color:var(--ink)}
 .foot a:hover{text-decoration:underline;text-underline-offset:3px}
 
+/* maker's mark: a pen-drawn heart, then the little red dot */
+.sg-heart{display:inline-block;width:1.7em;height:1.45em;vertical-align:-.42em;margin:0 .1em;overflow:visible}
+.sg-heart path{fill:none;stroke:var(--pen-red);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;transition:stroke-dashoffset 1.2s var(--ease)}
+.sg-heart circle{fill:var(--pen-red);transform-box:fill-box;transform-origin:center;transition:transform .35s var(--ease) 1s}
+.is-ready .sg-heart:not(.go) path{stroke-dashoffset:1.1}
+.is-ready .sg-heart:not(.go) circle{transform:scale(0)}
+
 /* page counter */
 .pager{position:fixed;right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,24px);z-index:10;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:.75rem;padding:8px 12px;border-radius:6px}
 .pager b{color:var(--green-ink);font-weight:600}
