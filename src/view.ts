@@ -529,17 +529,19 @@ class PageView {
   dbl(e: MouseEvent) {
     if (app.tool !== 'select' || (e.target as HTMLElement).closest('.fmtbar,textarea,.ff')) return;
     const { fx, fy, W, H } = this.coords(e);
+    const m = [...this.p.annots].reverse().find((a) => (a.type === 'note' || a.type === 'text') && hit(a, fx, fy, W, H));
+    if (m) this.editMark(m);
+  }
+
+  /** Change a text box's words in place, or a note's in its dialog. */
+  editMark(a: Annot) {
     const d0 = app.active;
-    const note = [...this.p.annots].reverse().find((a) => a.type === 'note' && hit(a, fx, fy, W, H));
-    if (note && d0) {
-      void askNote(note.text ?? '').then((t) => {
-        if (t === null || t === note.text) return;
-        edit(d0, () => ((this.p.annots.find((x) => x.id === note.id) ?? note).text = t));
-      });
-      return;
-    }
-    const t = [...this.p.annots].reverse().find((a) => a.type === 'text' && hit(a, fx, fy, W, H));
-    if (t) this.editText(t, t.x, t.y);
+    if (a.type === 'text') return this.editText(a, a.x, a.y);
+    if (a.type !== 'note' || !d0) return;
+    void askNote(a.text ?? '').then((t) => {
+      if (t === null || t === a.text) return;
+      edit(d0, () => ((this.p.annots.find((x) => x.id === a.id) ?? a).text = t));
+    });
   }
 
   /** Bar for the selected text box (not while typing; editText has its own). */
@@ -926,14 +928,26 @@ function onScroll() {
   }
 }
 
-/** Highlight / underline from the current text selection. */
-function selectionToMarks() {
+/** What a right-click landed on: the page, the mark under the pointer (if any) and where on the page it was. */
+export function pageHit(e: { clientX: number; clientY: number; target: EventTarget | null }) {
+  for (const v of views.values()) {
+    if (!v.wrap.contains(e.target as Node)) continue;
+    const c = v.coords(e);
+    const a = [...v.p.annots].reverse().find((x) => hit(x, c.fx, c.fy, c.W, c.H)) ?? null;
+    return { view: v, page: v.p, mark: a, at: c };
+  }
+  return null;
+}
+
+/** Highlight / underline / strike through the current text selection, for the tool named or the active one. */
+export function selectionToMarks(kind?: 'highlight' | 'underline' | 'strike') {
   const d = app.active;
-  if (!d || (app.tool !== 'highlight' && app.tool !== 'underline' && app.tool !== 'strike')) return;
+  const tool = kind ?? app.tool;
+  if (!d || (tool !== 'highlight' && tool !== 'underline' && tool !== 'strike')) return;
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount) return;
   const rects = Array.from(sel.getRangeAt(0).getClientRects()).filter((r) => r.width > 1 && r.height > 1);
-  const type = app.tool === 'highlight' ? 'hl' : app.tool === 'strike' ? 'st' : 'ul';
+  const type = tool === 'highlight' ? 'hl' : tool === 'strike' ? 'st' : 'ul';
   const adds: { p: PageRef; a: Annot }[] = [];
   for (const v of views.values()) {
     const wr = v.wrap.getBoundingClientRect();

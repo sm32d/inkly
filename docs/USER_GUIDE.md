@@ -7,6 +7,7 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - [Opening files](#opening-files)
 - [Reading a PDF](#reading-a-pdf)
 - [Marking up](#marking-up)
+- [Right-click menus](#right-click-menus)
 - [Redacting](#redacting)
 - [Text boxes](#text-boxes)
 - [Colours](#colours)
@@ -77,6 +78,19 @@ Pick a colour (and a line thickness for shapes and drawing) from the swatches at
 The pointer changes to show what you can do: a hand over a mark you can move, a closed hand while dragging, and a diagonal arrow over a resize handle.
 
 ![Markup on a lease](../site/assets/img/hero-light.png)
+
+## Right-click menus
+
+Right-click changes with what is under the pointer:
+
+- **A mark**: Edit text (text boxes and notes), Duplicate, Bring to front, Send to back, Delete.
+- **Selected text**: Copy, Highlight, Underline, Strikethrough.
+- **The page, or the gap beside it**: Sign…, Add today's date, zoom, Rotate, Find, Find a feature.
+- **A page thumbnail**: Rotate, Delete pages, Select all pages, Save the selected pages, Split into several files, Insert pages, Move tab to new window. Ctrl+click or Shift+click thumbnails first to act on several pages; right-clicking a page that isn't selected selects just that page.
+- **A tab**: Move to new window and Close.
+- **Text fields**: the usual Cut, Copy and Paste.
+
+With nothing open, right-click offers Open and Open sample PDF. **Shift+F10** or the Menu key opens the same menu from the keyboard.
 
 ## Redacting
 
