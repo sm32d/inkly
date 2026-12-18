@@ -8,13 +8,13 @@ Inkly is a fast, private PDF and image viewer-editor for Windows. Read, mark up,
 
 Read PDFs with continuous or single-page view, zoom, thumbnails, a table of contents and text search. Open password-protected files, save a copy with a password, and keep several documents open in tabs, or in separate windows.
 
-Mark up and sign: highlight and underline text, add text boxes, shapes and freehand drawing, and sign by drawing with a mouse, trackpad or pen, or from a photo of your signature. Fill in PDF forms in place, and type on pages that have no form fields.
+Mark up and sign: highlight, underline and strike through text, add text boxes, shapes, lines, arrows, sticky notes, stamps such as Approved, Draft and today's date, and freehand drawing. Sign by drawing with a mouse, trackpad or pen, by typing your name, or from a photo of your signature, with saved initials and a one-click date. Redact private details so the covered text is removed from the saved file. Fill in PDF forms in place, and type on pages that have no form fields.
 
 Edit pages: drag thumbnails to reorder, rotate or delete pages, copy pages between open PDFs, merge in pages from another PDF, export only the pages you select, or split a PDF into several files.
 
 Scans and photos: recognise the text on scanned pages (English, done on your PC) so you can search and copy it, and open HEIC photos from your phone. Print through the standard Windows Print dialog.
 
-Built to be used with the keyboard and screen readers, with Windows High Contrast support.
+Built to be used with the keyboard and screen readers, with Windows High Contrast support. Press Ctrl+K and describe what you want to do, and Inkly finds the command.
 
 Edit images: open PNG, JPG, WebP, GIF, BMP and AVIF files, adjust brightness, contrast and saturation, crop, rotate, resize, convert formats, or save an image as a PDF.
 
@@ -23,6 +23,7 @@ Inkly has no ads, no tracking and no telemetry. It is free and open source under
 ## Product features (one per line)
 
 - Read PDFs with zoom, thumbnails, outline and text search
+- Redact private details so the text underneath is truly removed
 - Highlight, underline, strike through, add text, shapes, lines, arrows, sticky notes, stamps and freehand drawing
 - Sign by drawing, typing your name or a photo; saved initials and today's date
 - Find any feature by describing it in plain words
@@ -38,7 +39,7 @@ Inkly has no ads, no tracking and no telemetry. It is free and open source under
 
 ## What's new in this version
 
-Find text in scanned PDFs with built-in OCR, save copies with a password, drag pages between open PDFs, open HEIC photos, print with the Windows Print dialog, and work in several windows. Search now highlights just the word and steps through every match. Better keyboard and screen reader support.
+Redact private details for good, and split a PDF into several files. New markup: strikethrough, lines and arrows, sticky notes and a stamp library. Sign by typing your name, keep saved initials and add today's date in one click. Press Ctrl+K to find any feature by describing it. A fresh, consistent icon set.
 
 ## Search terms (up to 7)
 
