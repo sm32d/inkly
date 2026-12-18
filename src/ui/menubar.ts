@@ -9,6 +9,7 @@ import { BUILT_INS, applyTheme, curTheme, installedThemes } from '../themes';
 import { closePopover, menu, popover, type MenuItem } from './popover';
 import { aboutDialog, manageThemes, shortcutsDialog, themeFileInput } from './dialogs';
 import { openHelp } from './help';
+import { splitPdf } from './split';
 import { openRecent, pickFiles, pickInsertFiles } from './files';
 import { saveItems } from './export';
 import { closeDoc, moveToNewWindow } from './tabs';
@@ -100,6 +101,7 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: pdf ? 'Rotate right' : 'Rotate image right', icon: 'rotR', disabled: !d, run: () => rotate(1) },
         { label: 'Delete selected pages', icon: 'delPage', disabled: !pdf || !sel, kbd: 'Del', run: () => d && deletePages(d, d.sel) },
         { label: 'Insert pages from a PDF…', icon: 'pages', disabled: !pdf, run: pickInsertFiles },
+        { label: 'Split into several files…', icon: 'split', disabled: !pdf || d!.pages.length < 2, run: () => d && void splitPdf(d) },
         { label: '', sep: true },
         { label: 'First page', icon: 'first', kbd: 'Home', disabled: !pdf, run: () => goPage(0) },
         { label: 'Previous page', icon: 'up', kbd: 'PgUp', disabled: !pdf, run: () => d && goPage(d.cur - 1) },

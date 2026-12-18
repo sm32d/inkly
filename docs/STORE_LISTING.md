@@ -10,7 +10,7 @@ Read PDFs with continuous or single-page view, zoom, thumbnails, a table of cont
 
 Mark up and sign: highlight and underline text, add text boxes, shapes and freehand drawing, and sign by drawing with a mouse, trackpad or pen, or from a photo of your signature. Fill in PDF forms in place, and type on pages that have no form fields.
 
-Edit pages: drag thumbnails to reorder, rotate or delete pages, copy pages between open PDFs, merge in pages from another PDF, or export only the pages you select.
+Edit pages: drag thumbnails to reorder, rotate or delete pages, copy pages between open PDFs, merge in pages from another PDF, export only the pages you select, or split a PDF into several files.
 
 Scans and photos: recognise the text on scanned pages (English, done on your PC) so you can search and copy it, and open HEIC photos from your phone. Print through the standard Windows Print dialog.
 
@@ -26,7 +26,7 @@ Inkly has no ads, no tracking and no telemetry. It is free and open source under
 - Highlight, underline, add text, shapes and freehand drawing
 - Sign with a mouse, trackpad, pen or a photo of your signature
 - Fill in real PDF form fields in place
-- Reorder, rotate, delete, merge and export pages, or drag pages between open PDFs
+- Reorder, rotate, delete, merge, split and export pages, or drag pages between open PDFs
 - Recognise text in scanned pages (OCR) to search and copy it
 - Save copies protected with an AES-256 password
 - Print natively; open HEIC photos

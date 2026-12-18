@@ -770,6 +770,7 @@ input[type='range']::-moz-range-progress {
 }
 input[type='number'],
 input[type='password'],
+.dlg-body input[type='text'],
 select {
   height: 32px;
   padding: 0 8px;
@@ -1339,6 +1340,7 @@ select:disabled {
 .dlg-body p {
   color: var(--muted);
 }
+dialog input[type='text'],
 .dlg-body input[type='password'] {
   width: 100%;
 }

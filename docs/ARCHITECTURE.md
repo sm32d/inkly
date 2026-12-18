@@ -17,6 +17,7 @@ pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   colors.ts           colour picker
   sidebar.ts          thumbnails, contents, marks list, image adjust panel, page drag and drop
   transfer.ts         copyPages: copy pages between open PDFs (sources, marks, form values); unit-tested
+  splitrules.ts      page ranges for Split (by range, every N pages), file names; unit-tested
   serialize.ts        a document to file bytes (new window, recovery copies); marks stay editable
   recoveryrules.ts    which recovery snapshots belong to a dead window; unit-tested
   pdfdoc.ts           PDF open, search, outline, export and merge
@@ -43,6 +44,7 @@ src-tauri/            Rust shell, installer settings and icons
 | `toolbar.ts` | Static icons, the Markup toggle, the tool buttons, colour and width pickers. |
 | `files.ts` | Open, recent files, drag and drop, sample files, inserting pages. |
 | `export.ts` | Saving. `saveItems()` is the single list of save commands, used by both the Export button and the File menu. |
+| `split.ts` | Split a PDF into several files: the dialog and writing each part. The range rules are in `splitrules.ts` (unit-tested). |
 | `tabs.ts` | Tab strip, closing, page drops onto tabs, tearing a tab into its own window. |
 | `search.ts` | The find box and match stepping. |
 | `signature.ts` | Draw or photograph a signature, and the Sign menu. |

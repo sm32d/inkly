@@ -66,6 +66,41 @@ export async function saveBlob(blob: Blob, name: string, accept?: Record<string,
   return true;
 }
 
+/**
+ * Save several files at once. Where the browser allows it the person picks one folder and every file goes in it
+ * (an existing file is never overwritten: a number is added to the name). Elsewhere the files download one by one.
+ * Returns how many were saved, or null if the person cancelled the folder choice.
+ */
+export async function saveFiles(files: { name: string; blob: Blob }[]): Promise<number | null> {
+  const w = window as any;
+  if (w.showDirectoryPicker) {
+    let dir: any;
+    try {
+      dir = await w.showDirectoryPicker({ mode: 'readwrite' });
+    } catch (e: any) {
+      if (e?.name === 'AbortError') return null;
+      throw e;
+    }
+    const exists = async (n: string) => dir.getFileHandle(n).then(() => true, () => false);
+    for (const f of files) {
+      let name = f.name;
+      for (let i = 2; await exists(name); i++) name = f.name.replace(/(\.[^.]+)$/, ` (${i})$1`);
+      const ws = await (await dir.getFileHandle(name, { create: true })).createWritable();
+      await ws.write(f.blob);
+      await ws.close();
+    }
+    return files.length;
+  }
+  for (const f of files) {
+    const a = h('a', { href: URL.createObjectURL(f.blob), download: f.name });
+    document.body.append(a);
+    a.click();
+    setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 4000);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return files.length;
+}
+
 export function baseName(name: string) {
   return name.replace(/\.[^.]+$/, '');
 }

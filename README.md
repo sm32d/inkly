@@ -35,7 +35,7 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 - For a PDF with no fields, the **Type on page** tool places text wherever you click.
 
 **Edit pages**
-- Drag thumbnails to reorder. Rotate, delete, insert pages from another PDF (merge), or export just the pages you select.
+- Drag thumbnails to reorder. Rotate, delete, insert pages from another PDF (merge), export just the pages you select, or split a PDF into several files by range or every N pages.
 
 **Edit images**
 - Open PNG, JPG, WebP, GIF, BMP and AVIF. Adjust brightness, contrast and saturation, crop, rotate, resize, convert format, or save as PDF. The same markup tools work on images.

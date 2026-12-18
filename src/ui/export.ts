@@ -6,6 +6,7 @@ import { exportFlattened, exportPdf, hasRedactions, passwordOf } from '../pdfdoc
 import { exportImage, imageToPdf, outputSize } from '../imgdoc';
 import { menu, popover, type MenuItem } from './popover';
 import { askNewPassword } from './dialogs';
+import { splitPdf } from './split';
 
 async function guard<T>(label: string, fn: () => Promise<T>): Promise<T | undefined> {
   try {
@@ -110,6 +111,7 @@ export function saveItems(d: Doc | null): MenuItem[] {
     { label: 'Save with a password…', icon: 'lock', disabled: !pdf, run: go({ protect: true }) },
     ...(pdf && passwordOf(pdf) ? [{ label: 'Save without the password', icon: 'unlock', run: go({ plain: true }) }] : []),
     { label: n ? `Save ${plural(n, 'selected page')}` : 'Save selected pages', icon: 'savePages', disabled: !n, run: go({ selected: true }) },
+    { label: 'Split into several files…', icon: 'split', disabled: !pdf || pdf.pages.length < 2, run: () => pdf && void splitPdf(pdf) },
   ];
 }
 

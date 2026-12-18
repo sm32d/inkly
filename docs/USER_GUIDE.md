@@ -153,6 +153,9 @@ In the **Pages** tab:
 - **Insert pages from a PDF…** merges another PDF into this one, after the selected page.
 - **Copy pages to another open PDF** by dragging their thumbnails onto that PDF's tab. They are added at the end. To choose the spot, keep the thumbnails over the tab for a moment: the tab opens, and you can drop them between its thumbnails. The original pages stay where they are, and marks, rotation and typed form values come along. **Ctrl+Z** in the receiving tab undoes it.
 - **Export only some pages**: select them, then **File → Save selected pages**.
+- **Split a PDF into several files**: **Page → Split into several files…** (also in the **File** and **Export** menus). Choose **Every N pages**, **Page ranges** (type the pages for each file, for example `1-3, 4-6, 7`, which makes three files) or **One file per page**. The box shows how many files you will get. Then choose a folder: each part is saved there as `Name-pages-1-3.pdf`, and a file that already has that name is never overwritten. Page numbers follow the order you see in the sidebar, and each part keeps your marks, rotation and typed form values. Pages with redactions are saved as pictures, as in any save. A password-protected PDF can't be split; save a copy without the password first. The most files one split makes is 500.
+
+  ![The Split PDF dialog](images/split.png)
 
 Thumbnails show **Marked** or **Signed** stamps when a page has marks. Marks follow the page when you rotate or reorder it.
 
@@ -210,10 +213,10 @@ Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, h
 
 | Menu | Contents |
 |---|---|
-| **File** | Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, print, move tab to new window, close tab, exit. |
+| **File** | Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, split into several files, print, move tab to new window, close tab, exit. |
 | **Edit** | Undo, redo, delete the selected mark, select all pages, find. |
 | **View** | Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme. |
-| **Page** | Rotate, delete selected pages, insert pages, first / previous / next / last page. |
+| **Page** | Rotate, delete selected pages, insert pages, split into several files, first / previous / next / last page. |
 | **Tools** | The markup toolbar and every tool, including **Sign…**, and **Recognise text in scans (OCR)**. |
 | **Help** | **Help and FAQ** (**F1**) opens this guide on the Inkly website in your browser; this is the only time Inkly opens the web, and only when you choose it. Also Keyboard shortcuts and About. |
 
