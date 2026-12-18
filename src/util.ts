@@ -134,3 +134,6 @@ export function dialog(title: string, body: Node | string, buttons: DialogBtn[])
     (d.querySelector('input,textarea,.btn.pri') as HTMLElement | null)?.focus();
   });
 }
+
+/** "1 page", "3 pages". */
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;

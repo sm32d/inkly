@@ -5,7 +5,8 @@ Inkly is a TypeScript web app, bundled with Vite, running inside a small Tauri s
 ```
 index.html            static shell: title bar, menu bar, toolbars, sidebar, stage, status bar
 src/
-  main.ts             start-up, menus, toolbars, dialogs, shortcuts, file opening, export commands
+  main.ts             start-up only: wires the pieces in ui/ together and listens for state changes
+  ui/                 the interface around the document, one file per concern (see below)
   store.ts            app state, event bus, undo and redo
   types.ts            Annot, PageRef, Doc, ImgState
   view.ts             page rendering, overlay canvas, every tool interaction, zoom
@@ -16,6 +17,8 @@ pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   colors.ts           colour picker
   sidebar.ts          thumbnails, contents, marks list, image adjust panel, page drag and drop
   transfer.ts         copyPages: copy pages between open PDFs (sources, marks, form values); unit-tested
+  serialize.ts        a document to file bytes (new window, recovery copies); marks stay editable
+  recoveryrules.ts    which recovery snapshots belong to a dead window; unit-tested
   pdfdoc.ts           PDF open, search, outline, export and merge
   ocr.ts, ocrmath.ts  text recognition for scanned pages (Tesseract.js, loaded on demand) and the word-box maths; unit-tested
   searchmatch.ts      find-in-document helpers (find all, locate the Nth match); matches are painted with the CSS Highlight API; unit-tested
@@ -28,6 +31,30 @@ pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   style.css           design tokens and all styles
 src-tauri/            Rust shell, installer settings and icons
 ```
+
+### The interface (`src/ui/`)
+
+| File | Owns |
+|---|---|
+| `popover.ts` | The one-at-a-time popover and the `menu()` builder with keyboard handling, used by the menu bar, toolbar buttons, tab menus and the Sign menu. |
+| `menubar.ts` | What each top menu contains. It only composes commands defined elsewhere. |
+| `commands.ts` | Commands several places trigger (view mode, rotate, delete the selected mark, select all pages, text recognition), so a menu item, a button and a shortcut share one implementation. |
+| `keyboard.ts` | Global shortcuts and the quit guard. |
+| `toolbar.ts` | Static icons, the Markup toggle, the tool buttons, colour and width pickers. |
+| `files.ts` | Open, recent files, drag and drop, sample files, inserting pages. |
+| `export.ts` | Saving. `saveItems()` is the single list of save commands, used by both the Export button and the File menu. |
+| `tabs.ts` | Tab strip, closing, page drops onto tabs, tearing a tab into its own window. |
+| `search.ts` | The find box and match stepping. |
+| `signature.ts` | Draw or photograph a signature, and the Sign menu. |
+| `dialogs.ts` | Password prompts, shortcuts, About, theme manager. |
+| `chrome.ts` | Syncs toolbar state, status bar and window title with the active document. |
+| `recovery.ts` | Crash recovery (below). |
+
+Modules never import `main.ts`. Each exposes an `init…` function that `main.ts` calls once, which keeps start-up order in one place and avoids import cycles.
+
+### Crash recovery
+
+While a document has unsaved edits, `recovery.ts` writes it to IndexedDB about 8 seconds after a change, using `serializeDoc` (the same bytes as a saved file, so marks stay editable). Saving or closing the document, or choosing "Quit anyway", deletes the copy. Each window holds a Web Lock named `inkly-window:<id>` for its whole life; the browser releases it if the window dies. At start-up a snapshot whose window no longer holds its lock is an orphan, and Inkly offers to restore or discard it. Other open windows' work is never offered, because their locks are still held. Nothing is sent anywhere.
 
 ## Libraries
 

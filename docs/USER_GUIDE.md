@@ -171,6 +171,10 @@ For PDFs, the **Export** menu offers:
 
 A PDF you opened with a password keeps it when you save: Inkly encrypts the copy with the same password. Choose **Save without the password** (it appears in the menu for such files) to save an unprotected copy.
 
+### If Inkly closes unexpectedly
+
+While you have unsaved changes, Inkly quietly keeps a recovery copy on this PC a few seconds after each edit. If Inkly crashes or Windows restarts, the next time you start Inkly it asks **Restore unsaved work?** Choose **Restore** to get the files back with your marks and page changes still editable, or **Discard** to throw them away. The copy is deleted when you save or close the file, or when you choose **Quit anyway**.
+
 ### Printing
 
 **File → Print…** (**Ctrl+P**) opens the standard Windows Print dialog. Choose a printer, the number of copies and, if you like, a page range such as 1-3, 5. Inkly then prints those pages with their marks and any form values you typed. Each page is scaled to fit the paper, and landscape pages switch the printer to landscape. Any printer works, including "Microsoft Print to PDF" and "Microsoft XPS Document Writer", which ask where to save the file.
@@ -264,6 +268,6 @@ To add community themes, choose **View → Install theme file…** or drag a the
 
 **I reopened a PDF I saved with a password and my marks aren't editable.** A protected file hides its contents from other apps, and Inkly's marks are inside it, so on reopening they show on the page but are treated as part of it. Keep an unprotected copy if you want to keep editing.
 
-**I reopened a PDF I saved with a password and my marks aren't editable.** A protected file hides its contents from other apps, and Inkly's marks are inside it, so on reopening they show on the page but are treated as part of it. Keep an unprotected copy if you want to keep editing.
+**Does Inkly keep copies of my unsaved work?** Only as a safety net. While a file has unsaved changes, a recovery copy is kept in Inkly's local storage on this PC and is removed when you save, close or quit without saving. It is never uploaded. If storage is cleared the copy is lost.
 
 **Where are my saved signatures?** In the app's local storage on this device. They aren't uploaded or synced, and they are lost if the app's storage is cleared.
