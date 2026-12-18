@@ -779,6 +779,14 @@ select {
   background: var(--pop);
   min-width: 0;
 }
+dialog textarea {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--pop);
+  resize: vertical;
+  line-height: 1.4;
+}
 .dims {
   display: flex;
   align-items: center;
@@ -859,7 +867,8 @@ select {
 }
 #pages[data-tool='select'] .textLayer,
 #pages[data-tool='highlight'] .textLayer,
-#pages[data-tool='underline'] .textLayer {
+#pages[data-tool='underline'] .textLayer,
+#pages[data-tool='strike'] .textLayer {
   pointer-events: auto;
 }
 #pages[data-tool='pen'] .pagewrap,
@@ -870,7 +879,9 @@ select {
 #pages[data-tool='form'] .pagewrap {
   cursor: text;
 }
-#pages[data-tool='sign'] .pagewrap {
+#pages[data-tool='sign'] .pagewrap,
+#pages[data-tool='stamp'] .pagewrap,
+#pages[data-tool='note'] .pagewrap {
   cursor: copy;
 }
 /* colour picker */
@@ -1341,6 +1352,7 @@ select:disabled {
   color: var(--muted);
 }
 dialog input[type='text'],
+dialog textarea,
 .dlg-body input[type='password'] {
   width: 100%;
 }
@@ -1480,6 +1492,12 @@ dialog input[type='text'],
 }
 
 /* ---- narrow windows ---- */
+/* Twelve labelled tools need about 1,250px; below that only the chosen tool keeps its label, so none are cut off. */
+@media (max-width: 1260px) {
+  .tools .tool[aria-pressed='false'] span:not(.chev) {
+    display: none;
+  }
+}
 @media (max-width: 900px) {
   #side {
     position: absolute;
@@ -1614,4 +1632,63 @@ select.ff{padding:0 1px;appearance:auto}
     background-color: Highlight;
     color: HighlightText;
   }
+}
+
+/* Typed signature: one button per handwriting style, each previewing the name */
+.fontopts {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.fontopt {
+  display: block;
+  text-align: left;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--pop);
+  font-size: 26px;
+  line-height: 1.3;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fontopt[aria-checked='true'] {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 1px var(--acc);
+}
+
+/* Find a feature */
+.finder input {
+  width: 100%;
+}
+.finder-list {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  min-height: 120px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.finder-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  background: transparent;
+}
+.finder-item[aria-selected='true'],
+.finder-item:hover {
+  background: var(--acc-soft, var(--line));
+}
+.finder-item .ml {
+  flex: 1;
+}
+.finder-item small {
+  display: block;
+  color: var(--muted, inherit);
+  opacity: 0.75;
+  font-size: 12px;
 }

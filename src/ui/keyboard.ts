@@ -7,6 +7,7 @@ import { guardClose, newWindow } from '../native';
 import { printDoc } from '../print';
 import { pickFiles } from './files';
 import { openHelp } from './help';
+import { findFeature } from './menubar';
 import { quickSave } from './export';
 import { closeDoc } from './tabs';
 import { deleteSelectedMark, selectAllPages } from './commands';
@@ -22,6 +23,7 @@ export function initKeyboard() {
     const k = e.key.toLowerCase();
     if (document.querySelector('dialog[open]')) return;
     if (e.key === 'F1') return e.preventDefault(), openHelp();
+    if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) return e.preventDefault(), findFeature();
     if (mod && k === 'o') return e.preventDefault(), pickFiles();
     if (mod && e.shiftKey && k === 'n') return e.preventDefault(), void newWindow();
     if (!d) return;

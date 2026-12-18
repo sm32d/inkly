@@ -17,7 +17,7 @@ Read first: [PRODUCT.md](PRODUCT.md) (who and why), [DESIGN.md](DESIGN.md) (the 
 - Mark geometry is stored as fractions of the page so zoom, rotation and export keep working.
 - Never use Apple's name or marks in the product or the site.
 - Whenever you change or add anything, update every doc it touches in the same change: `docs/USER_GUIDE.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/BUILDING.md`, `CLAUDE.md`, `PRODUCT.md`/`DESIGN.md` if they are affected, and the landing page in `site/`. Keep one copy of each fact and link to it instead of repeating it. Adding or removing a library means updating the list at `site/third-party/index.html` (the About dialog links to it) and the table in `docs/ARCHITECTURE.md`.
-- Update `docs/USER_GUIDE.md` and affected screenshots in `docs/images` when the UI changes, then run `npm run site:help` to regenerate the website's Help and FAQ page (`site/help/index.html`, CI fails if it is stale).
+- Update `docs/USER_GUIDE.md` and affected screenshots in `site/assets/img` (the one copy; the guide, README and website all use it) when the UI changes, then run `npm run site:help` to regenerate the website's Help and FAQ page (`site/help/index.html`, CI fails if it is stale).
 
 ## Shared tooling
 

@@ -30,10 +30,15 @@ function marks(): Annot[] {
     { id: 'txt', type: 'text', ...base, x: 0.15, y: 0.8, w: 0.4, h: 0.05, text: 'Hello, world', font: 'serif', bold: true, align: 'center', wrap: true },
     { id: 'red', type: 'redact', ...base, x: 0.1, y: 0.7, w: 0.3, h: 0.04 },
     { id: 'sig', type: 'sig', ...base, x: 0.6, y: 0.85, w: 0.25, h: 0.07, ar: 0.3, img: PNG },
+    { id: 'st', type: 'st', ...base, stroke: 0.0022, ...bboxOfRects(rects), rects: rects.map((r) => [...r] as R4) },
+    { id: 'line', type: 'line', ...base, ...bboxOfPts([[0.1, 0.9], [0.4, 0.95]]), pts: [[0.1, 0.9], [0.4, 0.95]] },
+    { id: 'arrow', type: 'arrow', ...base, ...bboxOfPts([[0.7, 0.5], [0.5, 0.45]]), pts: [[0.7, 0.5], [0.5, 0.45]] },
+    { id: 'note', type: 'note', ...base, color: '#ffd84a', x: 0.8, y: 0.1, w: 0.03, h: 0.0232, text: 'Check the date' },
+    { id: 'stamp', type: 'stamp', ...base, color: '#1b7f3b', x: 0.55, y: 0.05, w: 0.22, h: 0.045, text: 'APPROVED', ar: 0.2 },
   ];
 }
 
-const SUBTYPES = { hl: 'Highlight', ul: 'Underline', rect: 'Square', ellipse: 'Circle', pen: 'Ink', text: 'FreeText', sig: 'Stamp', redact: 'Square' } as const;
+const SUBTYPES = { hl: 'Highlight', ul: 'Underline', st: 'StrikeOut', rect: 'Square', ellipse: 'Circle', line: 'Line', arrow: 'Line', pen: 'Ink', text: 'FreeText', sig: 'Stamp', redact: 'Square', note: 'Text', stamp: 'Stamp' } as const;
 
 const pageRef = (annots: Annot[], rot: number): PageRef => ({ uid: 'p1', src: 0, num: 1, intrinsic: 0, rot, w: W, h: H, annots });
 

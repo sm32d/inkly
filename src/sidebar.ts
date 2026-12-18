@@ -405,7 +405,7 @@ async function renderContents(d: Doc, body: HTMLElement) {
   body.append(build(outlineData));
 }
 
-const LABEL: Record<Annot['type'], string> = { hl: 'Highlight', ul: 'Underline', text: 'Text', rect: 'Rectangle', ellipse: 'Ellipse', pen: 'Drawing', sig: 'Signature', redact: 'Redaction' };
+const LABEL: Record<Annot['type'], string> = { hl: 'Highlight', ul: 'Underline', st: 'Strikethrough', line: 'Line', arrow: 'Arrow', note: 'Note', stamp: 'Stamp', text: 'Text', rect: 'Rectangle', ellipse: 'Ellipse', pen: 'Drawing', sig: 'Signature', redact: 'Redaction' };
 
 function renderMarks(d: Doc, body: HTMLElement) {
   const groups = d.pages.map((p, i) => ({ p, i })).filter(({ p }) => p.annots.length);
@@ -431,7 +431,7 @@ function renderMarks(d: Doc, body: HTMLElement) {
                 emit('annots');
               },
             },
-            a.type === 'text' ? `Text: ${(a.text ?? '').slice(0, 28)}` : LABEL[a.type],
+            a.type === 'text' || a.type === 'note' ? `${LABEL[a.type]}: ${(a.text ?? '').slice(0, 28)}` : a.type === 'stamp' ? `Stamp: ${a.text ?? ''}` : LABEL[a.type],
           ),
         ),
       ),

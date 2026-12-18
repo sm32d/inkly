@@ -29,7 +29,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first to see where things live
 - Colours, spacing and type come from the CSS variables in `src/style.css`. Don't hard-code new colours; the rules are in [DESIGN.md](DESIGN.md).
 - Marks store their geometry as fractions of the page (see the data model in the architecture notes). Keep it that way so zoom, rotation and export keep working.
 - Anything a user can do should work with the keyboard and have an accessible label.
-- If you change the interface, update [docs/USER_GUIDE.md](docs/USER_GUIDE.md) and any affected screenshot in `docs/images`.
+- If you change the interface, update [docs/USER_GUIDE.md](docs/USER_GUIDE.md) and any affected screenshot in `site/assets/img`.
 
 ## Pull requests
 

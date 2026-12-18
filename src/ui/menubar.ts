@@ -9,7 +9,10 @@ import { BUILT_INS, applyTheme, curTheme, installedThemes } from '../themes';
 import { closePopover, menu, popover, type MenuItem } from './popover';
 import { aboutDialog, manageThemes, shortcutsDialog, themeFileInput } from './dialogs';
 import { openHelp } from './help';
+import { collect, openFinder } from './finder';
+import { signFinderItems } from './signature';
 import { splitPdf } from './split';
+import { stampItems } from './stamp';
 import { openRecent, pickFiles, pickInsertFiles } from './files';
 import { saveItems } from './export';
 import { closeDoc, moveToNewWindow } from './tabs';
@@ -18,6 +21,9 @@ import { focusSearch } from './search';
 import { markupOn, setMarkup, useShape, useTool } from './toolbar';
 
 let themeFile: HTMLInputElement;
+
+/** Help → Find a feature: search every menu command, plus the Sign menu's, by what the person wants to do. */
+export const findFeature = () => void openFinder(collect(menuTops().filter((t) => t.label !== 'Help'), signFinderItems()));
 
 function menuTops(): { label: string; items: MenuItem[] }[] {
   const d = app.active;
@@ -117,12 +123,17 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: 'Select', icon: 'cursor', checked: markupOn() && app.tool === 'select', disabled: !d, run: useTool('select') },
         { label: 'Highlight', icon: 'highlight', disabled: !pdf, run: useTool('highlight') },
         { label: 'Underline', icon: 'underline', disabled: !pdf, run: useTool('underline') },
+        { label: 'Strikethrough', icon: 'strike', disabled: !pdf, run: useTool('strike') },
         { label: 'Text box', icon: 'text', disabled: !d, run: useTool('text') },
         { label: 'Rectangle', icon: 'rectangle', disabled: !d, run: useShape('rect') },
         { label: 'Ellipse', icon: 'ellipse', disabled: !d, run: useShape('ellipse') },
+        { label: 'Line', icon: 'line', disabled: !d, run: useShape('line') },
+        { label: 'Arrow', icon: 'arrowUpRight', disabled: !d, run: useShape('arrow') },
         { label: 'Draw', icon: 'pen', disabled: !d, run: useTool('pen') },
         { label: 'Type on page', icon: 'form', disabled: !pdf, run: useTool('form') },
         { label: 'Redact', icon: 'redact', disabled: !d, run: useTool('redact') },
+        { label: 'Sticky note', icon: 'note', disabled: !pdf, run: useTool('note') },
+        { label: 'Stamp', icon: 'stamp', disabled: !d, sub: stampItems() },
         { label: 'Sign…', icon: 'sign', disabled: !d, run: () => $('#btn-sign-quick').click() },
         { label: '', sep: true },
         { label: 'Recognise text in scans (OCR)', icon: 'scan', disabled: !pdf, run: () => d && void runOcr(d) },
@@ -131,6 +142,7 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
     {
       label: 'Help',
       items: [
+        { label: 'Find a feature…', icon: 'search', kbd: 'Ctrl+K', run: findFeature },
         { label: 'Help and FAQ', icon: 'help', kbd: 'F1', run: openHelp },
         { label: 'Keyboard shortcuts', icon: 'keyboard', run: () => void shortcutsDialog() },
         { label: 'About Inkly', icon: 'info', run: () => void aboutDialog() },

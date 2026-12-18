@@ -1,7 +1,7 @@
 // Builds the website's "Help and FAQ" page (site/help/index.html) from docs/USER_GUIDE.md, so the guide in the
 // repo and the guide on inkly.sume.uk are one source. Run `npm run site:help` after editing the guide; CI checks
 // that the committed page is up to date.
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
@@ -30,12 +30,11 @@ const marked = new Marked({
       return `<h${depth} id="${id}"><a class="anchor" href="#${id}" aria-label="Link to this section">#</a>${html}</h${depth}>\n`;
     },
     image({ href, text }) {
+      // The guide links straight to the one copy of each screenshot in site/assets/img; the page uses the same file.
       const src = join(root, 'docs', href);
       const { w, h } = pngSize(src);
       const name = href.split('/').pop();
-      mkdirSync(join(root, 'site/assets/help'), { recursive: true });
-      copyFileSync(src, join(root, 'site/assets/help', name));
-      return `<img src="/assets/help/${name}" alt="${esc(text)}" width="${w}" height="${h}" loading="lazy">`;
+      return `<img src="/assets/img/${name}" alt="${esc(text)}" width="${w}" height="${h}" loading="lazy">`;
     },
     link({ href, tokens }) {
       const text = this.parser.parseInline(tokens);

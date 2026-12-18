@@ -1,11 +1,12 @@
 // The toolbars: static icons, the Markup toggle, the markup tools and their colour and width pickers.
 import { app, edit, emit, on, setTool } from '../store';
-import type { Tool } from '../types';
+import type { ShapeKind, Tool } from '../types';
 import { $, h } from '../util';
 import { ic } from '../icons';
 import { openColorPicker } from '../colors';
 import { menu, popover } from './popover';
 import { signMenu } from './signature';
+import { stampMenu } from './stamp';
 import { syncChrome } from './chrome';
 
 /** Draw the icons into the buttons that index.html leaves empty. */
@@ -36,16 +37,21 @@ function paintIcons() {
     select: ['cursor', 'Select'],
     highlight: ['highlight', 'Highlight'],
     underline: ['underline', 'Underline'],
+    strike: ['strike', 'Strike'],
     text: ['text', 'Text'],
     shape: ['shape', 'Shape'],
     pen: ['pen', 'Draw'],
     sign: ['sign', 'Sign'],
     form: ['form', 'Type on page'],
     redact: ['redact', 'Redact'],
+    note: ['note', 'Note'],
+    stamp: ['stamp', 'Stamp'],
   };
   document.querySelectorAll<HTMLElement>('.tool').forEach((b) => {
     const [icon, label] = TOOLS[b.dataset.tool!];
     b.innerHTML = `${ic(icon)}<span>${label}</span>`;
+    b.title = label;
+    b.setAttribute('aria-label', label);
   });
 }
 
@@ -61,10 +67,19 @@ export function syncTools() {
   document.querySelectorAll<HTMLElement>('.tool').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === app.tool)));
   renderStyles();
   const shapeBtn = document.querySelector<HTMLElement>('[data-tool="shape"]')!;
-  shapeBtn.innerHTML = `${ic('shape')}<span>${app.shape === 'rect' ? 'Rectangle' : 'Ellipse'}</span><span class="chev" role="button" aria-label="Choose shape" title="Choose shape">${ic('chevron', 14)}</span>`;
+  shapeBtn.innerHTML = `${ic(SHAPES[app.shape].icon)}<span>${SHAPES[app.shape].label}</span><span class="chev" role="button" aria-label="Choose shape" title="Choose shape">${ic('chevron', 14)}</span>`;
   const signBtn = document.querySelector<HTMLElement>('[data-tool="sign"]')!;
   signBtn.innerHTML = `${ic('sign')}<span>Sign</span>${ic('chevron', 14)}`;
+  const stampBtn = document.querySelector<HTMLElement>('[data-tool="stamp"]')!;
+  stampBtn.innerHTML = `${ic('stamp')}<span>Stamp</span>${ic('chevron', 14)}`;
 }
+/** The shapes the Shape tool can draw, as listed in its menu. */
+export const SHAPES: Record<ShapeKind, { label: string; icon: string }> = {
+  rect: { label: 'Rectangle', icon: 'rectangle' },
+  ellipse: { label: 'Ellipse', icon: 'ellipse' },
+  line: { label: 'Line', icon: 'line' },
+  arrow: { label: 'Arrow', icon: 'arrowUpRight' },
+};
 const COLORS = ['#10211d', '#c62828', '#1d4ed8', '#17806e'];
 const HLCOLORS = ['#ffe84d', '#8be28b', '#ff9ed2', '#7cc7ff'];
 const NAMES: Record<string, string> = { '#10211d': 'Black', '#c62828': 'Red', '#1d4ed8': 'Blue', '#17806e': 'Green', '#ffe84d': 'Yellow', '#8be28b': 'Green highlight', '#ff9ed2': 'Pink', '#7cc7ff': 'Blue highlight' };
@@ -73,7 +88,7 @@ function renderStyles() {
   const hl = app.tool === 'highlight';
   const styles = $('#styles');
   const widths = $('#widths');
-  const hasColor = ['highlight', 'underline', 'text', 'shape', 'pen', 'form'].includes(app.tool);
+  const hasColor = ['highlight', 'underline', 'strike', 'text', 'shape', 'pen', 'form'].includes(app.tool);
   styles.hidden = !hasColor;
   widths.hidden = !(app.tool === 'shape' || app.tool === 'pen');
   const list = hl ? HLCOLORS : COLORS;
@@ -85,7 +100,7 @@ function renderStyles() {
     const s = app.selAnnot;
     const d = app.active;
     const a = s && d?.pages.find((p) => p.uid === s.uid)?.annots.find((x) => x.id === s.id);
-    if (d && a && a.type !== 'sig' && a.type !== 'redact' && a.color !== c) edit(d, () => (a.color = c));
+    if (d && a && a.type !== 'sig' && a.type !== 'redact' && a.type !== 'note' && a.color !== c) edit(d, () => (a.color = c));
     emit('style');
   };
   const custom = !list.some((c) => c.toLowerCase() === cur.toLowerCase());
@@ -132,22 +147,20 @@ function bindTools() {
         if (!(ev.target as HTMLElement).closest('.chev')) return setTool(app.tool === 'shape' ? 'select' : 'shape');
         return popover(b, (close) =>
           menu(
-            [
-              { label: 'Rectangle', icon: 'shape', checked: app.shape === 'rect', run: useShape('rect') },
-              { label: 'Ellipse', icon: 'shape', checked: app.shape === 'ellipse', run: useShape('ellipse') },
-            ],
+            (Object.keys(SHAPES) as ShapeKind[]).map((k) => ({ label: SHAPES[k].label, icon: SHAPES[k].icon, checked: app.shape === k, run: useShape(k) })),
             close,
           ),
         );
       }
       if (t === 'sign') return signMenu(b);
+      if (t === 'stamp') return stampMenu(b);
       setTool(app.tool === t && t !== 'select' ? 'select' : t);
     });
   });
 }
 
 /** Returns a command that picks the rectangle or ellipse tool (for menu items). */
-export const useShape = (shape: 'rect' | 'ellipse') => () => {
+export const useShape = (shape: ShapeKind) => () => {
   app.shape = shape;
   useTool('shape')();
   emit('style');

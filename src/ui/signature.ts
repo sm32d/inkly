@@ -1,50 +1,84 @@
 // Signatures: draw one, or turn a photo of one into transparent ink, and the Sign menu that lists the saved ones.
-import { app, loadSigs, saveSigs, setTool } from '../store';
+import { app, loadInitials, loadSigs, saveInitials, saveSigs, setTool } from '../store';
 import { dialog, h, toast } from '../util';
 import { ic } from '../icons';
-import { popover } from './popover';
+import { popover, type MenuItem } from './popover';
 
-/** Arm a signature so the next click on a page places it. */
-function armSignature(sig: string) {
+/** The Sign menu's actions as menu items, so the feature finder can run them. */
+export const signFinderItems = (): MenuItem[] => [
+  { label: 'Create a signature…', icon: 'plus', run: () => void addSignature(signaturePad) },
+  { label: 'Type your name…', icon: 'typed', run: () => void addSignature(() => signatureTyped('sig')) },
+  { label: 'Use a photo of your signature…', icon: 'image', run: () => void addSignature(signatureFromPhoto) },
+  { label: 'Create initials…', icon: 'initials', run: () => void addSignature(() => signaturePad('initials'), 'initials') },
+  { label: 'Type your initials…', icon: 'typed', run: () => void addSignature(() => signatureTyped('initials'), 'initials') },
+  { label: 'Add today’s date', icon: 'calendar', run: armDate },
+];
+
+type Kind = 'sig' | 'initials';
+const lists = { sig: { load: loadSigs, save: saveSigs }, initials: { load: loadInitials, save: saveInitials } };
+
+/** Arm a signature or initials so the next click on a page places it. */
+function armSignature(sig: string, kind: Kind = 'sig') {
   setTool('sign');
-  app.armedSig = sig; // setTool clears the armed signature when the tool changes, so set it after
+  app.armedSig = sig; // setTool clears what is armed when the tool changes, so set it after
+  app.armedKind = kind;
   toast('Click on the page where it should go.');
 }
 
-/** Run a way of getting a new signature, keep it in the saved list and arm it. */
-async function addSignature(get: () => Promise<string | null>) {
+/** Arm today's date: the next click on a page writes it there as text. */
+function armDate() {
+  setTool('sign');
+  app.armedKind = 'date';
+  toast('Click on the page where the date should go.');
+}
+
+/** Run a way of getting a new signature or initials, keep it in its saved list and arm it. */
+async function addSignature(get: () => Promise<string | null>, kind: Kind = 'sig') {
   const s = await get();
   if (!s) return;
-  saveSigs([s, ...loadSigs()]);
-  armSignature(s);
+  lists[kind].save([s, ...lists[kind].load()]);
+  armSignature(s, kind);
 }
 
 export function signMenu(anchor: HTMLElement) {
   popover(anchor, (close) => {
-    const sigs = loadSigs();
     const wrap = h('div', { class: 'menu sigmenu' });
-    const item = (icon: string, label: string, get: () => Promise<string | null>) =>
-      h('button', { type: 'button', role: 'menuitem', onclick: () => (close(), void addSignature(get)) }, h('span', { class: 'mi', html: ic(icon, 16) }), h('span', { class: 'ml' }, label));
-    if (sigs.length) {
-      wrap.append(h('p', { class: 'mh' }, 'Saved signatures'));
-      sigs.forEach((s, i) =>
+    const item = (icon: string, label: string, run: () => void) =>
+      h('button', { type: 'button', role: 'menuitem', onclick: () => (close(), run()) }, h('span', { class: 'mi', html: ic(icon, 16) }), h('span', { class: 'ml' }, label));
+    const make = (icon: string, label: string, get: () => Promise<string | null>, kind: Kind = 'sig') => item(icon, label, () => void addSignature(get, kind));
+    const saved = (kind: Kind, heading: string, noun: string) => {
+      const list = lists[kind].load();
+      if (!list.length) return;
+      wrap.append(h('p', { class: 'mh' }, heading));
+      list.forEach((s, i) =>
         wrap.append(
           h(
             'div',
             { class: 'sigrow' },
-            h('button', { class: 'sigpick', type: 'button', title: 'Place this signature', onclick: () => (close(), armSignature(s)) }, h('img', { src: s, alt: `Signature ${i + 1}` })),
-            h('button', { class: 'ib sm', type: 'button', 'aria-label': `Delete signature ${i + 1}`, html: ic('trash', 14), onclick: () => (saveSigs(sigs.filter((_, j) => j !== i)), close(), signMenu(anchor)) }),
+            h('button', { class: 'sigpick', type: 'button', title: `Place these ${noun}`, onclick: () => (close(), armSignature(s, kind)) }, h('img', { src: s, alt: `${noun} ${i + 1}` })),
+            h('button', { class: 'ib sm', type: 'button', 'aria-label': `Delete ${noun} ${i + 1}`, html: ic('trash', 14), onclick: () => (lists[kind].save(list.filter((_, j) => j !== i)), close(), signMenu(anchor)) }),
           ),
         ),
       );
       wrap.append(h('hr'));
-    }
-    wrap.append(item('image', 'Use a photo of your signature…', signatureFromPhoto), item('plus', 'Create a signature…', signaturePad));
+    };
+    saved('sig', 'Saved signatures', 'signature');
+    saved('initials', 'Initials', 'initials');
+    wrap.append(
+      make('plus', 'Create a signature…', signaturePad),
+      make('typed', 'Type your name…', () => signatureTyped('sig')),
+      make('image', 'Use a photo of your signature…', signatureFromPhoto),
+      h('hr'),
+      make('initials', 'Create initials…', () => signaturePad('initials'), 'initials'),
+      make('typed', 'Type your initials…', () => signatureTyped('initials'), 'initials'),
+      h('hr'),
+      item('calendar', 'Add today’s date', armDate),
+    );
     return wrap;
   });
 }
 
-async function signaturePad(): Promise<string | null> {
+async function signaturePad(kind: Kind = 'sig'): Promise<string | null> {
   const cv = h('canvas', { class: 'sigpad', width: 1040, height: 340, 'aria-label': 'Draw your signature here' }) as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   ctx.lineCap = ctx.lineJoin = 'round';
@@ -80,12 +114,65 @@ async function signaturePad(): Promise<string | null> {
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
   const clear = h('button', { class: 'btn', type: 'button', onclick: () => (ctx.clearRect(0, 0, cv.width, cv.height), (any = false)) }, 'Clear');
-  const body = h('div', { class: 'padwrap' }, h('p', {}, 'Draw with a mouse, trackpad, pen or finger.'), h('div', { class: 'padbox' }, cv, h('span', { class: 'padline', 'aria-hidden': 'true' })), clear);
-  const r = await dialog('Create a signature', body, [
+  const body = h('div', { class: 'padwrap' }, h('p', {}, kind === 'initials' ? 'Draw your initials with a mouse, trackpad, pen or finger.' : 'Draw with a mouse, trackpad, pen or finger.'), h('div', { class: 'padbox' }, cv, h('span', { class: 'padline', 'aria-hidden': 'true' })), clear);
+  const r = await dialog(kind === 'initials' ? 'Create initials' : 'Create a signature', body, [
     { label: 'Cancel', value: 'cancel' },
-    { label: 'Use signature', value: 'ok', primary: true },
+    { label: kind === 'initials' ? 'Use initials' : 'Use signature', value: 'ok', primary: true },
   ]);
   if (r !== 'ok' || !any) return null;
+  return trimToInk(cv);
+}
+
+/** Handwriting-style fonts that ship with Windows; the first one found is used if a name is missing. */
+const SCRIPT_FONTS = ['Segoe Script', 'Ink Free', 'Lucida Handwriting', 'Brush Script MT'];
+
+/** Type a name (or initials) and pick a handwriting style; the result is drawn as a transparent image like any other signature. */
+async function signatureTyped(kind: Kind): Promise<string | null> {
+  const initials = kind === 'initials';
+  const name = h('input', { type: 'text', autocomplete: 'off', spellcheck: false, maxlength: 40, placeholder: initials ? 'Your initials' : 'Your name', 'aria-label': initials ? 'Your initials' : 'Your name' }) as HTMLInputElement;
+  let font = SCRIPT_FONTS[0];
+  const sample = () => name.value.trim() || (initials ? 'AB' : 'Your name');
+  const opts = SCRIPT_FONTS.map((f) =>
+    h('button', { type: 'button', class: 'fontopt', role: 'radio', 'aria-label': f, title: f, onclick: () => ((font = f), sync()) }, h('span', { style: { fontFamily: `"${f}", cursive` } })),
+  );
+  const sync = () =>
+    opts.forEach((b, i) => {
+      b.setAttribute('aria-checked', String(SCRIPT_FONTS[i] === font));
+      b.firstElementChild!.textContent = sample();
+    });
+  name.addEventListener('input', sync);
+  sync();
+  setTimeout(() => name.focus(), 60);
+  const msg = h('p', { class: 'hint', role: 'alert' }, '');
+  const body = h('form', { class: 'expdlg', onsubmit: (e: Event) => e.preventDefault() }, h('label', { class: 'fld' }, h('span', { class: 'lab' }, initials ? 'Initials' : 'Your name'), name), h('div', { class: 'fontopts', role: 'radiogroup', 'aria-label': 'Style' }, ...opts), msg);
+  for (;;) {
+    const r = await dialog(initials ? 'Type your initials' : 'Type your name', body, [
+      { label: 'Cancel', value: 'cancel' },
+      { label: initials ? 'Use initials' : 'Use signature', value: 'ok', primary: true },
+    ]);
+    if (r !== 'ok') return null;
+    if (!name.value.trim()) {
+      msg.textContent = initials ? 'Type your initials.' : 'Type your name.';
+      continue;
+    }
+    return renderTyped(name.value.trim(), font);
+  }
+}
+
+/** The text in a handwriting font as a transparent PNG, trimmed to the ink. */
+function renderTyped(text: string, font: string): string | null {
+  const px = 150;
+  const face = `${px}px "${font}", cursive`;
+  const probe = document.createElement('canvas').getContext('2d')!;
+  probe.font = face;
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(probe.measureText(text).width) + px;
+  cv.height = px * 2;
+  const ctx = cv.getContext('2d')!;
+  ctx.font = face;
+  ctx.fillStyle = '#14213d';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, px / 2, px);
   return trimToInk(cv);
 }
 

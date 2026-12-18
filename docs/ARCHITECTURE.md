@@ -47,7 +47,9 @@ src-tauri/            Rust shell, installer settings and icons
 | `split.ts` | Split a PDF into several files: the dialog and writing each part. The range rules are in `splitrules.ts` (unit-tested). |
 | `tabs.ts` | Tab strip, closing, page drops onto tabs, tearing a tab into its own window. |
 | `search.ts` | The find box and match stepping. |
-| `signature.ts` | Draw or photograph a signature, and the Sign menu. |
+| `signature.ts` | Draw, type or photograph a signature or initials, the Sign menu, and the date shortcut. |
+| `stamp.ts`, `note.ts` | The stamp library menu (`stamps.ts` holds the stamp list and date text) and the sticky note's text dialog. |
+| `finder.ts` | Help → Find a feature: lists every menu command and runs the chosen one. The plain-word matching is in `findrules.ts` (unit-tested, local, no network). |
 | `dialogs.ts` | Password prompts, shortcuts, About, theme manager. |
 | `chrome.ts` | Syncs toolbar state, status bar and window title with the active document. |
 | `recovery.ts` | Crash recovery (below). |
@@ -76,7 +78,7 @@ There is no UI framework. The DOM is built with a small `h()` helper in `util.ts
 A `Doc` is one open file (one tab). It holds the source files (`srcs`), an ordered list of `PageRef`s, view settings and undo history.
 
 - A **`PageRef`** points at a page in a source (`src`, `num`) and carries its own rotation and its marks (`annots`). Reordering or deleting pages only changes this list; source bytes are never modified until export. Merging adds another source and refs into it.
-- An **`Annot`** is one mark: highlight, underline, text, rectangle, ellipse, pen stroke or signature. **Geometry is stored as fractions (0 to 1) of the page as displayed**, and stroke width and font size are fractions of page width. That makes marks independent of zoom, device pixel ratio and the page's size in points.
+- An **`Annot`** is one mark: highlight, underline, strikethrough, text, rectangle, ellipse, line, arrow, pen stroke, signature, sticky note or stamp. **Geometry is stored as fractions (0 to 1) of the page as displayed**, and stroke width and font size are fractions of page width. That makes marks independent of zoom, device pixel ratio and the page's size in points.
 - **Rotation** remaps every mark on the page (`rotateCW` in `annot.ts`), so marks stay attached to the content.
 - **Image documents** reuse the same model: one `PageRef` whose "page" is the bitmap. Brightness, contrast and saturation live in `ImgState`. Cropping bakes a new bitmap and remaps the marks.
 - **Text marks** carry their formatting (`font`, `bold`, `italic`, `ul`, `align`). With `wrap: true`, `w` is a fixed width the text wraps inside; otherwise `w` is measured from the text.
@@ -102,7 +104,7 @@ Text editing uses a real `<textarea>` placed over the page, styled to match the 
 1. Copy each `PageRef`'s source page into a new document, in order, applying rotation.
 2. For pages with marks, draw them (`drawAnnots`) onto an offscreen canvas at 3 pixels per point, **un-rotated back to the page's native orientation**, and embed it as a PNG overlay on top of the page.
 
-The result keeps the original page content as vector data. Marks are written by pdfannots.ts as real annotations (Highlight, Underline, Square, Circle, Ink, FreeText, Stamp) with appearance streams, each tagged with an /InklyMark entry holding the original mark; opening a file strips the tagged annotations (pdf.js would draw them twice) and restores them as editable marks, unless another app moved or edited them. "Locked in" export rasterises marks onto the page instead. Files are saved without object streams so the tag stays findable. A "smaller copy" instead rasterises whole pages to JPEG and is refused when it would not be smaller. A PDF opened with a password remembers it on its `Src` (`password`), so export can read it and then re-encrypt the output with the same password (AES-256, random owner password); "Save with a password…" sets a new one and "Save without the password" clears it. Marks inside a protected file can't be found on reopening, so they stay part of the page.
+The result keeps the original page content as vector data. Marks are written by pdfannots.ts as real annotations (Highlight, Underline, StrikeOut, Square, Circle, Line, Ink, FreeText, Text for notes, Stamp) with appearance streams, each tagged with an /InklyMark entry holding the original mark; opening a file strips the tagged annotations (pdf.js would draw them twice) and restores them as editable marks, unless another app moved or edited them. "Locked in" export rasterises marks onto the page instead. Files are saved without object streams so the tag stays findable. A "smaller copy" instead rasterises whole pages to JPEG and is refused when it would not be smaller. A PDF opened with a password remembers it on its `Src` (`password`), so export can read it and then re-encrypt the output with the same password (AES-256, random owner password); "Save with a password…" sets a new one and "Save without the password" clears it. Marks inside a protected file can't be found on reopening, so they stay part of the page.
 
 A **redaction** (`Annot` type `redact`) is drawn see-through in the editing view (`drawAnnots` with `preview`) and solid black everywhere else. On export, `exportPdf` replaces any page that has one with a picture of the page (`addBurnedPage`: rendered at about 200 dpi with all its marks and form values burned in), so no text or object survives under the box. Callers that only move the document (`serializeDoc`, for a new window or a recovery copy) pass `keepRedactions` so the boxes stay editable; they are then written as black Square annotations and restored on open.
 

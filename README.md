@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero-light.png" alt="Inkly showing a lease with a highlight, a boxed amount, a blue text note and a signature" width="900">
+  <img src="site/assets/img/hero-light.png" alt="Inkly showing a lease with a highlight, a boxed amount, a blue text note and a signature" width="900">
 </p>
 
 Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a form, fix page order, merge two PDFs, crop an image, export a smaller file. It opens instantly, works offline and keeps every file on your PC.
@@ -24,9 +24,10 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 - Works with the keyboard and screen readers: menus, tabs and the page strip all have arrow-key navigation, pages are named, and Windows High Contrast is respected.
 
 **Mark up and sign**
-- Highlight and underline selected text, add text boxes, rectangles, ellipses and freehand drawing.
+- Highlight, underline and strike through selected text; add text boxes, rectangles, ellipses, lines, arrows and freehand drawing; sticky notes and a stamp library (Approved, Draft, today's date and more).
 - Text boxes have fonts, size, bold, italic, underline, alignment and a full colour picker. Drag a box's corner to wrap the text.
-- Sign by drawing with a mouse, trackpad or pen, or from a photo of your signature. Signatures are saved on this device only.
+- Sign by drawing, typing your name, or from a photo of your signature, with saved initials and an Add-today's-date shortcut. Signatures are saved on this device only.
+- **Help → Find a feature** (Ctrl+K) finds a command from plain words like "hide a name".
 - Move, resize, recolour and delete any mark, with undo and redo.
 - **Redact:** draw black boxes over private details. Saving turns those pages into pictures, so the text underneath is really gone, not just covered.
 
@@ -47,10 +48,10 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 
 | | |
 |---|---|
-| ![Text formatting](docs/images/text-formatting.png) **Text formatting** | ![Colour picker](docs/images/colour-picker.png) **Colour picker** |
-| ![Signatures](docs/images/signatures.png) **Signatures** | ![Page editing](docs/images/page-editing.png) **Page editing** |
-| ![Image editing](docs/images/image-editing.png) **Image editing** | ![Menu bar](docs/images/menu-tools.png) **Menu bar** |
-| ![Dark theme](docs/images/hero-dark.png) **Dark theme** | ![Welcome screen](docs/images/welcome-light.png) **Welcome screen** |
+| ![Text formatting](site/assets/img/text-formatting.png) **Text formatting** | ![Colour picker](site/assets/img/colour-picker.png) **Colour picker** |
+| ![Signatures](site/assets/img/signatures.png) **Signatures** | ![Page editing](site/assets/img/page-editing.png) **Page editing** |
+| ![Image editing](site/assets/img/image-editing.png) **Image editing** | ![Menu bar](site/assets/img/menu-tools.png) **Menu bar** |
+| ![Dark theme](site/assets/img/hero-dark.png) **Dark theme** | ![Welcome screen](site/assets/img/welcome-light.png) **Welcome screen** |
 
 ## Install
 

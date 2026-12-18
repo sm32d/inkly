@@ -23,8 +23,9 @@ Inkly has no ads, no tracking and no telemetry. It is free and open source under
 ## Product features (one per line)
 
 - Read PDFs with zoom, thumbnails, outline and text search
-- Highlight, underline, add text, shapes and freehand drawing
-- Sign with a mouse, trackpad, pen or a photo of your signature
+- Highlight, underline, strike through, add text, shapes, lines, arrows, sticky notes, stamps and freehand drawing
+- Sign by drawing, typing your name or a photo; saved initials and today's date
+- Find any feature by describing it in plain words
 - Fill in real PDF form fields in place
 - Reorder, rotate, delete, merge, split and export pages, or drag pages between open PDFs
 - Recognise text in scanned pages (OCR) to search and copy it
@@ -59,5 +60,5 @@ Inkly is a standard Win32 desktop app built with Tauri (Rust with a WebView2 fro
 
 ## Images
 
-- Screenshots: `docs/images/hero-light.png`, `hero-dark.png`, `text-formatting.png`, `signatures.png`, `page-editing.png`, `image-editing.png`. The Store asks for a minimum size for PC screenshots; the current files are 1282x822.
+- Screenshots: `site/assets/img/hero-light.png`, `hero-dark.png`, `text-formatting.png`, `signatures.png`, `page-editing.png`, `image-editing.png`. The Store asks for a minimum size for PC screenshots; the current files are 1282x822.
 - Store logo, 1:1 box art (exactly 1080x1080): `src-tauri/msix/store-box-art-1080.png`, rendered from `app-icon.svg`. Optional 16:9 super hero art (1920x1080, no title text): `src-tauri/msix/store-hero-art-1920x1080.png`. The 9:16 poster art is only needed for Xbox, so skip it.

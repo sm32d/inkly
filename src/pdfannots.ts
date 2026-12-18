@@ -7,7 +7,7 @@
  */
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef, PDFStream, PDFString, StandardFonts, type PDFContext, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { Annot, PageRef } from './types';
-import { LH, drawAnnots, fontOf, rotateCW, wrapLines } from './annot';
+import { LH, arrowHead, arrowWings, drawAnnots, fontOf, rotateCW, wrapLines } from './annot';
 import { uid } from './util';
 
 const KEY = PDFName.of('InklyMark');
@@ -136,7 +136,8 @@ async function build(doc: PDFDocument, a: Annot, m: Mp): Promise<Built | null> {
   const col = rgb(a.color);
   switch (a.type) {
     case 'hl':
-    case 'ul': {
+    case 'ul':
+    case 'st': {
       const rects = a.rects ?? [];
       if (!rects.length) return null;
       const quads: number[] = [];
@@ -154,14 +155,15 @@ async function build(doc: PDFDocument, a: Annot, m: Mp): Promise<Built | null> {
           const b = bb([tl, tr, bl, br]);
           content += `${n(b.x1)} ${n(b.y1)} ${n(b.x2 - b.x1)} ${n(b.y2 - b.y1)} re f\n`;
         } else {
-          const l = T(x, y + h * 0.92);
-          const r = T(x + w, y + h * 0.92);
+          const at = a.type === 'st' ? 0.55 : 0.92;
+          const l = T(x, y + h * at);
+          const r = T(x + w, y + h * at);
           content += `${n(l[0])} ${n(l[1])} m ${n(r[0])} ${n(r[1])} l S\n`;
         }
       }
       return {
-        subtype: a.type === 'hl' ? 'Highlight' : 'Underline',
-        rect: pad(bb(all), a.type === 'ul' ? lw / 2 : 0),
+        subtype: a.type === 'hl' ? 'Highlight' : a.type === 'st' ? 'StrikeOut' : 'Underline',
+        rect: pad(bb(all), a.type === 'hl' ? 0 : lw / 2),
         extra: { QuadPoints: quads, C: col, ...(a.type === 'hl' ? { CA: 0.4 } : {}) },
         content,
         res: a.type === 'hl' ? { ExtGState: { GS: { Type: 'ExtGState', ca: 0.4, BM: 'Multiply' } } } : {},
@@ -194,6 +196,98 @@ async function build(doc: PDFDocument, a: Annot, m: Mp): Promise<Built | null> {
         content,
         res: {},
       };
+    }
+    case 'line':
+    case 'arrow': {
+      const pts = a.pts ?? [];
+      if (pts.length < 2) return null;
+      const P = pts.slice(0, 2).map(([x, y]) => T(x, y));
+      const lw = Math.max(0.25, a.stroke * dw);
+      let content = `${n(lw)} w 1 j 1 J ${rg(col)} RG\n${n(P[0][0])} ${n(P[0][1])} m ${n(P[1][0])} ${n(P[1][1])} l S\n`;
+      const all = [...P];
+      if (a.type === 'arrow') {
+        for (const w of arrowWings(pts[0], pts[1], dw, dh, arrowHead(a))) {
+          const q = T(w[0], w[1]);
+          all.push(q);
+          content += `${n(P[1][0])} ${n(P[1][1])} m ${n(q[0])} ${n(q[1])} l S\n`;
+        }
+      }
+      return {
+        subtype: 'Line',
+        rect: pad(bb(all), lw / 2),
+        extra: { L: [...P[0], ...P[1]], C: col, BS: { W: lw, S: 'S' }, ...(a.type === 'arrow' ? { LE: [PDFName.of('None'), PDFName.of('OpenArrow')] } : {}) },
+        content,
+        res: {},
+      };
+    }
+    case 'note': {
+      // A sticky note: the standard Text annotation, so other PDF apps show the same icon and the note's words.
+      const b = bb([T(a.x, a.y), T(a.x + a.w, a.y + a.h)]);
+      const w = b.x2 - b.x1;
+      const hh = b.y2 - b.y1;
+      const nc = rgb(a.color);
+      let content = `${rg(nc)} rg 0.063 0.129 0.114 RG ${n(Math.max(0.5, w * 0.05))} w\n${n(b.x1)} ${n(b.y1)} ${n(w)} ${n(hh)} re B\n${n(Math.max(0.5, w * 0.07))} w 1 J\n`;
+      for (const k of [0.3, 0.5, 0.7]) {
+        const yy = b.y2 - hh * k;
+        content += `${n(b.x1 + w * 0.24)} ${n(yy)} m ${n(b.x1 + w * (k === 0.7 ? 0.55 : 0.76))} ${n(yy)} l S\n`;
+      }
+      return { subtype: 'Text', rect: pad(b, 0), extra: { Contents: PDFHexString.fromText(a.text ?? ''), Name: PDFName.of('Note'), C: nc, Open: false }, content, res: {} };
+    }
+    case 'stamp': {
+      const text = a.text ?? '';
+      const font = await fontFor(doc, { ...a, font: 'sans', bold: true, italic: false });
+      let encodable = true;
+      try {
+        font.encodeText(text);
+      } catch {
+        encodable = false;
+      }
+      if (!encodable) {
+        // Letters outside the standard fonts: the stamp is drawn as a picture of itself.
+        const k = 4;
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.ceil(a.w * dw * k));
+        c.height = Math.max(1, Math.ceil(a.h * dh * k));
+        const x = c.getContext('2d')!;
+        x.translate(-a.x * dw * k, -a.y * dh * k);
+        drawAnnots(x, [a], dw * k, dh * k);
+        const im = await doc.embedPng(await toPng(c));
+        return imageBuilt(m, a, im.ref, 'Stamp', { Name: PDFName.of('Inkly') });
+      }
+      const bw = a.w * dw;
+      const bh = a.h * dh;
+      const lwid = Math.max(0.75, bh * 0.09);
+      const r = bh * 0.16;
+      const k = 0.5523;
+      const X0 = a.x * dw + lwid / 2;
+      const Y0 = a.y * dh + lwid / 2;
+      const X1 = a.x * dw + bw - lwid / 2;
+      const Y1 = a.y * dh + bh - lwid / 2;
+      const P = (X: number, Y: number) => {
+        const t = T(X / dw, Y / dh);
+        return `${n(t[0])} ${n(t[1])}`;
+      };
+      const path = [
+        `${P(X0 + r, Y0)} m`,
+        `${P(X1 - r, Y0)} l`,
+        `${P(X1 - r + k * r, Y0)} ${P(X1, Y0 + r - k * r)} ${P(X1, Y0 + r)} c`,
+        `${P(X1, Y1 - r)} l`,
+        `${P(X1, Y1 - r + k * r)} ${P(X1 - r + k * r, Y1)} ${P(X1 - r, Y1)} c`,
+        `${P(X0 + r, Y1)} l`,
+        `${P(X0 + r - k * r, Y1)} ${P(X0, Y1 - r + k * r)} ${P(X0, Y1 - r)} c`,
+        `${P(X0, Y0 + r)} l`,
+        `${P(X0, Y0 + r - k * r)} ${P(X0 + r - k * r, Y0)} ${P(X0 + r, Y0)} c h S`,
+      ].join('\n');
+      let fs = bh / 1.9;
+      let tw = font.widthOfTextAtSize(text, fs);
+      if (tw > bw * 0.92) {
+        fs *= (bw * 0.92) / tw;
+        tw = font.widthOfTextAtSize(text, fs);
+      }
+      const [ex, ey] = T((a.x * dw + (bw - tw) / 2) / dw, (a.y * dh + bh / 2 + fs * 0.36) / dh);
+      const b = bb([T(a.x, a.y), T(a.x + a.w, a.y + a.h)]);
+      const content = `${rg(col)} RG ${rg(col)} rg ${n(lwid)} w 1 j\n${path}\nBT /F1 ${n(fs)} Tf ${n(m.cos)} ${n(m.sin)} ${n(-m.sin)} ${n(m.cos)} ${n(ex)} ${n(ey)} Tm ${font.encodeText(text)} Tj ET`;
+      return { subtype: 'Stamp', rect: pad(b, 0), extra: { Name: PDFName.of('Inkly') }, content, res: { Font: { F1: font.ref } } };
     }
     case 'pen': {
       const P = (a.pts ?? []).map(([x, y]) => T(x, y));
@@ -373,9 +467,9 @@ export async function extractMarks(bytes: Uint8Array): Promise<{ bytes: Uint8Arr
       if (!rect) continue;
       const moved = [rect.x, rect.y, rect.x + rect.width, rect.y + rect.height].some((v, k) => Math.abs(v - info.rect[k]) > 0.6);
       if (moved) continue;
-      if (a.type === 'text') {
+      if (a.type === 'text' || a.type === 'note') {
         const c = dict.lookupMaybe(PDFName.of('Contents'), PDFString, PDFHexString)?.decodeText();
-        if (c !== undefined && c !== a.text) continue;
+        if (c !== undefined && c !== (a.text ?? '')) continue;
       }
       // If another app turned the page since, turn the mark with it.
       const swap = info.r % 180 !== 0;

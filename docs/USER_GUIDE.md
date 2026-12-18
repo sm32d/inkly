@@ -37,7 +37,7 @@ Supported files: PDF, PNG, JPG, WebP, GIF, BMP, AVIF and HEIC/HEIF photos from i
 - **File → New window** (**Ctrl+Shift+N**) opens a second Inkly window.
 - To move a tab into its own window, drag it down or off the window, right-click it and choose **Move to new window**, or use **File → Move tab to new window**. Your marks come with it and stay editable. The tab closes in the first window once the new one has opened. Undo history doesn't travel, and an image's marks and adjustments are baked into the picture (saved as PNG). This works in the desktop app only.
 
-![Welcome screen](images/welcome-light.png)
+![Welcome screen](../site/assets/img/welcome-light.png)
 
 ## Reading a PDF
 
@@ -62,10 +62,13 @@ Click **Markup** in the toolbar to show the markup tools. Click **Markup** again
 | **Select** | Click a mark to select it. Drag to move it. Drag its corner handle to resize it. Press **Delete** to remove it. |
 | **Highlight** | Select text in the PDF, or drag across it, and it is highlighted. |
 | **Underline** | The same, with a line under the text. |
+| **Strike** | The same, with a line through the text. |
 | **Text** | Click the page and type. See [Text boxes](#text-boxes). |
-| **Rectangle / Ellipse** | Drag on the page. Hold **Shift** for a perfect square or circle. Click the small arrow beside the tool to switch between the two. |
+| **Rectangle / Ellipse / Line / Arrow** | Drag on the page. Hold **Shift** for a perfect square or circle, or to snap a line or arrow to 45° steps. Click the small arrow beside the tool to switch shape. Lines and arrows can be moved but not resized: delete and draw again, or drag from the other end. |
 | **Draw** | Freehand drawing with a mouse, trackpad or pen. |
 | **Sign** | Place a saved signature. See [Signing](#signing). |
+| **Note** | Click where the comment belongs, write it and choose **Save note**. A small yellow note appears; select it to read it, double-click it to edit. In other PDF apps it shows up as an ordinary comment. Not available for images. |
+| **Stamp** | Pick **Approved**, **Rejected**, **Draft**, **Confidential**, **Reviewed**, **Final**, **Void** or **Today's date**, then click the page. Drag the stamp to move it and its corner to resize it; the colour picker recolours it. |
 | **Redact** | Drag over anything private to black it out. See [Redacting](#redacting). |
 | **Type on page** | Type text anywhere, such as on the lines of a form that has no fillable fields. This places text on the page. |
 
@@ -73,13 +76,13 @@ Pick a colour (and a line thickness for shapes and drawing) from the swatches at
 
 The pointer changes to show what you can do: a hand over a mark you can move, a closed hand while dragging, and a diagonal arrow over a resize handle.
 
-![Markup on a lease](images/hero-light.png)
+![Markup on a lease](../site/assets/img/hero-light.png)
 
 ## Redacting
 
 Choose **Redact** and drag over names, numbers or anything else that must not be shared. You can draw several boxes in a row. While you work, a redaction is a dark see-through box so you can check what it covers; you can still move, resize or delete it, and undo works.
 
-![Redacting two lines of a lease](images/redact.png)
+![Redacting two lines of a lease](../site/assets/img/redact.png)
 
 When you save, every page that has a redaction is saved as a picture with the boxes solid black. The text and objects under them are **not hidden, they are removed**, so they can't be selected, searched or recovered by other apps. The trade-offs:
 
@@ -104,7 +107,7 @@ To change a box later, select it (the same bar appears) or **double-click** it t
 
 New text boxes start with the font, size and colour you used last.
 
-![Text formatting](images/text-formatting.png)
+![Text formatting](../site/assets/img/text-formatting.png)
 
 ## Colours
 
@@ -115,7 +118,7 @@ The rainbow button opens the colour picker:
 - **Recent**: the colours you picked last.
 - **Hex field**: type any colour such as `#1D4ED8` and press **Apply**.
 
-![Colour picker](images/colour-picker.png)
+![Colour picker](../site/assets/img/colour-picker.png)
 
 ## Filling in forms
 
@@ -137,11 +140,14 @@ Open **Sign** in the toolbar. From there you can:
 
 - **Create a signature…**: draw it in the box with a mouse, trackpad, pen or finger, then choose **Use signature**.
 - **Use a photo of your signature…**: sign on plain white paper in good light and photograph it straight on. Pick the photo, then adjust **Ink sensitivity** until the preview shows clean ink on a transparent background.
+- **Type your name…**: type it and pick one of four handwriting styles; it becomes a signature like any other.
+- **Initials**: **Create initials…** or **Type your initials…** keep a separate saved set, placed smaller than a signature, for initialling each page.
+- **Add today's date**: click the page and today's date is written there as text you can move, restyle or edit.
 - **Saved signatures**: click one to arm it, then click on the page where it should go. Drag it to move it and drag the corner to resize it. The bin button deletes a saved signature.
 
 Signatures are saved on this device only. When a page has a signature, the Export button reads **Export signed copy** and the page's thumbnail gets a **Signed** stamp.
 
-![Signatures](images/signatures.png)
+![Signatures](../site/assets/img/signatures.png)
 
 ## Editing pages
 
@@ -155,11 +161,11 @@ In the **Pages** tab:
 - **Export only some pages**: select them, then **File → Save selected pages**.
 - **Split a PDF into several files**: **Page → Split into several files…** (also in the **File** and **Export** menus). Choose **Every N pages**, **Page ranges** (type the pages for each file, for example `1-3, 4-6, 7`, which makes three files) or **One file per page**. The box shows how many files you will get. Then choose a folder: each part is saved there as `Name-pages-1-3.pdf`, and a file that already has that name is never overwritten. Page numbers follow the order you see in the sidebar, and each part keeps your marks, rotation and typed form values. Pages with redactions are saved as pictures, as in any save. A password-protected PDF can't be split; save a copy without the password first. The most files one split makes is 500.
 
-  ![The Split PDF dialog](images/split.png)
+  ![The Split PDF dialog](../site/assets/img/split.png)
 
 Thumbnails show **Marked** or **Signed** stamps when a page has marks. Marks follow the page when you rotate or reorder it.
 
-![Page editing](images/page-editing.png)
+![Page editing](../site/assets/img/page-editing.png)
 
 ## Working with images
 
@@ -173,7 +179,7 @@ Rotate with the toolbar buttons. All the markup tools and signing work on images
 
 To save, use **Export → Save as image…** to choose PNG, JPEG or WebP (and quality for JPEG and WebP), or **Save as PDF** to put the image on a PDF page.
 
-![Image editing](images/image-editing.png)
+![Image editing](../site/assets/img/image-editing.png)
 
 ## Saving and exporting
 
@@ -218,11 +224,11 @@ Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, h
 | **View** | Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme. |
 | **Page** | Rotate, delete selected pages, insert pages, split into several files, first / previous / next / last page. |
 | **Tools** | The markup toolbar and every tool, including **Sign…**, and **Recognise text in scans (OCR)**. |
-| **Help** | **Help and FAQ** (**F1**) opens this guide on the Inkly website in your browser; this is the only time Inkly opens the web, and only when you choose it. Also Keyboard shortcuts and About. |
+| **Help** | **Find a feature…** (**Ctrl+K**): type what you want to do in your own words, such as "hide a name" or "split a PDF", and pick the command from the list. It matches on your device and never goes online. **Help and FAQ** (**F1**) opens this guide on the Inkly website in your browser; this is the only time Inkly opens the web, and only when you choose it. Also Keyboard shortcuts and About. |
 
-![The File menu with Open recent](images/menu-file.png)
+![The File menu with Open recent](../site/assets/img/menu-file.png)
 
-![The Tools menu](images/menu-tools.png)
+![The Tools menu](../site/assets/img/menu-tools.png)
 
 ## Keyboard and mouse shortcuts
 
@@ -236,6 +242,7 @@ Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, h
 | Find in the document | Ctrl+F |
 | Next / previous match | F3 / Shift+F3 (or Enter / Shift+Enter in the search box) |
 | Help and FAQ (opens the website) | F1 |
+| Find a feature (search the commands) | Ctrl+K |
 | Undo / redo | Ctrl+Z / Ctrl+Y |
 | Zoom in / out | Ctrl+= / Ctrl+− or Ctrl+mouse wheel |
 | Fit width | Ctrl+0 |
@@ -267,7 +274,7 @@ Inkly follows your Windows light or dark setting. To force one, use **View → T
 
 To add community themes, choose **View → Install theme file…** or drag a theme `.json` onto the window. Remove or export themes with **View → Manage themes…**. To make your own, see [Making and installing themes](THEMES.md).
 
-![Dark theme](images/hero-dark.png)
+![Dark theme](../site/assets/img/hero-dark.png)
 
 ## Limits and FAQ
 

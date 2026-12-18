@@ -237,10 +237,10 @@ Standard Windows 11 softness: 6px for controls and fields, 8px for thumbnails, p
 - **Icon button:** 32px square (26px small). Disabled drops to 42% opacity.
 
 ### Markup tools
-34px high, 11px side padding. Pressed state is Green Tint fill with a 2px inset green outline and Deep Green text. Color swatches are 22px circles, selected with a 2px green outline offset 2px. Width choices are 30x28 cells with a 3px-radius bar.
+34px high, 11px side padding. Pressed state is Green Tint fill with a 2px inset green outline and Deep Green text. Color swatches are 22px circles, selected with a 2px green outline offset 2px. Width choices are 30x28 cells with a 3px-radius bar. Below 1260px wide only the selected tool keeps its text label (the others are icon-only with a tooltip) so twelve tools never overflow.
 
 ### Inputs / Fields
-- **Style:** 32px high, 1px Line border, 6px radius, Pop fill; numeric inputs in tracked mono.
+- **Style:** 32px high, 1px Line border, 6px radius, Pop fill; numeric inputs in tracked mono. Multi-line text areas in dialogs (the sticky note) use the same border, radius and fill.
 - **Focus:** search field takes a green border plus 1px green outline; everything else gets the global 2px green focus-visible ring, 2px offset.
 - **Sliders:** 4px track, 16px round thumb with 2px green border; fill runs from the center tick so zero reads empty.
 
@@ -292,4 +292,4 @@ The marketing page for inkly.sume.uk lives in `site/` as plain HTML, CSS and JS.
 
 ### Raster provenance (site/assets/img)
 
-All pictures are screenshots of Inkly itself, captured from the built app by the author and copied from `docs/images`: `hero-light.png`, `hero-dark.png`, `page-editing.png`, `signatures.png`, `text-formatting.png`, `image-editing.png`. `sample-picture.png` is a crop of the sample image inside `image-editing.png`. `icon.svg` and `favicon.svg` are the app icon (`app-icon.svg`). No stock imagery or generated imagery is used.
+All pictures are screenshots of Inkly itself, captured from the built app by the author. This folder is the only copy: the user guide, README and Help page link to these files. Used on the landing page: `hero-light.png`, `hero-dark.png`, `page-editing.png`, `signatures.png`, `text-formatting.png`, `image-editing.png`; the rest illustrate the guide. `sample-picture.png` is a crop of the sample image inside `image-editing.png`. `icon.svg` and `favicon.svg` are the app icon (`app-icon.svg`). No stock imagery or generated imagery is used.

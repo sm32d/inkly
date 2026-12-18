@@ -1,4 +1,5 @@
-import type { Doc, Fmt, Snap, Tool, PageRef } from './types';
+import type { Doc, Fmt, ShapeKind, Snap, Tool, PageRef } from './types';
+import type { StampDef } from './stamps';
 import { emitter } from './util';
 
 export type Evt = 'docs' | 'active' | 'pages' | 'annots' | 'tool' | 'view' | 'dirty' | 'search' | 'sel' | 'style' | 'img';
@@ -10,7 +11,7 @@ export const app = {
   docs: [] as Doc[],
   active: null as Doc | null,
   tool: 'select' as Tool,
-  shape: 'rect' as 'rect' | 'ellipse',
+  shape: 'rect' as ShapeKind,
   color: '#c62828',
   hlColor: '#ffe84d',
   strokeW: 0.0035,
@@ -20,6 +21,10 @@ export const app = {
   selAnnot: null as { uid: string; id: string } | null,
   /** Signature (data URL) armed for placement. */
   armedSig: null as string | null,
+  /** What the Sign tool places next: a signature, initials, or today's date as text. */
+  armedKind: 'sig' as 'sig' | 'initials' | 'date',
+  /** Stamp armed for placement. */
+  armedStamp: null as StampDef | null,
   search: { q: '', hits: [] as { uid: string; n: number }[], i: -1, total: 0 },
   scale: 1,
 };
@@ -74,7 +79,11 @@ function after(d: Doc) {
 export function setTool(t: Tool) {
   app.tool = t;
   if (t !== 'select') app.selAnnot = null;
-  if (t !== 'sign') app.armedSig = null;
+  if (t !== 'sign') {
+    app.armedSig = null;
+    app.armedKind = 'sig';
+  }
+  if (t !== 'stamp') app.armedStamp = null;
   emit('tool');
   emit('annots');
 }
@@ -87,17 +96,24 @@ export function activate(d: Doc | null) {
 }
 
 export const SIG_KEY = 'inkly.signatures';
-export function loadSigs(): string[] {
+export const INITIALS_KEY = 'inkly.initials';
+function readList(key: string): string[] {
   try {
-    return JSON.parse(localStorage.getItem(SIG_KEY) ?? '[]');
+    const v = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
   } catch {
     return [];
   }
 }
-export function saveSigs(s: string[]) {
+function writeList(key: string, s: string[]) {
   try {
-    localStorage.setItem(SIG_KEY, JSON.stringify(s.slice(0, 6)));
+    localStorage.setItem(key, JSON.stringify(s.slice(0, 6)));
   } catch {
     /* storage may be unavailable */
   }
 }
+export const loadSigs = () => readList(SIG_KEY);
+export const saveSigs = (s: string[]) => writeList(SIG_KEY, s);
+/** Saved initials, kept apart from signatures so each has its own slot in the Sign menu. */
+export const loadInitials = () => readList(INITIALS_KEY);
+export const saveInitials = (s: string[]) => writeList(INITIALS_KEY, s);

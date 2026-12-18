@@ -1,8 +1,9 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { OcrWord } from './ocrmath';
 
-export type Tool = 'select' | 'highlight' | 'underline' | 'text' | 'shape' | 'pen' | 'sign' | 'form' | 'redact';
-export type AType = 'hl' | 'ul' | 'text' | 'rect' | 'ellipse' | 'pen' | 'sig' | 'redact';
+export type Tool = 'select' | 'highlight' | 'underline' | 'strike' | 'text' | 'shape' | 'pen' | 'sign' | 'form' | 'redact' | 'note' | 'stamp';
+export type AType = 'hl' | 'ul' | 'st' | 'text' | 'rect' | 'ellipse' | 'line' | 'arrow' | 'pen' | 'sig' | 'redact' | 'note' | 'stamp';
+export type ShapeKind = 'rect' | 'ellipse' | 'line' | 'arrow';
 export type FontId = 'sans' | 'serif' | 'mono' | 'script';
 export interface Fmt {
   font: FontId;
@@ -40,7 +41,7 @@ export interface Annot {
   rects?: R4[];
   pts?: P2[];
   img?: string;
-  /** Image aspect (height / width) for signatures. */
+  /** Image aspect (height / width) for signatures and stamps. */
   ar?: number;
 }
 

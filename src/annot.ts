@@ -1,5 +1,25 @@
 import type { Annot, FontId, R4, P2 } from './types';
 
+/** Length of an arrow's head as a fraction of page width: grows with the line, never too small to see. */
+export const arrowHead = (a: Pick<Annot, 'stroke'>) => Math.max(0.011, a.stroke * 5);
+
+/** The two points that make an arrow's head: from the tip, back along the line and out to each side. Fractions of the page. */
+export function arrowWings(from: P2, to: P2, W: number, H: number, len: number): [P2, P2] {
+  const ang = Math.atan2((to[1] - from[1]) * H, (to[0] - from[0]) * W);
+  const wing = (da: number): P2 => [to[0] - (Math.cos(ang + da) * len * W) / W, to[1] - (Math.sin(ang + da) * len * W) / H];
+  return [wing(Math.PI / 7), wing(-Math.PI / 7)];
+}
+
+/** Width and height (fractions) of a stamp whose text is `size` of the page width tall, and its height / width. */
+export function stampBox(label: string, W: number, H: number, size = 0.028) {
+  scratch ??= document.createElement('canvas').getContext('2d')!;
+  const fs = size * W;
+  scratch.font = `700 ${fs}px ${FONT}`;
+  const w = (scratch.measureText(label).width + fs * 1.2) / W;
+  const h = (fs * 1.9) / H;
+  return { w, h, ar: (h * H) / (w * W) };
+}
+
 const imgCache = new Map<string, HTMLImageElement>();
 let onImgReady: () => void = () => {};
 export function setImgReadyHandler(fn: () => void) {
@@ -116,6 +136,78 @@ export function drawAnnots(
           ctx.stroke();
         }
         break;
+      case 'st':
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = Math.max(1.2, a.stroke * W);
+        for (const r of a.rects ?? []) {
+          const y = (r[1] + r[3] * 0.55) * H;
+          ctx.beginPath();
+          ctx.moveTo(r[0] * W, y);
+          ctx.lineTo((r[0] + r[2]) * W, y);
+          ctx.stroke();
+        }
+        break;
+      case 'line':
+      case 'arrow': {
+        const p = a.pts ?? [];
+        if (p.length < 2) break;
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = a.stroke * W;
+        ctx.beginPath();
+        ctx.moveTo(p[0][0] * W, p[0][1] * H);
+        ctx.lineTo(p[1][0] * W, p[1][1] * H);
+        if (a.type === 'arrow') {
+          for (const w of arrowWings(p[0], p[1], W, H, arrowHead(a))) {
+            ctx.moveTo(p[1][0] * W, p[1][1] * H);
+            ctx.lineTo(w[0] * W, w[1] * H);
+          }
+        }
+        ctx.stroke();
+        break;
+      }
+      case 'note': {
+        const x = a.x * W;
+        const y = a.y * H;
+        const w = a.w * W;
+        const hh = a.h * H;
+        ctx.fillStyle = a.color;
+        ctx.strokeStyle = 'rgba(16,33,29,0.55)';
+        ctx.lineWidth = Math.max(1, w * 0.05);
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, hh, w * 0.16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.lineWidth = Math.max(1, w * 0.07);
+        ctx.beginPath();
+        for (const k of [0.3, 0.5, 0.7]) {
+          ctx.moveTo(x + w * 0.24, y + hh * k);
+          ctx.lineTo(x + w * (k === 0.7 ? 0.55 : 0.76), y + hh * k);
+        }
+        ctx.stroke();
+        if (opts.preview && opts.selected === a.id && a.text?.trim()) noteBubble(ctx, a, W, H);
+        break;
+      }
+      case 'stamp': {
+        const x = a.x * W;
+        const y = a.y * H;
+        const w = a.w * W;
+        const hh = a.h * H;
+        const fs = hh / 1.9;
+        ctx.strokeStyle = a.color;
+        ctx.fillStyle = a.color;
+        ctx.lineWidth = Math.max(1.5, hh * 0.09);
+        ctx.beginPath();
+        ctx.roundRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, w - ctx.lineWidth, hh - ctx.lineWidth, hh * 0.16);
+        ctx.stroke();
+        ctx.font = `700 ${fs}px ${FONT}`;
+        const tw = ctx.measureText(a.text ?? '').width;
+        const k = Math.min(1, (w * 0.92) / Math.max(1, tw));
+        ctx.font = `700 ${fs * k}px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(a.text ?? '', x + w / 2, y + hh / 2 + fs * 0.04);
+        break;
+      }
       case 'rect':
         ctx.strokeStyle = a.color;
         ctx.lineWidth = a.stroke * W;
@@ -209,14 +301,39 @@ export function drawAnnots(
   }
 }
 
-export const canResize = (a: Annot) => a.type === 'rect' || a.type === 'ellipse' || a.type === 'sig' || a.type === 'text' || a.type === 'redact';
+/** The speech bubble that shows a selected sticky note's text, beside its icon (or on the other side near the page edge). */
+function noteBubble(ctx: CanvasRenderingContext2D, a: Annot, W: number, H: number) {
+  const px = Math.max(12, W * 0.017);
+  ctx.font = `${px}px ${FONT}`;
+  const maxW = Math.min(W * 0.34, 340);
+  const lines = wrapLines(a.text ?? '', maxW - px, ctx);
+  const bw = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l).width)) + px);
+  const bh = lines.length * px * LH + px * 0.8;
+  let bx = (a.x + a.w) * W + 8;
+  if (bx + bw > W - 4) bx = Math.max(4, a.x * W - bw - 8);
+  const by = Math.min(a.y * H, H - bh - 4);
+  ctx.fillStyle = '#fff8d1';
+  ctx.strokeStyle = 'rgba(16,33,29,0.5)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#10211d';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  lines.forEach((l, i) => ctx.fillText(l, bx + px * 0.5, by + px * 0.4 + i * px * LH));
+}
+
+export const canResize = (a: Annot) => a.type === 'rect' || a.type === 'ellipse' || a.type === 'sig' || a.type === 'text' || a.type === 'redact' || a.type === 'stamp';
 
 export function hit(a: Annot, fx: number, fy: number, W: number, H: number): boolean {
   const tx = 6 / W;
   const ty = 6 / H;
-  if (a.type === 'hl' || a.type === 'ul')
+  if (a.type === 'hl' || a.type === 'ul' || a.type === 'st')
     return (a.rects ?? []).some((r) => fx >= r[0] - tx && fx <= r[0] + r[2] + tx && fy >= r[1] - ty && fy <= r[1] + r[3] + ty);
-  if (a.type === 'pen') {
+  if (a.type === 'pen' || a.type === 'line' || a.type === 'arrow') {
     const p = a.pts ?? [];
     const tol = Math.max(8, a.stroke * W * 1.5);
     for (let i = 0; i < p.length; i++) {
@@ -255,7 +372,7 @@ export function moveBy(a: Annot, dx: number, dy: number) {
 export function resizeTo(a: Annot, w: number, h: number, W: number, H: number) {
   w = Math.max(w, 12 / W);
   h = Math.max(h, 12 / H);
-  if (a.type === 'sig') {
+  if (a.type === 'sig' || a.type === 'stamp') {
     a.w = w;
     a.h = (w * W * (a.ar ?? 0.3)) / H;
   } else if (a.type === 'text') {
@@ -273,7 +390,7 @@ export function resizeTo(a: Annot, w: number, h: number, W: number, H: number) {
 export function rotateCW(annots: Annot[], aspect: number) {
   const mapPt = (x: number, y: number): P2 => [1 - y, x];
   for (const a of annots) {
-    if (a.type === 'text' || a.type === 'sig') {
+    if (a.type === 'text' || a.type === 'sig' || a.type === 'note' || a.type === 'stamp') {
       const cx = a.x + a.w / 2;
       const cy = a.y + a.h / 2;
       const [nx, ny] = mapPt(cx, cy);
@@ -289,7 +406,7 @@ export function rotateCW(annots: Annot[], aspect: number) {
       [a.w, a.h] = [a.h, a.w];
       a.x = nx;
       a.y = ny;
-    } else if (a.type === 'pen') {
+    } else if (a.type === 'pen' || a.type === 'line' || a.type === 'arrow') {
       a.pts = (a.pts ?? []).map(([x, y]) => mapPt(x, y));
       Object.assign(a, bboxOfPts(a.pts));
     } else {

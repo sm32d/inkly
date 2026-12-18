@@ -3,7 +3,9 @@ import { pdfjs, dispPts, totalRot } from './pdfdoc';
 import { drawImageDoc } from './imgdoc';
 import { app, clonePages, edit, emit, on, setTool } from './store';
 import type { Annot, Doc, PageRef } from './types';
-import { FONTS, bboxOfPts, bboxOfRects, canResize, drawAnnots, getImg, hit, measureText, moveBy, resizeTo, setImgReadyHandler } from './annot';
+import { FONTS, bboxOfPts, bboxOfRects, canResize, drawAnnots, getImg, hit, measureText, moveBy, resizeTo, setImgReadyHandler, stampBox } from './annot';
+import { askNote } from './ui/note';
+import { dateText } from './stamps';
 import { createFmtBar, type FmtState } from './fmtbar';
 import { $, clamp, h, uid } from './util';
 import { bakeCrop } from './imgdoc';
@@ -295,7 +297,7 @@ class PageView {
 
   styleOf(type: Annot['type']): Pick<Annot, 'color' | 'stroke' | 'size'> {
     const color = type === 'hl' ? app.hlColor : app.color;
-    return { color, stroke: type === 'ul' ? 0.0022 : app.strokeW, size: app.tool === 'form' ? 0.0185 : app.txt.size };
+    return { color, stroke: type === 'ul' || type === 'st' ? 0.0022 : app.strokeW, size: app.tool === 'form' ? 0.0185 : app.txt.size };
   }
 
   /** Cursor feedback: grab over a movable mark, a resize cursor over its handle. */
@@ -323,7 +325,15 @@ class PageView {
     const { fx, fy, W, H } = this.coords(e);
     if (t === 'select') return this.downSelect(e, d, fx, fy, W, H);
     if (t === 'pen') return this.downPen(e, d);
-    if (t === 'shape') return this.downShape(e, d);
+    if (t === 'shape') return app.shape === 'line' || app.shape === 'arrow' ? this.downLine(e, d) : this.downShape(e, d);
+    if (t === 'note') {
+      e.preventDefault();
+      return void this.placeNote(d, fx, fy, W, H);
+    }
+    if (t === 'stamp') {
+      e.preventDefault();
+      return this.placeStamp(d, fx, fy, W, H);
+    }
     if (t === 'redact') return this.downShape(e, d, 'redact');
     if (t === 'text' || t === 'form') {
       e.preventDefault();
@@ -331,6 +341,7 @@ class PageView {
     }
     if (t === 'sign') {
       e.preventDefault();
+      if (app.armedKind === 'date') return this.placeDate(d, fx, fy, W, H);
       return void this.placeSig(d, fx, fy, W, H);
     }
   }
@@ -456,9 +467,77 @@ class PageView {
     window.addEventListener('pointerup', up);
   }
 
+  /** Drag out a line or an arrow. Shift snaps it to a multiple of 45 degrees. */
+  downLine(e: PointerEvent, d: Doc) {
+    e.preventDefault();
+    const s = this.coords(e);
+    const a: Annot = { id: uid('a'), type: app.shape === 'arrow' ? 'arrow' : 'line', x: s.fx, y: s.fy, w: 0, h: 0, ...this.styleOf('rect'), pts: [[s.fx, s.fy], [s.fx, s.fy]] };
+    this.draft = a;
+    const mv = (m: PointerEvent) => {
+      const c = this.coords(m);
+      let x = clamp(c.fx, 0, 1);
+      let y = clamp(c.fy, 0, 1);
+      if (m.shiftKey) {
+        const dx = (x - s.fx) * c.W;
+        const dy = (y - s.fy) * c.H;
+        const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        const len = Math.hypot(dx, dy);
+        x = clamp(s.fx + (Math.cos(ang) * len) / c.W, 0, 1);
+        y = clamp(s.fy + (Math.sin(ang) * len) / c.H, 0, 1);
+      }
+      a.pts![1] = [x, y];
+      Object.assign(a, bboxOfPts(a.pts!));
+      this.drawOv();
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', mv);
+      window.removeEventListener('pointerup', up);
+      this.draft = null;
+      const { W, H } = this.size();
+      if (Math.hypot(a.w * W, a.h * H) < 8) return this.drawOv();
+      edit(d, () => this.p.annots.push(a));
+      app.selAnnot = { uid: this.p.uid, id: a.id };
+      setTool('select');
+    };
+    window.addEventListener('pointermove', mv);
+    window.addEventListener('pointerup', up);
+  }
+
+  /** Drop a sticky note where the page was clicked, after asking what it says. */
+  async placeNote(d: Doc, fx: number, fy: number, W: number, H: number) {
+    const text = await askNote('');
+    if (text === null) return;
+    const w = 0.03;
+    const hh = (w * W) / H;
+    const a: Annot = { id: uid('a'), type: 'note', x: clamp(fx - w / 2, 0, 1 - w), y: clamp(fy - hh / 2, 0, 1 - hh), w, h: hh, color: '#ffd84a', stroke: 0, size: 0, text };
+    edit(d, () => this.p.annots.push(a));
+    app.selAnnot = { uid: this.p.uid, id: a.id };
+    setTool('select');
+  }
+
+  /** Place the armed stamp, centred on the click. */
+  placeStamp(d: Doc, fx: number, fy: number, W: number, H: number) {
+    const s = app.armedStamp;
+    if (!s) return;
+    const { w, h, ar } = stampBox(s.label, W, H);
+    const a: Annot = { id: uid('a'), type: 'stamp', x: clamp(fx - w / 2, 0, 1 - w), y: clamp(fy - h / 2, 0, 1 - h), w, h, color: s.color, stroke: 0, size: 0, text: s.label, ar };
+    edit(d, () => this.p.annots.push(a));
+    app.selAnnot = { uid: this.p.uid, id: a.id };
+    setTool('select');
+  }
+
   dbl(e: MouseEvent) {
     if (app.tool !== 'select' || (e.target as HTMLElement).closest('.fmtbar,textarea,.ff')) return;
     const { fx, fy, W, H } = this.coords(e);
+    const d0 = app.active;
+    const note = [...this.p.annots].reverse().find((a) => a.type === 'note' && hit(a, fx, fy, W, H));
+    if (note && d0) {
+      void askNote(note.text ?? '').then((t) => {
+        if (t === null || t === note.text) return;
+        edit(d0, () => ((this.p.annots.find((x) => x.id === note.id) ?? note).text = t));
+      });
+      return;
+    }
     const t = [...this.p.annots].reverse().find((a) => a.type === 'text' && hit(a, fx, fy, W, H));
     if (t) this.editText(t, t.x, t.y);
   }
@@ -611,6 +690,17 @@ class PageView {
     setTimeout(() => ta.focus(), 0);
   }
 
+  /** Write today's date as a text box, in the page's usual text style, centred on the click. */
+  placeDate(d: Doc, fx: number, fy: number, W: number, H: number) {
+    const text = dateText();
+    const f = app.txt;
+    const m = measureText(text, f.size, W, H, f);
+    const a: Annot = { id: uid('a'), type: 'text', x: clamp(fx - m.w / 2, 0, 1 - m.w), y: clamp(fy - m.h / 2, 0, 1 - m.h), w: m.w, h: m.h, ...this.styleOf('text'), color: '#14213d', text, font: f.font, bold: f.bold, italic: f.italic, ul: f.ul, align: f.align };
+    edit(d, () => this.p.annots.push(a));
+    app.selAnnot = { uid: this.p.uid, id: a.id };
+    setTool('select');
+  }
+
   async placeSig(d: Doc, fx: number, fy: number, W: number, H: number) {
     const src = app.armedSig;
     if (!src) return;
@@ -619,7 +709,7 @@ class PageView {
     await im.decode();
     getImg(src);
     const ar = im.naturalHeight / im.naturalWidth;
-    const w = 0.26;
+    const w = app.armedKind === 'initials' ? 0.09 : 0.26;
     const hh = (w * W * ar) / H;
     const a: Annot = {
       id: uid('a'), type: 'sig', x: clamp(fx - w / 2, 0, 1 - w), y: clamp(fy - hh / 2, 0, 1 - hh), w, h: hh,
@@ -839,11 +929,11 @@ function onScroll() {
 /** Highlight / underline from the current text selection. */
 function selectionToMarks() {
   const d = app.active;
-  if (!d || (app.tool !== 'highlight' && app.tool !== 'underline')) return;
+  if (!d || (app.tool !== 'highlight' && app.tool !== 'underline' && app.tool !== 'strike')) return;
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed || !sel.rangeCount) return;
   const rects = Array.from(sel.getRangeAt(0).getClientRects()).filter((r) => r.width > 1 && r.height > 1);
-  const type = app.tool === 'highlight' ? 'hl' : 'ul';
+  const type = app.tool === 'highlight' ? 'hl' : app.tool === 'strike' ? 'st' : 'ul';
   const adds: { p: PageRef; a: Annot }[] = [];
   for (const v of views.values()) {
     const wr = v.wrap.getBoundingClientRect();

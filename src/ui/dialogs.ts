@@ -82,7 +82,7 @@ export function themeFileInput(): HTMLInputElement {
 /* ---------- help ---------- */
 export async function shortcutsDialog() {
   const rows: [string, string][] = [
-    ['Help and FAQ', 'F1'], ['Open a file', 'Ctrl+O'], ['New window', 'Ctrl+Shift+N'], ['Print', 'Ctrl+P'], ['Save', 'Ctrl+S'], ['Close tab', 'Ctrl+W'], ['Find in document', 'Ctrl+F'],
+    ['Help and FAQ', 'F1'], ['Find a feature', 'Ctrl+K'], ['Open a file', 'Ctrl+O'], ['New window', 'Ctrl+Shift+N'], ['Print', 'Ctrl+P'], ['Save', 'Ctrl+S'], ['Close tab', 'Ctrl+W'], ['Find in document', 'Ctrl+F'],
     ['Undo / Redo', 'Ctrl+Z / Ctrl+Y'], ['Zoom in / out', 'Ctrl+= / Ctrl+−'], ['Fit width', 'Ctrl+0'],
     ['Next / previous page', 'PgDn / PgUp'], ['Delete selected mark or page', 'Del'], ['Deselect, leave tool', 'Esc'],
     ['Bold / Italic / Underline (editing text)', 'Ctrl+B / I / U'], ['Finish editing text', 'Ctrl+Enter'],

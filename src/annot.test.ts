@@ -23,6 +23,11 @@ function marks(): Annot[] {
     { id: 'pen', type: 'pen', ...base, ...bboxOfPts(pts), pts },
     { id: 'txt', type: 'text', ...base, x: 0.15, y: 0.8, w: 0.4, h: 0.05, text: 'Hello' },
     { id: 'sig', type: 'sig', ...base, x: 0.6, y: 0.85, w: 0.25, h: 0.07, ar: 0.3, img: 'data:image/png;base64,AAAA' },
+    { id: 'st', type: 'st', ...base, ...bboxOfRects(rects), rects: rects.map((r) => [...r] as R4) },
+    { id: 'line', type: 'line', ...base, ...bboxOfPts([[0.1, 0.9], [0.4, 0.95]]), pts: [[0.1, 0.9], [0.4, 0.95]] },
+    { id: 'arrow', type: 'arrow', ...base, ...bboxOfPts([[0.7, 0.5], [0.5, 0.45]]), pts: [[0.7, 0.5], [0.5, 0.45]] },
+    { id: 'note', type: 'note', ...base, x: 0.8, y: 0.1, w: 0.03, h: 0.0232, text: 'Hi' },
+    { id: 'stamp', type: 'stamp', ...base, x: 0.55, y: 0.05, w: 0.22, h: 0.045, text: 'APPROVED', ar: 0.2 },
   ];
 }
 

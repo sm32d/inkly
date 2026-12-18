@@ -30,7 +30,7 @@ Opened from File Explorer ("Open with"), by drag and drop, or as the default PDF
 
 v1 scope, all four areas confirmed:
 - PDF viewing: sidebar thumbnails and table of contents, search, zoom, continuous and single-page modes.
-- Markup and signatures: highlight, text, shapes, pen, signature capture, form filling.
+- Markup and signatures: highlight, underline, strikethrough, text, shapes, lines and arrows, sticky notes, stamps, pen, signatures (drawn, typed or from a photo) with initials and date, form filling. Help → Find a feature searches commands in plain words.
 - Page editing: reorder, rotate and delete pages by drag in the sidebar, merge and split PDFs, compress and export.
 - Image viewing and editing: JPG, PNG, HEIC, WebP; crop, rotate, color adjust, resize, format conversion.
 Undecided: exact file-type list beyond the above, OCR, printing details, localization.
