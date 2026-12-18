@@ -1,6 +1,6 @@
 {
   "name": "inkly",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "A fast, private PDF and image viewer-editor for Windows.",
