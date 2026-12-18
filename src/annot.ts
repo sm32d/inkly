@@ -91,7 +91,8 @@ export function drawAnnots(
   annots: Annot[],
   W: number,
   H: number,
-  opts: { selected?: string | null; accent?: string; skip?: string | null } = {},
+  /** `preview` is the editing view: redactions are see-through so you can check what they cover. Everywhere else they are solid black. */
+  opts: { selected?: string | null; accent?: string; skip?: string | null; preview?: boolean } = {},
 ) {
   for (const a of annots) {
     if (a.id === opts.skip) continue;
@@ -119,6 +120,19 @@ export function drawAnnots(
         ctx.strokeStyle = a.color;
         ctx.lineWidth = a.stroke * W;
         ctx.strokeRect(a.x * W, a.y * H, a.w * W, a.h * H);
+        break;
+      case 'redact':
+        if (opts.preview) {
+          ctx.fillStyle = 'rgba(0,0,0,0.55)';
+          ctx.fillRect(a.x * W, a.y * H, a.w * W, a.h * H);
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(a.x * W + 0.5, a.y * H + 0.5, a.w * W - 1, a.h * H - 1);
+        } else {
+          ctx.fillStyle = '#000';
+          ctx.fillRect(Math.floor(a.x * W), Math.floor(a.y * H), Math.ceil(a.w * W) + 1, Math.ceil(a.h * H) + 1);
+        }
         break;
       case 'ellipse':
         ctx.strokeStyle = a.color;
@@ -195,7 +209,7 @@ export function drawAnnots(
   }
 }
 
-export const canResize = (a: Annot) => a.type === 'rect' || a.type === 'ellipse' || a.type === 'sig' || a.type === 'text';
+export const canResize = (a: Annot) => a.type === 'rect' || a.type === 'ellipse' || a.type === 'sig' || a.type === 'text' || a.type === 'redact';
 
 export function hit(a: Annot, fx: number, fy: number, W: number, H: number): boolean {
   const tx = 6 / W;
@@ -269,7 +283,7 @@ export function rotateCW(annots: Annot[], aspect: number) {
       a.h = nh;
       a.x = nx - nw / 2;
       a.y = ny - nh / 2;
-    } else if (a.type === 'rect' || a.type === 'ellipse') {
+    } else if (a.type === 'rect' || a.type === 'ellipse' || a.type === 'redact') {
       const nx = 1 - (a.y + a.h);
       const ny = a.x;
       [a.w, a.h] = [a.h, a.w];

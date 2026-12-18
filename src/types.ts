@@ -1,8 +1,8 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { OcrWord } from './ocrmath';
 
-export type Tool = 'select' | 'highlight' | 'underline' | 'text' | 'shape' | 'pen' | 'sign' | 'form';
-export type AType = 'hl' | 'ul' | 'text' | 'rect' | 'ellipse' | 'pen' | 'sig';
+export type Tool = 'select' | 'highlight' | 'underline' | 'text' | 'shape' | 'pen' | 'sign' | 'form' | 'redact';
+export type AType = 'hl' | 'ul' | 'text' | 'rect' | 'ellipse' | 'pen' | 'sig' | 'redact';
 export type FontId = 'sans' | 'serif' | 'mono' | 'script';
 export interface Fmt {
   font: FontId;

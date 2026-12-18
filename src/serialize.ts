@@ -8,7 +8,7 @@ import { exportImage } from './imgdoc';
 export async function serializeDoc(d: Doc): Promise<{ bytes: Uint8Array; name: string }> {
   if (d.kind === 'image') return { bytes: new Uint8Array(await (await exportImage(d, 'png', 1)).arrayBuffer()), name: `${baseName(d.name)}.png` };
   try {
-    return { bytes: await exportPdf(d), name: d.name };
+    return { bytes: await exportPdf(d, undefined, { keepRedactions: true }), name: d.name };
   } catch (e: any) {
     // A protected PDF can't be copied as it is, so fall back to a flattened copy.
     if (!/encrypt/i.test(String(e?.message))) throw e;

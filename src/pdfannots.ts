@@ -167,6 +167,17 @@ async function build(doc: PDFDocument, a: Annot, m: Mp): Promise<Built | null> {
         res: a.type === 'hl' ? { ExtGState: { GS: { Type: 'ExtGState', ca: 0.4, BM: 'Multiply' } } } : {},
       };
     }
+    case 'redact': {
+      // Only written while a redaction is still pending (recovery copy, new window); saving a file burns it in instead.
+      const b = bb([T(a.x, a.y), T(a.x + a.w, a.y + a.h)]);
+      return {
+        subtype: 'Square',
+        rect: pad(b, 0),
+        extra: { C: [0, 0, 0], IC: [0, 0, 0] },
+        content: `0 0 0 rg\n${n(b.x1)} ${n(b.y1)} ${n(b.x2 - b.x1)} ${n(b.y2 - b.y1)} re f`,
+        res: {},
+      };
+    }
     case 'rect':
     case 'ellipse': {
       const b = bb([T(a.x, a.y), T(a.x + a.w, a.y + a.h)]);

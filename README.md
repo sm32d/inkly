@@ -28,6 +28,7 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 - Text boxes have fonts, size, bold, italic, underline, alignment and a full colour picker. Drag a box's corner to wrap the text.
 - Sign by drawing with a mouse, trackpad or pen, or from a photo of your signature. Signatures are saved on this device only.
 - Move, resize, recolour and delete any mark, with undo and redo.
+- **Redact:** draw black boxes over private details. Saving turns those pages into pictures, so the text underneath is really gone, not just covered.
 
 **Fill forms**
 - PDFs with real form fields (text boxes, check boxes, radio buttons, drop-downs) are filled in place: click a field and type. Values are written into the saved PDF's own fields, so other apps and portals can read them.

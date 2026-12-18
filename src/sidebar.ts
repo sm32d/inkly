@@ -313,7 +313,7 @@ function updateState() {
     el.setAttribute('aria-selected', String(on));
     el.querySelector('.num')!.textContent = String(i + 1);
     const st = el.querySelector('.stamp') as HTMLElement;
-    const label = d.exported ? 'Exported' : p.annots.some((a) => a.type === 'sig') ? 'Signed' : p.annots.length ? 'Marked' : '';
+    const label = d.exported ? 'Exported' : p.annots.some((a) => a.type === 'redact') ? 'Redacted' : p.annots.some((a) => a.type === 'sig') ? 'Signed' : p.annots.length ? 'Marked' : '';
     el.setAttribute('aria-label', `Page ${i + 1} of ${d.pages.length}${label ? `, ${label.toLowerCase()}` : ''}`);
     // One tab stop for the whole strip: the current page (or the focused one while it has focus).
     if (!side.contains(document.activeElement) || !document.activeElement?.classList.contains('th')) el.tabIndex = i === d.cur ? 0 : -1;
@@ -405,7 +405,7 @@ async function renderContents(d: Doc, body: HTMLElement) {
   body.append(build(outlineData));
 }
 
-const LABEL: Record<Annot['type'], string> = { hl: 'Highlight', ul: 'Underline', text: 'Text', rect: 'Rectangle', ellipse: 'Ellipse', pen: 'Drawing', sig: 'Signature' };
+const LABEL: Record<Annot['type'], string> = { hl: 'Highlight', ul: 'Underline', text: 'Text', rect: 'Rectangle', ellipse: 'Ellipse', pen: 'Drawing', sig: 'Signature', redact: 'Redaction' };
 
 function renderMarks(d: Doc, body: HTMLElement) {
   const groups = d.pages.map((p, i) => ({ p, i })).filter(({ p }) => p.annots.length);

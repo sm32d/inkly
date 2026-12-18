@@ -41,6 +41,7 @@ function paintIcons() {
     pen: ['pen', 'Draw'],
     sign: ['sign', 'Sign'],
     form: ['form', 'Type on page'],
+    redact: ['redact', 'Redact'],
   };
   document.querySelectorAll<HTMLElement>('.tool').forEach((b) => {
     const [icon, label] = TOOLS[b.dataset.tool!];
@@ -84,7 +85,7 @@ function renderStyles() {
     const s = app.selAnnot;
     const d = app.active;
     const a = s && d?.pages.find((p) => p.uid === s.uid)?.annots.find((x) => x.id === s.id);
-    if (d && a && a.type !== 'sig' && a.color !== c) edit(d, () => (a.color = c));
+    if (d && a && a.type !== 'sig' && a.type !== 'redact' && a.color !== c) edit(d, () => (a.color = c));
     emit('style');
   };
   const custom = !list.some((c) => c.toLowerCase() === cur.toLowerCase());

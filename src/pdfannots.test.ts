@@ -28,11 +28,12 @@ function marks(): Annot[] {
     { id: 'ell', type: 'ellipse', ...base, x: 0.55, y: 0.35, w: 0.2, h: 0.12 },
     { id: 'pen', type: 'pen', ...base, ...bboxOfPts(pts), pts },
     { id: 'txt', type: 'text', ...base, x: 0.15, y: 0.8, w: 0.4, h: 0.05, text: 'Hello, world', font: 'serif', bold: true, align: 'center', wrap: true },
+    { id: 'red', type: 'redact', ...base, x: 0.1, y: 0.7, w: 0.3, h: 0.04 },
     { id: 'sig', type: 'sig', ...base, x: 0.6, y: 0.85, w: 0.25, h: 0.07, ar: 0.3, img: PNG },
   ];
 }
 
-const SUBTYPES = { hl: 'Highlight', ul: 'Underline', rect: 'Square', ellipse: 'Circle', pen: 'Ink', text: 'FreeText', sig: 'Stamp' } as const;
+const SUBTYPES = { hl: 'Highlight', ul: 'Underline', rect: 'Square', ellipse: 'Circle', pen: 'Ink', text: 'FreeText', sig: 'Stamp', redact: 'Square' } as const;
 
 const pageRef = (annots: Annot[], rot: number): PageRef => ({ uid: 'p1', src: 0, num: 1, intrinsic: 0, rot, w: W, h: H, annots });
 

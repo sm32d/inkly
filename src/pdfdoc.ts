@@ -227,6 +227,33 @@ async function stampOcr(out: PDFDocument, page: PDFPage, p: PageRef) {
   }
 }
 
+/** Does this page carry a redaction? Such pages are saved as a picture, so what they cover is truly gone. */
+export const hasRedactions = (p: PageRef) => p.annots.some((a) => a.type === 'redact');
+
+/**
+ * Add a page drawn as a picture with every mark burned in (redactions solid black). Nothing of the original page
+ * survives in the output: no text layer, no hidden objects under the black boxes.
+ */
+async function addBurnedPage(out: PDFDocument, d: Doc, p: PageRef) {
+  const { w: dw, h: dh } = dispPts(p);
+  const px = Math.min(2.8, 5000 / Math.max(dw, dh)); // about 200 dpi, capped for huge pages
+  const page = await d.srcs[p.src].pdf.getPage(p.num);
+  const vp = page.getViewport({ scale: px, rotation: totalRot(p) });
+  const c = document.createElement('canvas');
+  c.width = Math.round(vp.width);
+  c.height = Math.round(vp.height);
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  await drawFormValues(d, p, totalRot(p), ctx, c.width, c.height);
+  drawAnnots(ctx, p.annots, c.width, c.height);
+  const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.9));
+  const jpg = await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+  const pg = out.addPage([dw, dh]);
+  pg.drawImage(jpg, { x: 0, y: 0, width: dw, height: dh });
+}
+
 async function stampMarks(out: PDFDocument, page: PDFPage, p: PageRef, locked: boolean) {
   await stampOcr(out, page, p);
   if (!locked) return writeMarks(out, page, p);
@@ -238,16 +265,23 @@ async function stampMarks(out: PDFDocument, page: PDFPage, p: PageRef, locked: b
 }
 
 /**
- * Vector-preserving export: pages are copied as-is. Marks are written as real annotations that other apps and Inkly can\n * edit, or, when locked, burned into the page as a picture.
+ * Vector-preserving export: pages are copied as-is. Marks are written as real annotations that other apps and Inkly can
+ * edit, or, when locked, burned into the page as a picture.
  * Typed form values are written into the PDF's real fields. The fields stay fillable when the page
  * list is unchanged; if pages were merged, reordered or dropped, the fields are flattened instead.
  */
-export async function exportPdf(d: Doc, pageUids?: string[], opts: { locked?: boolean; password?: string | null } = {}): Promise<Uint8Array> {
+export async function exportPdf(
+  d: Doc,
+  pageUids?: string[],
+  opts: { locked?: boolean; password?: string | null; keepRedactions?: boolean } = {},
+): Promise<Uint8Array> {
   const locked = !!opts.locked;
+  // Redactions are burned in unless the caller is only moving the document (new window, recovery copy) and needs them still editable.
+  const burns = (p: PageRef) => !opts.keepRedactions && hasRedactions(p);
   const password = opts.password === undefined ? passwordOf(d) : opts.password;
   const unchanged =
     !pageUids && d.srcs.length === 1 && d.pages.length === d.srcs[0].pdf.numPages && d.pages.every((p, i) => p.src === 0 && p.num === i + 1);
-  if (unchanged && hasValues(d, 0)) {
+  if (unchanged && hasValues(d, 0) && !d.pages.some(burns)) {
     const sd = await PDFDocument.load(d.srcs[0].bytes, { password: d.srcs[0].password });
     fillForm(sd, 0, d.form!);
     for (let i = 0; i < d.pages.length; i++) {
@@ -262,6 +296,10 @@ export async function exportPdf(d: Doc, pageUids?: string[], opts: { locked?: bo
   const srcDocs = new Map<number, PDFDocument>();
   const pages = pageUids ? d.pages.filter((p) => pageUids.includes(p.uid)) : d.pages;
   for (const p of pages) {
+    if (burns(p)) {
+      await addBurnedPage(out, d, p);
+      continue;
+    }
     let sd = srcDocs.get(p.src);
     if (!sd) {
       sd = await PDFDocument.load(d.srcs[p.src].bytes, { password: d.srcs[p.src].password });

@@ -2,7 +2,7 @@
 import { app, emit } from '../store';
 import type { Doc } from '../types';
 import { $, baseName, dialog, h, plural, saveBlob, toast } from '../util';
-import { exportFlattened, exportPdf, passwordOf } from '../pdfdoc';
+import { exportFlattened, exportPdf, hasRedactions, passwordOf } from '../pdfdoc';
 import { exportImage, imageToPdf, outputSize } from '../imgdoc';
 import { menu, popover, type MenuItem } from './popover';
 import { askNewPassword } from './dialogs';
@@ -57,7 +57,9 @@ export async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: bool
   const ok = await saveBlob(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `${base}${opts.smaller ? '-smaller' : opts.selected ? '-selection' : '-edited'}.pdf`, { 'application/pdf': ['.pdf'] });
   if (ok) {
     if (!opts.selected) markExported(d);
-    toast(password ? 'Saved with the new password.' : password === undefined && passwordOf(d) ? 'Saved. It keeps its password.' : 'Saved.');
+    const redacted = d.pages.filter((p) => hasRedactions(p) && (!opts.selected || d.sel.includes(p.uid))).length;
+    if (redacted) toast(`Saved. ${plural(redacted, 'page')} with redactions ${redacted === 1 ? 'is' : 'are'} now a picture, so the text under the black boxes is gone for good.`);
+    else toast(password ? 'Saved with the new password.' : password === undefined && passwordOf(d) ? 'Saved. It keeps its password.' : 'Saved.');
   }
 }
 

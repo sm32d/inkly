@@ -117,6 +117,7 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: 'Ellipse', icon: 'shape', disabled: !d, run: useShape('ellipse') },
         { label: 'Draw', icon: 'pen', disabled: !d, run: useTool('pen') },
         { label: 'Type on page', icon: 'form', disabled: !pdf, run: useTool('form') },
+        { label: 'Redact', icon: 'redact', disabled: !d, run: useTool('redact') },
         { label: 'Sign…', icon: 'sign', disabled: !d, run: () => $('#btn-sign-quick').click() },
         { label: '', sep: true },
         { label: 'Recognise text in scans (OCR)', icon: 'search', disabled: !pdf, run: () => d && void runOcr(d) },

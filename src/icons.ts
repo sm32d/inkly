@@ -16,6 +16,7 @@ const P: Record<string, string> = {
   pen: '<path d="M3.5 14c2-5 3.5-8 5-8s.5 5 2.5 5 2.5-3 5.5-3"/>',
   sign: '<path d="M3 13.5c2-5.5 3.2-8 4.3-8s-.4 6 1.2 6 1.6-3.2 3-3.2 1 2 2.3 2H17"/><path d="M3 16.5h14"/>',
   form: '<rect x="4" y="3" width="12" height="14" rx="1.8"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3"/>',
+  redact: '<rect x="3.5" y="4" width="13" height="12" rx="1.5"/><path d="M6.5 8h7M6.5 12h7" stroke-width="3"/>',
   trash: '<path d="M4.5 6h11M8 6V4h4v2M6 6l.6 9.5h6.8L14 6M8.5 9v4M11.5 9v4"/>',
   plus: '<path d="M10 4.5v11M4.5 10h11"/>',
   close: '<path d="m5 5 10 10M15 5 5 15"/>',

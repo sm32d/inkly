@@ -7,6 +7,7 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - [Opening files](#opening-files)
 - [Reading a PDF](#reading-a-pdf)
 - [Marking up](#marking-up)
+- [Redacting](#redacting)
 - [Text boxes](#text-boxes)
 - [Colours](#colours)
 - [Filling in forms](#filling-in-forms)
@@ -65,6 +66,7 @@ Click **Markup** in the toolbar to show the markup tools. Click **Markup** again
 | **Rectangle / Ellipse** | Drag on the page. Hold **Shift** for a perfect square or circle. Click the small arrow beside the tool to switch between the two. |
 | **Draw** | Freehand drawing with a mouse, trackpad or pen. |
 | **Sign** | Place a saved signature. See [Signing](#signing). |
+| **Redact** | Drag over anything private to black it out. See [Redacting](#redacting). |
 | **Type on page** | Type text anywhere, such as on the lines of a form that has no fillable fields. This places text on the page. |
 
 Pick a colour (and a line thickness for shapes and drawing) from the swatches at the right of the tool row. If a mark is selected, choosing a colour recolours it. **Ctrl+Z** undoes and **Ctrl+Y** redoes, as many steps as you need.
@@ -72,6 +74,19 @@ Pick a colour (and a line thickness for shapes and drawing) from the swatches at
 The pointer changes to show what you can do: a hand over a mark you can move, a closed hand while dragging, and a diagonal arrow over a resize handle.
 
 ![Markup on a lease](images/hero-light.png)
+
+## Redacting
+
+Choose **Redact** and drag over names, numbers or anything else that must not be shared. You can draw several boxes in a row. While you work, a redaction is a dark see-through box so you can check what it covers; you can still move, resize or delete it, and undo works.
+
+![Redacting two lines of a lease](images/redact.png)
+
+When you save, every page that has a redaction is saved as a picture with the boxes solid black. The text and objects under them are **not hidden, they are removed**, so they can't be selected, searched or recovered by other apps. The trade-offs:
+
+- Text on a redacted page is no longer selectable or searchable (other pages are untouched). Run **Recognise text in scans** on the saved copy if you need that back.
+- Form fields on a redacted page are flattened.
+- Your original file is never changed. Check the saved copy before you send it, and remember that redaction only covers what you boxed, so look at every page.
+- Printing and **Save a smaller copy** also black the boxes out for good.
 
 ## Text boxes
 
@@ -267,6 +282,8 @@ To add community themes, choose **View → Install theme file…** or drag a the
 **My HEIC photo won't open.** Most HEIC/HEIF photos open directly. A few use encodings the converter can't read (for example some multi-image or HDR files). Export them as JPG from the phone's share sheet, then open the JPG.
 
 **I reopened a PDF I saved with a password and my marks aren't editable.** A protected file hides its contents from other apps, and Inkly's marks are inside it, so on reopening they show on the page but are treated as part of it. Keep an unprotected copy if you want to keep editing.
+
+**Is a redacted PDF really safe to share?** The saved copy has no text or hidden content under the boxes on redacted pages, and it carries none of the original file's title, author or bookmarks. Anything you did not box, on any page, is still there. Open the saved copy and try to select or search for the covered words to be sure.
 
 **Does Inkly keep copies of my unsaved work?** Only as a safety net. While a file has unsaved changes, a recovery copy is kept in Inkly's local storage on this PC and is removed when you save, close or quit without saving. It is never uploaded. If storage is cleared the copy is lost.
 

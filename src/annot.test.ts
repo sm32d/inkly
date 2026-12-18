@@ -45,6 +45,12 @@ function expectClose(a: Annot[], b: Annot[]) {
 }
 
 describe('rotateCW', () => {
+  it('turns a redaction box like a rectangle', () => {
+    const r = { id: 'x', type: 'redact', ...base, x: 0.1, y: 0.2, w: 0.3, h: 0.1 } as Annot;
+    rotateCW([r], 1);
+    expect([r.x, r.y, r.w, r.h].map((v) => +v.toFixed(3))).toEqual([0.7, 0.1, 0.1, 0.3]);
+  });
+
   it('moves a rectangle the way a clockwise page turn does', () => {
     const [r] = [{ id: 'r', type: 'rect', ...base, x: 0.1, y: 0.2, w: 0.3, h: 0.1 } as Annot];
     rotateCW([r], 1);

@@ -283,7 +283,7 @@ class PageView {
     ctx.clearRect(0, 0, this.ov.width, this.ov.height);
     ctx.scale(k, k);
     const sel = app.selAnnot?.uid === this.p.uid ? app.selAnnot.id : null;
-    drawAnnots(ctx, this.draft ? [...this.p.annots, this.draft] : this.p.annots, W, H, { selected: sel, skip: editingId, accent: cssVar('--acc') });
+    drawAnnots(ctx, this.draft ? [...this.p.annots, this.draft] : this.p.annots, W, H, { selected: sel, skip: editingId, accent: cssVar('--acc'), preview: true });
     this.syncFmt();
   }
 
@@ -324,6 +324,7 @@ class PageView {
     if (t === 'select') return this.downSelect(e, d, fx, fy, W, H);
     if (t === 'pen') return this.downPen(e, d);
     if (t === 'shape') return this.downShape(e, d);
+    if (t === 'redact') return this.downShape(e, d, 'redact');
     if (t === 'text' || t === 'form') {
       e.preventDefault();
       return this.editText(null, fx, fy);
@@ -419,10 +420,11 @@ class PageView {
     window.addEventListener('pointerup', up);
   }
 
-  downShape(e: PointerEvent, d: Doc) {
+  /** Drag out a rectangle, ellipse or redaction. Redactions stay armed so several boxes can be drawn in a row. */
+  downShape(e: PointerEvent, d: Doc, kind: 'shape' | 'redact' = 'shape') {
     e.preventDefault();
     const s = this.coords(e);
-    const a: Annot = { id: uid('a'), type: app.shape, x: s.fx, y: s.fy, w: 0, h: 0, ...this.styleOf('rect') };
+    const a: Annot = { id: uid('a'), type: kind === 'redact' ? 'redact' : app.shape, x: s.fx, y: s.fy, w: 0, h: 0, ...this.styleOf('rect') };
     this.draft = a;
     const mv = (m: PointerEvent) => {
       const c = this.coords(m);
@@ -446,6 +448,7 @@ class PageView {
       const { W, H } = this.size();
       if (a.w * W < 6 || a.h * H < 6) return this.drawOv();
       edit(d, () => this.p.annots.push(a));
+      if (kind === 'redact') return;
       app.selAnnot = { uid: this.p.uid, id: a.id };
       setTool('select');
     };
