@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Third-party software · Inkly</title>
+<meta name="description" content="The open-source software Inkly is built on, with each licence.">
+<meta name="theme-color" content="#dfe9e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1815" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://inkly.sume.uk/third-party/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inkly third-party software">
+<meta property="og:description" content="The open-source software Inkly is built on.">
+<meta property="og:url" content="https://inkly.sume.uk/third-party/">
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/help/help.css">
+</head>
+<body class="help">
+<a class="skip" href="#doc">Skip to the content</a>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Inkly home"><img src="/assets/img/icon.svg" alt="" width="28" height="28"><span>Inkly</span></a>
+  <nav aria-label="Site">
+    <a href="/#real">The app</a>
+    <a href="/#privacy">Privacy</a>
+    <a href="/help/">Help &amp; FAQ</a>
+    <a href="https://github.com/sm32d/inkly">Source</a>
+    <a class="btn btn-sm" href="/#download">Download</a>
+  </nav>
+</header>
+
+<div class="doc-shell solo">
+<main id="doc" class="doc">
+<p class="doc-eyebrow mono">THIRD-PARTY SOFTWARE</p>
+<h1>Built on open-source software</h1>
+<p class="doc-intro">Inkly is free software under the GNU General Public License v3. It stands on the work of the projects below, and we are grateful to their authors. Each is used under its own licence.</p>
+<section class="doc-sec">
+<h2 id="libraries">What Inkly uses</h2>
+<div class="table-wrap"><table><thead><tr><th>Project</th><th>Licence</th><th>Used for</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/mozilla/pdf.js">PDF.js</a></td><td>Apache-2.0</td><td>Drawing PDF pages, selecting text, searching and the outline.</td></tr>
+<tr><td><a href="https://github.com/cantoo-scribe/pdf-lib">pdf-lib (@cantoo fork)</a></td><td>MIT</td><td>Building the saved PDF: copying, rotating and merging pages, and AES-256 encryption.</td></tr>
+<tr><td><a href="https://github.com/naptha/tesseract.js">Tesseract.js</a></td><td>Apache-2.0</td><td>Recognising text in scanned pages, with its English language data. Runs on your PC.</td></tr>
+<tr><td><a href="https://github.com/hoppergee/heic-to">heic-to (libheif)</a></td><td>LGPL-3.0</td><td>Opening HEIC photos from iPhones and many Android phones.</td></tr>
+<tr><td><a href="https://tauri.app">Tauri</a></td><td>MIT or Apache-2.0</td><td>The Windows app shell, installer and file associations.</td></tr>
+<tr><td><a href="https://github.com/microsoft/windows-rs">windows-rs and image</a></td><td>MIT or Apache-2.0</td><td>The Print dialog and sending pages to the printer.</td></tr>
+<tr><td><a href="https://lucide.dev">Lucide</a></td><td>ISC</td><td>The icons in the interface.</td></tr>
+</tbody></table></div>
+<p>The complete list of dependencies is in <a href="https://github.com/sm32d/inkly/blob/main/package.json"><code>package.json</code></a> and <a href="https://github.com/sm32d/inkly/blob/main/src-tauri/Cargo.toml"><code>Cargo.toml</code></a> in the source. Inkly uses the fonts already installed on Windows and bundles none.</p>
+</section>
+<section class="doc-sec">
+<h2 id="lucide">Lucide licence</h2>
+<p>Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.</p>
+<p>Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.</p>
+<p>THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</p>
+</section>
+<p class="doc-foot">Inkly's own licence is the <a href="https://github.com/sm32d/inkly/blob/main/LICENSE">GNU General Public License v3.0</a>.</p>
+</main>
+</div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>Made with
+      <svg class="sg-heart" viewBox="0 0 40 34" role="img" aria-label="love"><path pathLength="1" d="M18.5 28C11 23 3.5 17.5 3.5 10.8C3.5 6.5 6.6 3.8 10.4 3.8C14 3.8 16.9 6.2 18 10.5C19.6 5.8 22.8 3.4 26.4 3.6C30.2 3.8 33 6.8 32.8 11C32.5 18.5 23 24.5 14 31.5"/><circle cx="33.5" cy="27.5" r="3.2"/></svg>
+      in Singapore by <a href="https://sume.uk">SuMe</a> · GPL v3</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/sm32d/inkly">Source</a>
+      <a href="/help/">Help &amp; FAQ</a>
+      <a href="/third-party/" aria-current="page">Third-party software</a>
+      <a href="https://github.com/sm32d/inkly/issues">Report a bug</a>
+      <a href="https://github.com/sm32d/inkly/releases">All releases</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -162,6 +162,7 @@ ${main}
     <nav aria-label="Footer">
       <a href="${REPO}">Source</a>
       <a href="/help/">Help &amp; FAQ</a>
+      <a href="/third-party/">Third-party software</a>
       <a href="${REPO}/issues">Report a bug</a>
       <a href="${REPO}/releases">All releases</a>
     </nav>

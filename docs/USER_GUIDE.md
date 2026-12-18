@@ -215,7 +215,7 @@ Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, h
 | **View** | Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme. |
 | **Page** | Rotate, delete selected pages, insert pages, first / previous / next / last page. |
 | **Tools** | The markup toolbar and every tool, including **Sign…**, and **Recognise text in scans (OCR)**. |
-| **Help** | Keyboard shortcuts and About. |
+| **Help** | **Help and FAQ** (**F1**) opens this guide on the Inkly website in your browser; this is the only time Inkly opens the web, and only when you choose it. Also Keyboard shortcuts and About. |
 
 ![The File menu with Open recent](images/menu-file.png)
 
@@ -232,6 +232,7 @@ Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, h
 | Close the tab | Ctrl+W |
 | Find in the document | Ctrl+F |
 | Next / previous match | F3 / Shift+F3 (or Enter / Shift+Enter in the search box) |
+| Help and FAQ (opens the website) | F1 |
 | Undo / redo | Ctrl+Z / Ctrl+Y |
 | Zoom in / out | Ctrl+= / Ctrl+− or Ctrl+mouse wheel |
 | Fit width | Ctrl+0 |

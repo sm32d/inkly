@@ -102,7 +102,7 @@ The installer on the Releases page is not code-signed. The SignPath Foundation's
 
 ## Third-party software
 
-Inkly is built on [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0) for rendering, [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT, in the [@cantoo fork](https://github.com/cantoo-scribe/pdf-lib) that adds AES-256 encryption) for saving and merging, [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0, with its English language data) for text recognition, [heic-to](https://github.com/hoppergee/heic-to) (LGPL-3.0, bundling libheif) for opening HEIC photos, and [Tauri](https://tauri.app) (MIT or Apache-2.0) for the desktop shell. It uses the fonts already installed on Windows and bundles none.
+The open-source projects Inkly is built on, with their licences, are listed at [inkly.sume.uk/third-party](https://inkly.sume.uk/third-party/) (source: `site/third-party/index.html`).
 
 ## Name
 

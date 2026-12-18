@@ -86,7 +86,7 @@ export function menu(items: MenuItem[], close: () => void, cls = 'menu'): HTMLEl
         const trigger = h(
           'button',
           { type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', onkeydown: (e: KeyboardEvent) => e.key === 'ArrowRight' && (sub.querySelector('button') as HTMLElement | null)?.focus() },
-          h('span', { class: 'mi' }),
+          h('span', { class: 'mi', html: it.icon ? ic(it.icon, 16) : '' }),
           h('span', { class: 'ml' }, it.label),
           h('span', { class: 'mi', html: ic('chevron', 16), style: { transform: 'rotate(-90deg)' } }),
         );

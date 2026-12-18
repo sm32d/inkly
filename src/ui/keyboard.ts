@@ -6,6 +6,7 @@ import { deletePages } from '../sidebar';
 import { guardClose, newWindow } from '../native';
 import { printDoc } from '../print';
 import { pickFiles } from './files';
+import { openHelp } from './help';
 import { quickSave } from './export';
 import { closeDoc } from './tabs';
 import { deleteSelectedMark, selectAllPages } from './commands';
@@ -20,6 +21,7 @@ export function initKeyboard() {
     const mod = e.ctrlKey || e.metaKey;
     const k = e.key.toLowerCase();
     if (document.querySelector('dialog[open]')) return;
+    if (e.key === 'F1') return e.preventDefault(), openHelp();
     if (mod && k === 'o') return e.preventDefault(), pickFiles();
     if (mod && e.shiftKey && k === 'n') return e.preventDefault(), void newWindow();
     if (!d) return;

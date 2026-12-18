@@ -64,3 +64,5 @@
   .anchor{display:none}
 }
 @media (prefers-reduced-motion:reduce){.faq summary::after,.anchor{transition:none}}
+.doc-shell.solo{grid-template-columns:minmax(0,1fr)}
+.doc-shell.solo .doc{margin:0 auto}

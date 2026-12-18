@@ -82,7 +82,7 @@ export function themeFileInput(): HTMLInputElement {
 /* ---------- help ---------- */
 export async function shortcutsDialog() {
   const rows: [string, string][] = [
-    ['Open a file', 'Ctrl+O'], ['New window', 'Ctrl+Shift+N'], ['Print', 'Ctrl+P'], ['Save', 'Ctrl+S'], ['Close tab', 'Ctrl+W'], ['Find in document', 'Ctrl+F'],
+    ['Help and FAQ', 'F1'], ['Open a file', 'Ctrl+O'], ['New window', 'Ctrl+Shift+N'], ['Print', 'Ctrl+P'], ['Save', 'Ctrl+S'], ['Close tab', 'Ctrl+W'], ['Find in document', 'Ctrl+F'],
     ['Undo / Redo', 'Ctrl+Z / Ctrl+Y'], ['Zoom in / out', 'Ctrl+= / Ctrl+−'], ['Fit width', 'Ctrl+0'],
     ['Next / previous page', 'PgDn / PgUp'], ['Delete selected mark or page', 'Del'], ['Deselect, leave tool', 'Esc'],
     ['Bold / Italic / Underline (editing text)', 'Ctrl+B / I / U'], ['Finish editing text', 'Ctrl+Enter'],
@@ -91,6 +91,7 @@ export async function shortcutsDialog() {
 }
 
 const REPO = 'https://github.com/sm32d/inkly';
+export const HELP_URL = 'https://inkly.sume.uk/help/';
 
 export async function aboutDialog() {
   const link = (label: string, url: string) =>
@@ -105,7 +106,7 @@ export async function aboutDialog() {
       'div',
       { class: 'about-main' },
       h('h2', {}, 'Inkly'),
-      h('p', { class: 'about-ver' }, h('span', { class: 'mono-num' }, `Version ${__APP_VERSION__} (64-bit)`), ' · ', link('What’s new', `${REPO}/releases`), ' · ', link('Help', `${REPO}/blob/main/docs/USER_GUIDE.md`)),
+      h('p', { class: 'about-ver' }, h('span', { class: 'mono-num' }, `Version ${__APP_VERSION__} (64-bit)`), ' · ', link('What’s new', `${REPO}/releases`), ' · ', link('Help', HELP_URL)),
       h('div', { class: 'about-status' }, check, h('div', {}, h('b', {}, 'Everything stays on this PC.'), h('p', {}, 'Inkly never connects to the internet, so it doesn’t check for updates. New versions are on the releases page.'))),
       h('p', { class: 'about-text' }, 'A fast, private PDF and image viewer and editor for Windows. Designed and built by ', link('SuMe', 'https://sume.uk'), ', and released as free software under the GNU General Public License v3. Inkly is built on PDF.js, pdf-lib and Tauri.'),
       h(
@@ -115,7 +116,7 @@ export async function aboutDialog() {
         link('Source code', REPO),
         link('Report a bug', `${REPO}/issues`),
         link('Licence', `${REPO}/blob/main/LICENSE`),
-        link('Third-party software', `${REPO}/blob/main/README.md#third-party-software`),
+        link('Third-party software', 'https://inkly.sume.uk/third-party/'),
       ),
       h(
         'div',
