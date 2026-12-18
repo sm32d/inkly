@@ -81,7 +81,7 @@ npx tauri build      # installer in src-tauri\target\release\bundle\nsis\
 
 ## Documentation
 
-- [User guide](docs/USER_GUIDE.md): every feature and shortcut.
+- [User guide](docs/USER_GUIDE.md) (also on the website as [Help and FAQ](https://inkly.sume.uk/help/)): every feature and shortcut.
 - [Architecture](docs/ARCHITECTURE.md): how the code is organised and how marks are stored and exported.
 - [Building and releasing](docs/BUILDING.md): toolchain, packaging, installer options.
 - [Code signing policy](docs/CODE_SIGNING_POLICY.md)

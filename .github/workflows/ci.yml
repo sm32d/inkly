@@ -19,6 +19,9 @@ jobs:
       - run: npm test
       # Type-checks, then builds the production bundle.
       - run: npm run build
+      # The website's Help and FAQ page is generated from docs/USER_GUIDE.md; fail if it is stale.
+      - run: npm run site:help
+      - run: git diff --exit-code site
 
   # Compiles the Rust shell (Windows printing uses GDI, so it only builds on Windows).
   # Free on public repositories; private ones spend their monthly minutes at 2x.

@@ -1,0 +1,329 @@
+<!doctype html>
+<!-- Generated from docs/USER_GUIDE.md by scripts/build-help.mjs. Edit the guide, then run: npm run site:help -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help and FAQ · Inkly</title>
+<meta name="description" content="How to use Inkly: open files, mark up, redact, sign, edit pages, work with images, save and print. Plus answers to common questions.">
+<meta name="theme-color" content="#dfe9e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1815" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://inkly.sume.uk/help/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inkly help and FAQ">
+<meta property="og:description" content="How to use Inkly, with answers to common questions.">
+<meta property="og:url" content="https://inkly.sume.uk/help/">
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/help/help.css">
+</head>
+<body class="help">
+<a class="skip" href="#doc">Skip to the guide</a>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Inkly home"><img src="/assets/img/icon.svg" alt="" width="28" height="28"><span>Inkly</span></a>
+  <nav aria-label="Site">
+    <a href="/#real">The app</a>
+    <a href="/#privacy">Privacy</a>
+    <a href="/help/" aria-current="page">Help &amp; FAQ</a>
+    <a href="https://github.com/sm32d/inkly">Source</a>
+    <a class="btn btn-sm" href="/#download">Download</a>
+  </nav>
+</header>
+
+<div class="doc-shell">
+  <aside class="doc-side" aria-label="Guide contents">
+    <label class="doc-search"><span class="sr">Search the guide</span><input id="q" type="search" placeholder="Search the guide" autocomplete="off"></label>
+    <nav id="toc" aria-label="On this page">
+      <ul>
+<li><a href="#opening-files">Opening files</a><ul><li><a href="#several-windows">Several windows</a></li></ul></li>
+<li><a href="#reading-a-pdf">Reading a PDF</a></li>
+<li><a href="#marking-up">Marking up</a></li>
+<li><a href="#redacting">Redacting</a></li>
+<li><a href="#text-boxes">Text boxes</a></li>
+<li><a href="#colours">Colours</a></li>
+<li><a href="#filling-in-forms">Filling in forms</a></li>
+<li><a href="#signing">Signing</a></li>
+<li><a href="#editing-pages">Editing pages</a></li>
+<li><a href="#working-with-images">Working with images</a></li>
+<li><a href="#saving-and-exporting">Saving and exporting</a><ul><li><a href="#if-inkly-closes-unexpectedly">If Inkly closes unexpectedly</a></li><li><a href="#printing">Printing</a></li></ul></li>
+<li><a href="#scanned-pages-ocr">Scanned pages (OCR)</a></li>
+<li><a href="#menus">Menus</a></li>
+<li><a href="#keyboard-and-mouse-shortcuts">Keyboard and mouse shortcuts</a></li>
+<li><a href="#using-inkly-with-the-keyboard-or-a-screen-reader">Using Inkly with the keyboard or a screen reader</a></li>
+<li><a href="#themes">Themes</a></li>
+<li><a href="#limits-and-faq">Limits and FAQ</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main id="doc" class="doc">
+    <p class="doc-eyebrow mono">HELP AND FAQ · INKLY 0.3.0</p>
+    <h1>How to use Inkly</h1>
+    <div class="doc-intro"><p>Inkly opens PDFs and images, lets you mark them up, sign them and edit their pages, and saves the result as a new file. Everything happens on your PC.</p>
+</div>
+    <p id="none" class="doc-none" hidden>Nothing in the guide matches that. Try a shorter word, or <a href="https://github.com/sm32d/inkly/issues">ask on GitHub</a>.</p>
+<section id="sec-opening-files" class="doc-sec" aria-labelledby="opening-files">
+<h2 id="opening-files"><a class="anchor" href="#opening-files" aria-label="Link to this section">#</a>Opening files</h2>
+<ul>
+<li><strong>File → Open…</strong>, the <strong>+</strong> button in the tab bar, or <strong>Ctrl+O</strong>.</li>
+<li>Drag a file anywhere onto the window.</li>
+<li>In File Explorer, right-click a PDF or image and choose <strong>Open with → Inkly</strong>. You can also make Inkly the default app in Windows Settings.</li>
+<li><strong>File → Open recent</strong> lists the last ten files you opened with the Open dialog, from File Explorer or by &quot;Open with&quot; (desktop app only; drag and drop doesn&#39;t add to it). <strong>Clear recent files</strong> empties the list.</li>
+<li>Each file opens in its own tab. A dot on a tab means it has changes you haven&#39;t exported.</li>
+</ul>
+<p>Supported files: PDF, PNG, JPG, WebP, GIF, BMP, AVIF and HEIC/HEIF photos from iPhones and many Android phones. HEIC photos are converted on your PC when opened. Password-protected PDFs ask for the password when opened and keep it when saved.</p>
+<h3 id="several-windows"><a class="anchor" href="#several-windows" aria-label="Link to this section">#</a>Several windows</h3>
+<ul>
+<li><strong>File → New window</strong> (<strong>Ctrl+Shift+N</strong>) opens a second Inkly window.</li>
+<li>To move a tab into its own window, drag it down or off the window, right-click it and choose <strong>Move to new window</strong>, or use <strong>File → Move tab to new window</strong>. Your marks come with it and stay editable. The tab closes in the first window once the new one has opened. Undo history doesn&#39;t travel, and an image&#39;s marks and adjustments are baked into the picture (saved as PNG). This works in the desktop app only.</li>
+</ul>
+<p><img src="/assets/help/welcome-light.png" alt="Welcome screen" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-reading-a-pdf" class="doc-sec" aria-labelledby="reading-a-pdf">
+<h2 id="reading-a-pdf"><a class="anchor" href="#reading-a-pdf" aria-label="Link to this section">#</a>Reading a PDF</h2>
+<p>The sidebar on the left has three tabs:</p>
+<ul>
+<li><strong>Pages</strong>: thumbnails of every page. Click one to jump to it.</li>
+<li><strong>Contents</strong>: the PDF&#39;s own table of contents, if it has one.</li>
+<li><strong>Marks</strong>: the marks you&#39;ve added, grouped by page. Click one to jump to it and select it.</li>
+</ul>
+<p>Use the toolbar and the <strong>View</strong> menu to change how the page is shown:</p>
+<ul>
+<li><strong>Zoom in / out</strong> buttons, or <strong>Ctrl+=</strong> and <strong>Ctrl+−</strong>. <strong>Ctrl+0</strong> fits the page to the window width. The zoom menu also offers 50%, 75%, 100%, 150% and 200%.</li>
+<li><strong>Continuous scroll</strong> shows all pages in one long column. <strong>One page at a time</strong> shows a single page; use the arrow keys or PgUp and PgDn to turn it.</li>
+<li><strong>Search</strong> with <strong>Ctrl+F</strong>. Only the words you typed are highlighted, and the current match is darker orange. The box shows where you are, for example &quot;3 of 33&quot;. Press <strong>Enter</strong> (or <strong>F3</strong>) for the next match and <strong>Shift+Enter</strong> (or <strong>Shift+F3</strong>) for the previous one, or use the arrows beside the box. This steps through every match, including several on one page, and wraps around at the end.</li>
+</ul>
+</section>
+<section id="sec-marking-up" class="doc-sec" aria-labelledby="marking-up">
+<h2 id="marking-up"><a class="anchor" href="#marking-up" aria-label="Link to this section">#</a>Marking up</h2>
+<p>Click <strong>Markup</strong> in the toolbar to show the markup tools. Click <strong>Markup</strong> again to hide them.</p>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>
+<tr><td><strong>Select</strong></td><td>Click a mark to select it. Drag to move it. Drag its corner handle to resize it. Press <strong>Delete</strong> to remove it.</td></tr>
+<tr><td><strong>Highlight</strong></td><td>Select text in the PDF, or drag across it, and it is highlighted.</td></tr>
+<tr><td><strong>Underline</strong></td><td>The same, with a line under the text.</td></tr>
+<tr><td><strong>Text</strong></td><td>Click the page and type. See <a href="#text-boxes">Text boxes</a>.</td></tr>
+<tr><td><strong>Rectangle / Ellipse</strong></td><td>Drag on the page. Hold <strong>Shift</strong> for a perfect square or circle. Click the small arrow beside the tool to switch between the two.</td></tr>
+<tr><td><strong>Draw</strong></td><td>Freehand drawing with a mouse, trackpad or pen.</td></tr>
+<tr><td><strong>Sign</strong></td><td>Place a saved signature. See <a href="#signing">Signing</a>.</td></tr>
+<tr><td><strong>Redact</strong></td><td>Drag over anything private to black it out. See <a href="#redacting">Redacting</a>.</td></tr>
+<tr><td><strong>Type on page</strong></td><td>Type text anywhere, such as on the lines of a form that has no fillable fields. This places text on the page.</td></tr>
+</tbody></table></div>
+<p>Pick a colour (and a line thickness for shapes and drawing) from the swatches at the right of the tool row. If a mark is selected, choosing a colour recolours it. <strong>Ctrl+Z</strong> undoes and <strong>Ctrl+Y</strong> redoes, as many steps as you need.</p>
+<p>The pointer changes to show what you can do: a hand over a mark you can move, a closed hand while dragging, and a diagonal arrow over a resize handle.</p>
+<p><img src="/assets/help/hero-light.png" alt="Markup on a lease" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-redacting" class="doc-sec" aria-labelledby="redacting">
+<h2 id="redacting"><a class="anchor" href="#redacting" aria-label="Link to this section">#</a>Redacting</h2>
+<p>Choose <strong>Redact</strong> and drag over names, numbers or anything else that must not be shared. You can draw several boxes in a row. While you work, a redaction is a dark see-through box so you can check what it covers; you can still move, resize or delete it, and undo works.</p>
+<p><img src="/assets/help/redact.png" alt="Redacting two lines of a lease" width="1282" height="822" loading="lazy"></p>
+<p>When you save, every page that has a redaction is saved as a picture with the boxes solid black. The text and objects under them are <strong>not hidden, they are removed</strong>, so they can&#39;t be selected, searched or recovered by other apps. The trade-offs:</p>
+<ul>
+<li>Text on a redacted page is no longer selectable or searchable (other pages are untouched). Run <strong>Recognise text in scans</strong> on the saved copy if you need that back.</li>
+<li>Form fields on a redacted page are flattened.</li>
+<li>Your original file is never changed. Check the saved copy before you send it, and remember that redaction only covers what you boxed, so look at every page.</li>
+<li>Printing and <strong>Save a smaller copy</strong> also black the boxes out for good.</li>
+</ul>
+</section>
+<section id="sec-text-boxes" class="doc-sec" aria-labelledby="text-boxes">
+<h2 id="text-boxes"><a class="anchor" href="#text-boxes" aria-label="Link to this section">#</a>Text boxes</h2>
+<p>Choose <strong>Text</strong>, click where you want the text and type. A formatting bar appears above the box:</p>
+<ul>
+<li><strong>Font</strong>: Segoe UI, Georgia, Cascadia Mono or Segoe Script.</li>
+<li><strong>Size</strong> in points. Use the <strong>−</strong> and <strong>+</strong> buttons or type a number.</li>
+<li><strong>Bold</strong>, <strong>italic</strong> and <strong>underline</strong>.</li>
+<li><strong>Alignment</strong>: left, centre or right.</li>
+<li><strong>Colour</strong>: six quick colours and a button for the full picker.</li>
+</ul>
+<p>To finish, click outside the box or press <strong>Ctrl+Enter</strong>. <strong>Esc</strong> cancels. While typing, <strong>Ctrl+B</strong>, <strong>Ctrl+I</strong> and <strong>Ctrl+U</strong> toggle bold, italic and underline.</p>
+<p>To change a box later, select it (the same bar appears) or <strong>double-click</strong> it to edit its text. To make the text wrap, select the box and <strong>drag its corner handle</strong>: the width you drag to becomes the width of the box, and the text wraps inside it. Change the font size from the bar.</p>
+<p>New text boxes start with the font, size and colour you used last.</p>
+<p><img src="/assets/help/text-formatting.png" alt="Text formatting" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-colours" class="doc-sec" aria-labelledby="colours">
+<h2 id="colours"><a class="anchor" href="#colours" aria-label="Link to this section">#</a>Colours</h2>
+<p>The rainbow button opens the colour picker:</p>
+<ul>
+<li><strong>Theme colours</strong>: a grid of greys and ten hues in five shades each.</li>
+<li><strong>Standard colours</strong>: ten ready-made colours.</li>
+<li><strong>Recent</strong>: the colours you picked last.</li>
+<li><strong>Hex field</strong>: type any colour such as <code>#1D4ED8</code> and press <strong>Apply</strong>.</li>
+</ul>
+<p><img src="/assets/help/colour-picker.png" alt="Colour picker" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-filling-in-forms" class="doc-sec" aria-labelledby="filling-in-forms">
+<h2 id="filling-in-forms"><a class="anchor" href="#filling-in-forms" aria-label="Link to this section">#</a>Filling in forms</h2>
+<p>When a PDF has fillable fields, Inkly tells you how many it found and shows each one with a pale green fill.</p>
+<ul>
+<li><strong>Text fields</strong>: click and type. Multi-line fields take several lines.</li>
+<li><strong>Check boxes and radio buttons</strong>: click to tick or choose.</li>
+<li><strong>Drop-down lists</strong>: pick an entry.</li>
+<li>The fields work while the <strong>Select</strong> tool is active. Choose another tool to mark over a field instead.</li>
+<li>Tab moves from one field to the next.</li>
+</ul>
+<p>Export as usual. The values are written into the PDF&#39;s own fields, so other PDF apps and online portals can read them. If you changed the page list (merged, reordered or deleted pages, or exported a selection), the fields are flattened into plain page content instead. Edits to fields are not part of Undo; clear a field by deleting its text.</p>
+<p>A PDF with no fillable fields, such as a scan, can still be filled with the <strong>Type on page</strong> tool.</p>
+</section>
+<section id="sec-signing" class="doc-sec" aria-labelledby="signing">
+<h2 id="signing"><a class="anchor" href="#signing" aria-label="Link to this section">#</a>Signing</h2>
+<p>Open <strong>Sign</strong> in the toolbar. From there you can:</p>
+<ul>
+<li><strong>Create a signature…</strong>: draw it in the box with a mouse, trackpad, pen or finger, then choose <strong>Use signature</strong>.</li>
+<li><strong>Use a photo of your signature…</strong>: sign on plain white paper in good light and photograph it straight on. Pick the photo, then adjust <strong>Ink sensitivity</strong> until the preview shows clean ink on a transparent background.</li>
+<li><strong>Saved signatures</strong>: click one to arm it, then click on the page where it should go. Drag it to move it and drag the corner to resize it. The bin button deletes a saved signature.</li>
+</ul>
+<p>Signatures are saved on this device only. When a page has a signature, the Export button reads <strong>Export signed copy</strong> and the page&#39;s thumbnail gets a <strong>Signed</strong> stamp.</p>
+<p><img src="/assets/help/signatures.png" alt="Signatures" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-editing-pages" class="doc-sec" aria-labelledby="editing-pages">
+<h2 id="editing-pages"><a class="anchor" href="#editing-pages" aria-label="Link to this section">#</a>Editing pages</h2>
+<p>In the <strong>Pages</strong> tab:</p>
+<ul>
+<li><strong>Reorder</strong> by dragging a thumbnail to a new position.</li>
+<li><strong>Select</strong> pages by clicking. <strong>Ctrl+click</strong> adds or removes a page, <strong>Shift+click</strong> selects a range, and <strong>Ctrl+A</strong> selects all.</li>
+<li><strong>Rotate</strong> and <strong>delete</strong> with the small buttons on a thumbnail, or use the <strong>Page</strong> menu and the rotate buttons in the toolbar for the selected pages. <strong>Delete</strong> removes the selected pages.</li>
+<li><strong>Insert pages from a PDF…</strong> merges another PDF into this one, after the selected page.</li>
+<li><strong>Copy pages to another open PDF</strong> by dragging their thumbnails onto that PDF&#39;s tab. They are added at the end. To choose the spot, keep the thumbnails over the tab for a moment: the tab opens, and you can drop them between its thumbnails. The original pages stay where they are, and marks, rotation and typed form values come along. <strong>Ctrl+Z</strong> in the receiving tab undoes it.</li>
+<li><strong>Export only some pages</strong>: select them, then <strong>File → Save selected pages</strong>.</li>
+</ul>
+<p>Thumbnails show <strong>Marked</strong> or <strong>Signed</strong> stamps when a page has marks. Marks follow the page when you rotate or reorder it.</p>
+<p><img src="/assets/help/page-editing.png" alt="Page editing" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-working-with-images" class="doc-sec" aria-labelledby="working-with-images">
+<h2 id="working-with-images"><a class="anchor" href="#working-with-images" aria-label="Link to this section">#</a>Working with images</h2>
+<p>Open a PNG, JPG, WebP, GIF, BMP or AVIF image. The sidebar shows:</p>
+<ul>
+<li><strong>Adjust</strong>: sliders for brightness, contrast and saturation. The fill grows from the centre, so an unchanged slider reads empty. <strong>Reset adjustments</strong> puts them back.</li>
+<li><strong>Size</strong>: width and height in pixels, with the aspect ratio locked.</li>
+<li><strong>Crop</strong>: click <strong>Crop image</strong>, drag the frame&#39;s edges and corners, then apply it, or choose <strong>Cancel</strong> (or press <strong>Esc</strong>).</li>
+</ul>
+<p>Rotate with the toolbar buttons. All the markup tools and signing work on images too.</p>
+<p>To save, use <strong>Export → Save as image…</strong> to choose PNG, JPEG or WebP (and quality for JPEG and WebP), or <strong>Save as PDF</strong> to put the image on a PDF page.</p>
+<p><img src="/assets/help/image-editing.png" alt="Image editing" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-saving-and-exporting" class="doc-sec" aria-labelledby="saving-and-exporting">
+<h2 id="saving-and-exporting"><a class="anchor" href="#saving-and-exporting" aria-label="Link to this section">#</a>Saving and exporting</h2>
+<p>Inkly never overwrites the original. <strong>Ctrl+S</strong> or <strong>Export</strong> saves a copy named <code>&lt;name&gt;-edited</code>.</p>
+<p>For PDFs, the <strong>Export</strong> menu offers:</p>
+<ul>
+<li><strong>Save as PDF</strong>: your pages are kept as they were. Marks are saved as real PDF annotations, so other PDF apps can edit them, and Inkly lets you edit them again when you reopen the file.</li>
+<li><strong>Save with marks locked in</strong>: burns the marks into the page as a picture so nobody can move or remove them. Use it for a signed copy you send out.</li>
+<li><strong>Save a smaller copy (flattened)</strong>: turns each page into an image to shrink the file. It only helps scanned or image-heavy PDFs, the text is no longer selectable, and Inkly refuses and tells you if the result wouldn&#39;t be smaller.</li>
+<li><strong>Save with a password…</strong>: asks for a password (twice) and saves a copy that needs it to open. It uses AES-256 encryption. Inkly can&#39;t recover a forgotten password.</li>
+<li><strong>Save N selected pages</strong>: exports only the pages selected in the sidebar.</li>
+</ul>
+<p>A PDF you opened with a password keeps it when you save: Inkly encrypts the copy with the same password. Choose <strong>Save without the password</strong> (it appears in the menu for such files) to save an unprotected copy.</p>
+<h3 id="if-inkly-closes-unexpectedly"><a class="anchor" href="#if-inkly-closes-unexpectedly" aria-label="Link to this section">#</a>If Inkly closes unexpectedly</h3>
+<p>While you have unsaved changes, Inkly quietly keeps a recovery copy on this PC a few seconds after each edit. If Inkly crashes or Windows restarts, the next time you start Inkly it asks <strong>Restore unsaved work?</strong> Choose <strong>Restore</strong> to get the files back with your marks and page changes still editable, or <strong>Discard</strong> to throw them away. The copy is deleted when you save or close the file, or when you choose <strong>Quit anyway</strong>.</p>
+<h3 id="printing"><a class="anchor" href="#printing" aria-label="Link to this section">#</a>Printing</h3>
+<p><strong>File → Print…</strong> (<strong>Ctrl+P</strong>) opens the standard Windows Print dialog. Choose a printer, the number of copies and, if you like, a page range such as 1-3, 5. Inkly then prints those pages with their marks and any form values you typed. Each page is scaled to fit the paper, and landscape pages switch the printer to landscape. Any printer works, including &quot;Microsoft Print to PDF&quot; and &quot;Microsoft XPS Document Writer&quot;, which ask where to save the file.</p>
+<p>If the dialog shows a printer error and <strong>Print</strong> is greyed out, that printer&#39;s Windows setup is damaged. Pick another printer, or reinstall &quot;Microsoft Print to PDF&quot; under Settings → System → Optional features → More Windows features.</p>
+<p>If you close a tab or quit with changes that haven&#39;t been exported, Inkly asks first.</p>
+</section>
+<section id="sec-scanned-pages-ocr" class="doc-sec" aria-labelledby="scanned-pages-ocr">
+<h2 id="scanned-pages-ocr"><a class="anchor" href="#scanned-pages-ocr" aria-label="Link to this section">#</a>Scanned pages (OCR)</h2>
+<p>A scanned page is just a picture, so you can&#39;t search or select its text. Choose <strong>Tools → Recognise text in scans (OCR)</strong> and Inkly reads every page that has no text of its own. A small message shows the progress and has a <strong>Cancel</strong> button; pages already done are kept.</p>
+<p>When it finishes you can search the document, see matches highlighted on the scan, and select and copy the words. The text also goes into the PDF you save, invisibly under the picture, so other apps can search it too. Recognition covers English, runs entirely on your PC, and can be undone with <strong>Ctrl+Z</strong>. Pages that already have text are left alone, and images (as opposed to PDFs) are not recognised.</p>
+<p>Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, handwriting and very small print give poorer results.</p>
+</section>
+<section id="sec-menus" class="doc-sec" aria-labelledby="menus">
+<h2 id="menus"><a class="anchor" href="#menus" aria-label="Link to this section">#</a>Menus</h2>
+<div class="table-wrap"><table><thead><tr><th>Menu</th><th>Contents</th></tr></thead><tbody>
+<tr><td><strong>File</strong></td><td>Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, print, move tab to new window, close tab, exit.</td></tr>
+<tr><td><strong>Edit</strong></td><td>Undo, redo, delete the selected mark, select all pages, find.</td></tr>
+<tr><td><strong>View</strong></td><td>Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme.</td></tr>
+<tr><td><strong>Page</strong></td><td>Rotate, delete selected pages, insert pages, first / previous / next / last page.</td></tr>
+<tr><td><strong>Tools</strong></td><td>The markup toolbar and every tool, including <strong>Sign…</strong>, and <strong>Recognise text in scans (OCR)</strong>.</td></tr>
+<tr><td><strong>Help</strong></td><td>Keyboard shortcuts and About.</td></tr>
+</tbody></table></div>
+<p><img src="/assets/help/menu-file.png" alt="The File menu with Open recent" width="1282" height="822" loading="lazy"></p>
+<p><img src="/assets/help/menu-tools.png" alt="The Tools menu" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-keyboard-and-mouse-shortcuts" class="doc-sec" aria-labelledby="keyboard-and-mouse-shortcuts">
+<h2 id="keyboard-and-mouse-shortcuts"><a class="anchor" href="#keyboard-and-mouse-shortcuts" aria-label="Link to this section">#</a>Keyboard and mouse shortcuts</h2>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Shortcut</th></tr></thead><tbody>
+<tr><td>Open a file</td><td>Ctrl+O</td></tr>
+<tr><td>New window</td><td>Ctrl+Shift+N</td></tr>
+<tr><td>Print</td><td>Ctrl+P</td></tr>
+<tr><td>Save</td><td>Ctrl+S</td></tr>
+<tr><td>Close the tab</td><td>Ctrl+W</td></tr>
+<tr><td>Find in the document</td><td>Ctrl+F</td></tr>
+<tr><td>Next / previous match</td><td>F3 / Shift+F3 (or Enter / Shift+Enter in the search box)</td></tr>
+<tr><td>Undo / redo</td><td>Ctrl+Z / Ctrl+Y</td></tr>
+<tr><td>Zoom in / out</td><td>Ctrl+= / Ctrl+− or Ctrl+mouse wheel</td></tr>
+<tr><td>Fit width</td><td>Ctrl+0</td></tr>
+<tr><td>Next / previous page</td><td>PgDn / PgUp</td></tr>
+<tr><td>First / last page</td><td>Home / End</td></tr>
+<tr><td>Delete the selected mark or pages</td><td>Delete</td></tr>
+<tr><td>Deselect, or leave the current tool</td><td>Esc</td></tr>
+<tr><td>Select all pages (in the sidebar)</td><td>Ctrl+A</td></tr>
+<tr><td>Bold / italic / underline (while typing)</td><td>Ctrl+B / Ctrl+I / Ctrl+U</td></tr>
+<tr><td>Finish a text box</td><td>Ctrl+Enter</td></tr>
+<tr><td>Square or circle while drawing a shape</td><td>Hold Shift</td></tr>
+</tbody></table></div>
+</section>
+<section id="sec-using-inkly-with-the-keyboard-or-a-screen-reader" class="doc-sec" aria-labelledby="using-inkly-with-the-keyboard-or-a-screen-reader">
+<h2 id="using-inkly-with-the-keyboard-or-a-screen-reader"><a class="anchor" href="#using-inkly-with-the-keyboard-or-a-screen-reader" aria-label="Link to this section">#</a>Using Inkly with the keyboard or a screen reader</h2>
+<p>Everything can be done without a mouse, except placing marks, which needs a pointer.</p>
+<ul>
+<li><strong>Skip link:</strong> the first Tab stop is <em>Skip to the document</em>.</li>
+<li><strong>Menus:</strong> Tab to the menu bar, then use <strong>Left/Right</strong> to move between menus and <strong>Down</strong> to open one. In an open menu, <strong>Up/Down/Home/End</strong> move between items, <strong>Right/Left</strong> open and close submenus, <strong>Enter</strong> chooses, and <strong>Esc</strong> closes and returns you to the menu bar.</li>
+<li><strong>Tabs:</strong> the open files form one tab list. <strong>Left/Right/Home/End</strong> switch files, <strong>Delete</strong> closes the tab, and the <strong>Menu key</strong> (or <strong>Shift+F10</strong>) opens the tab&#39;s menu.</li>
+<li><strong>Sidebar:</strong> <strong>Left/Right</strong> switch between Pages, Contents and Marks. In the page strip, <strong>Up/Down/Home/End</strong> move between pages, <strong>Shift+Up/Down</strong> extends the selection, <strong>Enter</strong> or <strong>Space</strong> selects, <strong>Alt+Up/Down</strong> moves the selected pages, and <strong>Delete</strong> removes them.</li>
+<li><strong>The document:</strong> it is a tab stop too, so the arrow keys and <strong>PgUp/PgDn</strong> scroll it. Each page is named (for example <em>Page 3 of 12</em>), and the text of a PDF is available to screen readers.</li>
+<li><strong>Search:</strong> the match count (for example <em>3 of 33</em>) is announced as you move with <strong>Enter</strong> or <strong>F3</strong>.</li>
+<li><strong>Dialogs:</strong> <strong>Enter</strong> in a text box confirms, <strong>Esc</strong> cancels.</li>
+<li><strong>Windows High Contrast</strong> and the reduced-motion setting are respected.</li>
+</ul>
+</section>
+<section id="sec-themes" class="doc-sec" aria-labelledby="themes">
+<h2 id="themes"><a class="anchor" href="#themes" aria-label="Link to this section">#</a>Themes</h2>
+<p>Inkly follows your Windows light or dark setting. To force one, use <strong>View → Theme</strong>: Light, Dark, or <strong>Pure black</strong> (true black panels for OLED screens; the document page keeps its paper colour). The choice is remembered.</p>
+<p>To add community themes, choose <strong>View → Install theme file…</strong> or drag a theme <code>.json</code> onto the window. Remove or export themes with <strong>View → Manage themes…</strong>. To make your own, see <a href="https://github.com/sm32d/inkly/blob/main/docs/THEMES.md" rel="noopener">Making and installing themes</a>.</p>
+<p><img src="/assets/help/hero-dark.png" alt="Dark theme" width="1282" height="822" loading="lazy"></p>
+</section>
+<section id="sec-limits-and-faq" class="doc-sec" aria-labelledby="limits-and-faq">
+<h2 id="limits-and-faq"><a class="anchor" href="#limits-and-faq" aria-label="Link to this section">#</a>Limits and FAQ</h2>
+<details class="faq" id="is-anything-sent-over-the-internet"><summary>Is anything sent over the internet?</summary><div class="faq-a"><p>No. Files stay on your PC and Inkly has no account, telemetry or cloud features. Text recognition included: its engine and English data are part of the app.</p>
+</div></details>
+<details class="faq" id="can-i-edit-my-marks-after-saving"><summary>Can I edit my marks after saving?</summary><div class="faq-a"><p>Yes. Save as PDF stores them as real annotations. Reopen the file in Inkly and they are editable again, and other PDF apps can edit them too. If another app moved or changed a mark, Inkly shows it but treats it as part of the page. Text outside the standard Latin fonts is saved as a picture in the annotation (still editable in Inkly), and other apps may restyle fonts a little. Use &quot;Save with marks locked in&quot; when nobody should be able to change them.</p>
+</div></details>
+<details class="faq" id="can-i-edit-text-thats-already-in-the-pdf"><summary>Can I edit text that&#39;s already in the PDF?</summary><div class="faq-a"><p>No. Inkly adds marks on top of pages; it doesn&#39;t rewrite the PDF&#39;s own text.</p>
+</div></details>
+<details class="faq" id="can-i-fill-in-a-form"><summary>Can I fill in a form?</summary><div class="faq-a"><p>Yes. If the PDF has fillable fields, Inkly shows them with a pale green fill when you open it and tells you how many there are. Click a field and type, tick a box, pick a radio button or choose from a list. The values are saved into the exported PDF&#39;s own fields, so they can be read by other apps and websites.</p>
+</div></details>
+<details class="faq" id="my-forms-fields-turned-into-plain-text-after-export"><summary>My form&#39;s fields turned into plain text after export.</summary><div class="faq-a"><p>If you merge, reorder or delete pages, or export only selected pages, Inkly flattens the fields so every value stays in the right place. Export without changing the pages to keep them fillable.</p>
+</div></details>
+<details class="faq" id="the-tool-doesnt-fill-my-form"><summary>The tool doesn&#39;t fill my form.</summary><div class="faq-a"><p>Some forms have no real fields (for example a scanned form). Use <strong>Type on page</strong> to type onto the lines. Signature fields are not filled; use <strong>Sign</strong> instead.</p>
+</div></details>
+<details class="faq" id="my-heic-photo-wont-open"><summary>My HEIC photo won&#39;t open.</summary><div class="faq-a"><p>Most HEIC/HEIF photos open directly. A few use encodings the converter can&#39;t read (for example some multi-image or HDR files). Export them as JPG from the phone&#39;s share sheet, then open the JPG.</p>
+</div></details>
+<details class="faq" id="i-reopened-a-pdf-i-saved-with-a-password-and-my-marks-arent-editable"><summary>I reopened a PDF I saved with a password and my marks aren&#39;t editable.</summary><div class="faq-a"><p>A protected file hides its contents from other apps, and Inkly&#39;s marks are inside it, so on reopening they show on the page but are treated as part of it. Keep an unprotected copy if you want to keep editing.</p>
+</div></details>
+<details class="faq" id="is-a-redacted-pdf-really-safe-to-share"><summary>Is a redacted PDF really safe to share?</summary><div class="faq-a"><p>The saved copy has no text or hidden content under the boxes on redacted pages, and it carries none of the original file&#39;s title, author or bookmarks. Anything you did not box, on any page, is still there. Open the saved copy and try to select or search for the covered words to be sure.</p>
+</div></details>
+<details class="faq" id="does-inkly-keep-copies-of-my-unsaved-work"><summary>Does Inkly keep copies of my unsaved work?</summary><div class="faq-a"><p>Only as a safety net. While a file has unsaved changes, a recovery copy is kept in Inkly&#39;s local storage on this PC and is removed when you save, close or quit without saving. It is never uploaded. If storage is cleared the copy is lost.</p>
+</div></details>
+<details class="faq" id="where-are-my-saved-signatures"><summary>Where are my saved signatures?</summary><div class="faq-a"><p>In the app&#39;s local storage on this device. They aren&#39;t uploaded or synced, and they are lost if the app&#39;s storage is cleared.</p>
+</div></details></section>
+    <p class="doc-foot">Found a mistake or something missing? <a href="https://github.com/sm32d/inkly/issues" rel="noopener">Tell us on GitHub</a>. This page is the same guide as <a href="https://github.com/sm32d/inkly/blob/main/docs/USER_GUIDE.md" rel="noopener">docs/USER_GUIDE.md</a> in the source.</p>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>Made with
+      <svg class="sg-heart" viewBox="0 0 40 34" role="img" aria-label="love"><path pathLength="1" d="M18.5 28C11 23 3.5 17.5 3.5 10.8C3.5 6.5 6.6 3.8 10.4 3.8C14 3.8 16.9 6.2 18 10.5C19.6 5.8 22.8 3.4 26.4 3.6C30.2 3.8 33 6.8 32.8 11C32.5 18.5 23 24.5 14 31.5"/><circle cx="33.5" cy="27.5" r="3.2"/></svg>
+      in Singapore by <a href="https://sume.uk">SuMe</a> · GPL v3</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/sm32d/inkly">Source</a>
+      <a href="/help/">Help &amp; FAQ</a>
+      <a href="https://github.com/sm32d/inkly/issues">Report a bug</a>
+      <a href="https://github.com/sm32d/inkly/releases">All releases</a>
+    </nav>
+  </div>
+</footer>
+<script src="/help/help.js"></script>
+</body>
+</html>

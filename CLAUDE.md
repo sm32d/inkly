@@ -16,7 +16,7 @@ Read first: [PRODUCT.md](PRODUCT.md) (who and why), [DESIGN.md](DESIGN.md) (the 
 - `src/main.ts` only wires things together. Interface code lives in `src/ui/`, one file per concern; put a command that a menu, button and shortcut all trigger in `ui/commands.ts` once instead of copying it.
 - Mark geometry is stored as fractions of the page so zoom, rotation and export keep working.
 - Never use Apple's name or marks in the product or the site.
-- Update `docs/USER_GUIDE.md` and affected screenshots in `docs/images` when the UI changes.
+- Update `docs/USER_GUIDE.md` and affected screenshots in `docs/images` when the UI changes, then run `npm run site:help` to regenerate the website's Help and FAQ page (`site/help/index.html`, CI fails if it is stale).
 
 ## Shared tooling
 

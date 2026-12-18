@@ -92,6 +92,7 @@ Before tagging:
 1. Update the version in the three files above.
 2. Run `npm test` and `npm run build` and, ideally, `npx tauri build`, then install the result and open a PDF and an image.
 3. Update the screenshots in `docs/images` if the interface changed.
+4. Run `npm run site:help` so the website's Help and FAQ page matches the guide, and commit the result.
 
 ## Regenerating the icon
 
