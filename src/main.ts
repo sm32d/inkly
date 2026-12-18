@@ -16,6 +16,7 @@ import { initCommands } from './ui/commands';
 import { initExport } from './ui/export';
 import { mountMenubar } from './ui/menubar';
 import { initKeyboard } from './ui/keyboard';
+import { initContextMenu } from './ui/contextmenu';
 import { initRecovery, offerRecovery } from './ui/recovery';
 
 // Start-up. Each piece of the interface lives in src/ui; this file only wires them together.
@@ -27,6 +28,7 @@ initExport();
 mountMenubar();
 applyTheme(savedTheme());
 initKeyboard();
+initContextMenu();
 
 /* ---------- state sync ---------- */
 on('docs', renderTabs);

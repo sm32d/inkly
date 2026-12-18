@@ -41,6 +41,7 @@ src-tauri/            Rust shell, installer settings and icons
 | `menubar.ts` | What each top menu contains. It only composes commands defined elsewhere. |
 | `commands.ts` | Commands several places trigger (view mode, rotate, delete the selected mark, select all pages, text recognition), so a menu item, a button and a shortcut share one implementation. |
 | `keyboard.ts` | Global shortcuts and the quit guard. |
+| `contextmenu.ts` | Inkly's own right-click menus for marks, selected text, the page, thumbnails and the empty state; the browser's menu never shows except in text fields. Which menu to show is decided in `ctxrules.ts` (unit-tested). |
 | `toolbar.ts` | Static icons, the Markup toggle, the tool buttons, colour and width pickers. |
 | `files.ts` | Open, recent files, drag and drop, sample files, inserting pages. |
 | `export.ts` | Saving. `saveItems()` is the single list of save commands, used by both the Export button and the File menu. |

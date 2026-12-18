@@ -26,7 +26,7 @@ function armSignature(sig: string, kind: Kind = 'sig') {
 }
 
 /** Arm today's date: the next click on a page writes it there as text. */
-function armDate() {
+export function armDate() {
   setTool('sign');
   app.armedKind = 'date';
   toast('Click on the page where the date should go.');

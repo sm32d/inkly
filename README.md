@@ -27,6 +27,7 @@ Inkly brings the everyday jobs people do in Apple Preview to Windows 11: sign a 
 - Highlight, underline and strike through selected text; add text boxes, rectangles, ellipses, lines, arrows and freehand drawing; sticky notes and a stamp library (Approved, Draft, today's date and more).
 - Text boxes have fonts, size, bold, italic, underline, alignment and a full colour picker. Drag a box's corner to wrap the text.
 - Sign by drawing, typing your name, or from a photo of your signature, with saved initials and an Add-today's-date shortcut. Signatures are saved on this device only.
+- Right-click a mark, selected text, a page or a thumbnail for the commands that fit.
 - **Help → Find a feature** (Ctrl+K) finds a command from plain words like "hide a name".
 - Move, resize, recolour and delete any mark, with undo and redo.
 - **Redact:** draw black boxes over private details. Saving turns those pages into pictures, so the text underneath is really gone, not just covered.

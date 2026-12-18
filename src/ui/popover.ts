@@ -5,7 +5,14 @@ import { ic } from '../icons';
 let closePop: (() => void) | null = null;
 export const closePopover = () => closePop?.();
 
-export function popover(anchor: HTMLElement, build: (close: () => void) => HTMLElement, align: 'start' | 'end' = 'start') {
+/** Open a popover at a point (a right-click), rather than under a button. */
+export function popoverAt(x: number, y: number, build: (close: () => void) => HTMLElement) {
+  const spot = h('span', { tabindex: -1, 'aria-hidden': 'true', style: { position: 'fixed', left: `${x}px`, top: `${y - 6}px`, width: '0', height: '0' } });
+  document.body.append(spot);
+  popover(spot, build, 'start', () => spot.remove());
+}
+
+export function popover(anchor: HTMLElement, build: (close: () => void) => HTMLElement, align: 'start' | 'end' = 'start', onClose?: () => void) {
   closePop?.();
   const pop = h('div', { class: 'pop', role: 'menu' });
   const close = () => {
@@ -13,6 +20,7 @@ export function popover(anchor: HTMLElement, build: (close: () => void) => HTMLE
     pop.remove();
     if (hadFocus) anchor.focus({ preventScroll: true }); // keep the keyboard where it was
     anchor.setAttribute('aria-expanded', 'false');
+    onClose?.();
     document.removeEventListener('pointerdown', outside, true);
     document.removeEventListener('keydown', key, true);
     closePop = null;
@@ -58,7 +66,7 @@ export function popover(anchor: HTMLElement, build: (close: () => void) => HTMLE
   const r = anchor.getBoundingClientRect();
   const left = align === 'end' ? r.right - pop.offsetWidth : r.left;
   pop.style.left = `${Math.max(8, Math.min(left, innerWidth - pop.offsetWidth - 8))}px`;
-  pop.style.top = `${r.bottom + 6}px`;
+  pop.style.top = `${Math.max(8, Math.min(r.bottom + 6, innerHeight - pop.offsetHeight - 8))}px`;
   anchor.setAttribute('aria-expanded', 'true');
   document.addEventListener('pointerdown', outside, true);
   document.addEventListener('keydown', key, true);
