@@ -1364,6 +1364,7 @@ dialog textarea,
 }
 .dlg-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 24px 20px;
@@ -1700,7 +1701,7 @@ select.ff{padding:0 1px;appearance:auto}
 .merge-tools select { max-width: 16rem; }
 #quick-tasks { border-top:1px solid var(--line); padding-top:1em; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 #quick-tasks .btn { justify-content:start; }
-#quick-tasks .btn:last-child { grid-column:1/-1; }
+#quick-tasks .btn:last-child:nth-child(odd) { grid-column:1/-1; }
 .merge-tools select, .arrange select {
   color:var(--ink); background:var(--pop); font:inherit; padding:.4em;
   border:1px solid var(--line); border-radius:.4em;

@@ -38,7 +38,6 @@
           <com:ComServer>
             <com:SurrogateServer DisplayName="Inkly">
               <com:Class Id="73EA9337-8574-46A1-B38E-740341302CC1" Path="InklyExplorer.dll" ThreadingModel="Both"/>
-              <com:Class Id="73EA9337-8574-46A1-B38E-740341302CC2" Path="InklyExplorer.dll" ThreadingModel="Both"/>
             </com:SurrogateServer>
           </com:ComServer>
         </com:Extension>
@@ -46,7 +45,6 @@
           <desktop4:FileExplorerContextMenus>
             <desktop5:ItemType Type="*">
               <desktop5:Verb Id="InklyCombine" Clsid="73EA9337-8574-46A1-B38E-740341302CC1"/>
-              <desktop5:Verb Id="InklyArrange" Clsid="73EA9337-8574-46A1-B38E-740341302CC2"/>
             </desktop5:ItemType>
           </desktop4:FileExplorerContextMenus>
         </desktop4:Extension>

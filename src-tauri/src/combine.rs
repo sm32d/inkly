@@ -6,6 +6,15 @@ use std::{
 };
 
 #[tauri::command]
+pub fn explorer_menu_settings() -> Result<(), String> {
+    std::process::Command::new("explorer.exe")
+        .arg("ms-settings:personalization-contextmenu")
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub fn explorer_actions(enabled: Option<bool>) -> Result<bool, String> {
     let dir = PathBuf::from(env::var_os("LOCALAPPDATA").ok_or("Missing local data directory")?)
         .join("app.inkly.desktop");
@@ -30,7 +39,6 @@ pub fn explorer_actions(enabled: Option<bool>) -> Result<bool, String> {
 #[tauri::command]
 pub fn explorer_job() -> Result<Option<(String, Vec<String>)>, String> {
     let action = match env::args().nth(1).as_deref() {
-        Some("--inkly-arrange") => "arrange",
         Some("--inkly-combine") => "combine",
         _ => return Ok(None),
     };

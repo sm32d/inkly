@@ -13,7 +13,6 @@ using namespace Microsoft::WRL;
 using namespace std;
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 constexpr GUID combine = {0x73ea9337,0x8574,0x46a1,{0xb3,0x8e,0x74,0x03,0x41,0x30,0x2c,0xc1}};
-constexpr GUID arrange = {0x73ea9337,0x8574,0x46a1,{0xb3,0x8e,0x74,0x03,0x41,0x30,0x2c,0xc2}};
 
 static bool selection(IShellItemArray* items, vector<wstring>& paths) {
     wchar_t local[32768];
@@ -33,13 +32,19 @@ static bool selection(IShellItemArray* items, vector<wstring>& paths) {
 }
 
 // Pass one selection in a private child environment. No shell quoting, temp files or command-line length limit.
-static HRESULT launch(bool review, const vector<wstring>& paths) {
+static wstring executable() {
     wchar_t dll[32768];
     DWORD len = GetModuleFileNameW((HMODULE)&__ImageBase,dll,32768);
-    if (!len || len>=32768) return E_FAIL;
+    if (!len || len>=32768) return {};
     wstring exe(dll);
     exe = exe.substr(0,exe.find_last_of(L'\\')+1)+L"inkly.exe";
-    wstring cmd = L"\""+exe+(review ? L"\" --inkly-arrange" : L"\" --inkly-combine");
+    return exe;
+}
+
+static HRESULT launch(const vector<wstring>& paths) {
+    const auto exe = executable();
+    if (exe.empty()) return E_FAIL;
+    wstring cmd = L"\""+exe+L"\" --inkly-combine";
     vector<wstring> vars;
     auto block = GetEnvironmentStringsW();
     if (!block) return E_FAIL;
@@ -62,35 +67,37 @@ static HRESULT launch(bool review, const vector<wstring>& paths) {
 
 class Command final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,IExplorerCommand> {
 public:
-    bool review=false;
     HRESULT STDMETHODCALLTYPE GetTitle(IShellItemArray* items, PWSTR* out) override {
         DWORD n=0;
         if (items) items->GetCount(&n);
-        return SHStrDupW(review ? L"Combine and arrange…" : n==1 ? L"Convert to PDF" : L"Combine into PDF",out);
+        return SHStrDupW(n==1 ? L"Convert to PDF" : L"Combine into PDF",out);
     }
-    HRESULT STDMETHODCALLTYPE GetIcon(IShellItemArray*,PWSTR*) override {return E_NOTIMPL;}
+    HRESULT STDMETHODCALLTYPE GetIcon(IShellItemArray*,PWSTR* out) override try {
+        *out = nullptr;
+        const auto exe = executable();
+        if (exe.empty()) return E_FAIL;
+        return SHStrDupW((exe+L",0").c_str(),out);
+    } catch (...) {return E_OUTOFMEMORY;}
     HRESULT STDMETHODCALLTYPE GetToolTip(IShellItemArray*,PWSTR*) override {return E_NOTIMPL;}
-    HRESULT STDMETHODCALLTYPE GetCanonicalName(GUID* id) override {*id=review?arrange:combine;return S_OK;}
+    HRESULT STDMETHODCALLTYPE GetCanonicalName(GUID* id) override {*id=combine;return S_OK;}
     HRESULT STDMETHODCALLTYPE GetState(IShellItemArray* items, BOOL, EXPCMDSTATE* state) override try {
         vector<wstring> paths;
-        *state=selection(items,paths) && (!review || paths.size()>1) ? ECS_ENABLED : ECS_HIDDEN;
+        *state=selection(items,paths) ? ECS_ENABLED : ECS_HIDDEN;
         return S_OK;
     } catch (...) {return E_FAIL;}
     HRESULT STDMETHODCALLTYPE Invoke(IShellItemArray* items,IBindCtx*) override try {
         vector<wstring> paths;
-        return selection(items,paths) ? launch(review,paths) : E_INVALIDARG;
+        return selection(items,paths) ? launch(paths) : E_INVALIDARG;
     } catch (...) {return E_FAIL;}
     HRESULT STDMETHODCALLTYPE GetFlags(EXPCMDFLAGS* flags) override {*flags=ECF_DEFAULT;return S_OK;}
     HRESULT STDMETHODCALLTYPE EnumSubCommands(IEnumExplorerCommand**) override {return E_NOTIMPL;}
 };
 class Factory final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,IClassFactory> {
 public:
-    bool review=false;
     HRESULT STDMETHODCALLTYPE CreateInstance(IUnknown* outer,REFIID iid,void** out) override {
         if (outer) return CLASS_E_NOAGGREGATION;
         auto cmd=Make<Command>();
         if (!cmd) return E_OUTOFMEMORY;
-        cmd->review=review;
         return cmd.CopyTo(iid,out);
     }
     HRESULT STDMETHODCALLTYPE LockServer(BOOL lock) override {
@@ -100,10 +107,9 @@ public:
     }
 };
 STDAPI DllGetClassObject(REFCLSID id,REFIID iid,void** out) {
-    if (id!=combine && id!=arrange) return CLASS_E_CLASSNOTAVAILABLE;
+    if (id!=combine) return CLASS_E_CLASSNOTAVAILABLE;
     auto factory=Make<Factory>();
     if (!factory) return E_OUTOFMEMORY;
-    factory->review=id==arrange;
     return factory.CopyTo(iid,out);
 }
 STDAPI DllCanUnloadNow() {

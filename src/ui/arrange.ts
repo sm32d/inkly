@@ -245,7 +245,7 @@ export function arrange(files: File[] = [], quick = false) {
       checkCancelled();
       cancel.disabled = true;
       if (write) {
-        if (!(await saveCombined(doc, automatic ? quickFolder(files) : undefined))) return;
+        if (!(await saveCombined(doc, automatic ? quickFolder(files) : undefined, automatic && doc.pages.length > 1))) return;
       } else {
         app.docs.push(doc);
         emit('docs');

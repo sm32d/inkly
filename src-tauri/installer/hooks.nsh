@@ -9,7 +9,10 @@
   SetRegView 64
   File "${INKLY_EXPLORER}"
   !insertmacro InklyVerb 1 Combine
-  !insertmacro InklyVerb 2 Arrange
+  WriteRegStr HKCU "Software\Classes\*\shell\InklyCombine" "Icon" "$INSTDIR\inkly.exe,0"
+  ; Remove the extra verb when upgrading an earlier build.
+  DeleteRegKey HKCU "Software\Classes\*\shell\InklyArrange"
+  DeleteRegKey HKCU "Software\Classes\CLSID\{73EA9337-8574-46A1-B38E-740341302CC2}"
 !macroend
 !macro NSIS_HOOK_PREUNINSTALL
   SetRegView 64

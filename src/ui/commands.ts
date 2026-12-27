@@ -2,6 +2,7 @@
 // undo, deleting a mark, selecting pages and text recognition. Each lives here once so the menus and shortcuts share it.
 import { app, activate, edit, emit, redo, undo } from '../store';
 import type { Doc } from '../types';
+import { isTauri } from '../native';
 import { arrange } from './arrange';
 import { insertParts } from './mergeIO';
 import { openFiles } from './files';
@@ -107,6 +108,7 @@ export function initCommands() {
   task('Images to PDF', mergeFiles);
   task('Split PDF', () => choose((d) => void splitPdf(d)));
   task('Sign a document', () => choose(() => $('#btn-sign-quick').click(), '.pdf,image/*,.heic,.heif'));
+  if (isTauri) task('File Explorer actions…', explorerSettings);
   task('Find a feature…', () => void import('./menubar').then((m) => m.findFeature()));
   $('#btn-zoom-out').addEventListener('click', () => zoomBy(1 / 1.2));
   $('#btn-zoom-in').addEventListener('click', () => zoomBy(1.2));
@@ -193,13 +195,15 @@ export async function explorerSettings() {
     const choice = await dialog(
       'File Explorer actions',
       enabled
-        ? 'Inkly shows PDF conversion and merge commands when you right-click supported files.'
-        : 'Inkly’s right-click commands are hidden in File Explorer.',
+        ? 'To show Inkly on the main right-click menu, open Windows settings and move Inkly from App extensions to the main menu. This option is available on newer Windows 11 versions.'
+        : 'Inkly’s right-click command is hidden. Show it to customise its position in Windows settings.',
       [
         { label: 'Cancel', value: 'cancel' },
-        { label: enabled ? 'Hide commands' : 'Show commands', value: 'change', primary: true },
+        { label: enabled ? 'Hide command' : 'Show command', value: 'change', primary: !enabled },
+        ...(enabled ? [{ label: 'Open Windows settings', value: 'settings', primary: true }] : []),
       ],
     );
+    if (choice === 'settings') await invoke('explorer_menu_settings');
     if (choice === 'change') await invoke('explorer_actions', { enabled: !enabled });
   } catch (e) {
     toast(String(e), 'error');

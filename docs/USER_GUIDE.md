@@ -166,9 +166,11 @@ Signatures are saved on this device only. When a page has a signature, the Expor
 
 ## Combining PDFs and photos
 
-In File Explorer, select PDFs and images together, right-click and choose **Combine into PDF**. For a single image, choose **Convert to PDF**. If the commands aren’t visible, look under **App extensions → Inkly PDF** for multiple files or **App extensions → Convert to PDF** for one image. On other Windows versions, check **Show more options**. The quick action follows Explorer's file order. It saves beside the originals and adds a number if the name is taken. If the sources are in different folders or the folder isn't writable, choose a destination. After saving, choose **Open** or **Show in folder**. Use **File → File Explorer actions** to hide or restore the commands.
+In File Explorer, select PDFs and images together, right-click and choose **Combine into PDF**. For a single image, choose **Convert to PDF**. Look under **App extensions** or **Show more options** if the command isn’t visible. The quick action follows Explorer's file order. It saves beside the originals and adds a number if the name is taken. If the sources are in different folders or the folder isn't writable, choose a destination. After a quick merge, choose **Rearrange pages** to change the order and save another copy. **Open** and **Show in folder** are also available.
 
-To check the order first, choose **Combine and arrange…** in Explorer, or **File → Merge PDFs and images…** in Inkly.
+To put Inkly on the main right-click menu on supported Windows 11 versions, choose **File Explorer actions** on the welcome screen or in **File**, then **Open Windows settings**. Move Inkly to the main menu under **App extensions**. Windows controls which placement options are available.
+
+To check the order first, choose **File → Merge PDFs and images…** in Inkly.
 
 1. Drop files in the list, choose **Add files**, or use **Add open tab** to include unsaved edits.
 2. Drag a row by its grip. Hold near the top or bottom to scroll, or use the wheel while dragging. With the row focused, **Alt+Up/Down** moves it. **Sort by name** orders the list by filename.

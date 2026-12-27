@@ -121,7 +121,7 @@ Recognised text (`PageRef.ocr`) is stored as word boxes in fractions of the unro
 
 `src-tauri/` is a Tauri 2 app with the following additions.
 
-- **Explorer**: `installer/explorer.cpp` implements two IExplorerCommand handlers. The MSIX manifest registers surrogate COM classes and NSIS registers per-user shell verbs. The handler launches one process with the ordered paths in a private environment block. `combine.rs` validates the job and publishes verified temporary files with a no-replace move. See [packaging](BUILDING.md#explorer-commands).
+- **Explorer**: `installer/explorer.cpp` implements one IExplorerCommand with a selection-dependent label and the executable icon. MSIX registers a surrogate COM class and NSIS registers a per-user shell verb. The handler launches one process with the ordered paths in a private environment block. `combine.rs` validates the job and publishes verified temporary files with a no-replace move. See [packaging](BUILDING.md#explorer-commands).
 
 - **Window**: no native frame (`decorations: false`). The web layer draws the title bar, tabs and caption buttons (`native.ts`) and marks the bar `data-tauri-drag-region`. `dragDropEnabled` is off so the page receives file drops itself.
 - **Commands** (`src-tauri/src/lib.rs`): `launch_paths` returns files passed on the command line (file associations and "Open with"), and `read_path` returns a file's bytes. The web layer calls them once at start-up.

@@ -92,7 +92,7 @@ export function quickFolder(files: PathFile[]) {
   return folders.size === 1 ? files[0].path?.slice(0, files[0].path.lastIndexOf('\\') + 1) : undefined;
 }
 
-export async function saveCombined(d: Doc, folder?: string) {
+export async function saveCombined(d: Doc, folder?: string, offerArrange = false) {
   const bytes = await exportPdf(d);
   let password = passwordOf(d);
   const check = await openPdf(bytes, d.name, async () => {
@@ -128,9 +128,12 @@ export async function saveCombined(d: Doc, folder?: string) {
     }
     const action = await dialog('PDF saved', path, [
       { label: 'Done', value: 'done' },
+      ...(offerArrange ? [{ label: 'Rearrange pages', value: 'arrange' }] : []),
       { label: 'Show in folder', value: 'folder' },
       { label: 'Open', value: 'open', primary: true },
     ]);
+    // Keep the original inputs in the arrange window. Further saves create a new copy.
+    if (action === 'arrange') return false;
     try {
       if (action === 'folder') await invoke('reveal_combined', { path });
       if (action === 'open') await newWindow(path);
