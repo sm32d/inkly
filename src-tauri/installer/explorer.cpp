@@ -14,6 +14,10 @@ using namespace std;
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 constexpr GUID combine = {0x73ea9337,0x8574,0x46a1,{0xb3,0x8e,0x74,0x03,0x41,0x30,0x2c,0xc1}};
 
+constexpr GUID quick = {0x73ea9337,0x8574,0x46a1,{0xb3,0x8e,0x74,0x03,0x41,0x30,0x2c,0xc3}};
+constexpr GUID arrange = {0x73ea9337,0x8574,0x46a1,{0xb3,0x8e,0x74,0x03,0x41,0x30,0x2c,0xc2}};
+enum class Action { Menu, Quick, Arrange };
+
 static bool selection(IShellItemArray* items, vector<wstring>& paths) {
     wchar_t local[32768];
     const auto size = GetEnvironmentVariableW(L"LOCALAPPDATA",local,32768);
@@ -28,7 +32,11 @@ static bool selection(IShellItemArray* items, vector<wstring>& paths) {
         CoTaskMemFree(path);
         if (!PathMatchSpecW(paths.back().c_str(),L"*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif;*.avif;*.heic;*.heif;*.pdf")) return false;
     }
-    return n>1 || !PathMatchSpecW(paths[0].c_str(),L"*.pdf");
+    return true;
+}
+
+static bool canQuick(const vector<wstring>& paths) {
+    return paths.size()>1 || !PathMatchSpecW(paths[0].c_str(),L"*.pdf");
 }
 
 // Pass one selection in a private child environment. No shell quoting, temp files or command-line length limit.
@@ -41,10 +49,10 @@ static wstring executable() {
     return exe;
 }
 
-static HRESULT launch(const vector<wstring>& paths) {
+static HRESULT launch(const vector<wstring>& paths, Action action) {
     const auto exe = executable();
     if (exe.empty()) return E_FAIL;
-    wstring cmd = L"\""+exe+L"\" --inkly-combine";
+    wstring cmd = L"\""+exe+(action==Action::Arrange ? L"\" --inkly-arrange" : L"\" --inkly-combine");
     vector<wstring> vars;
     auto block = GetEnvironmentStringsW();
     if (!block) return E_FAIL;
@@ -67,7 +75,10 @@ static HRESULT launch(const vector<wstring>& paths) {
 
 class Command final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,IExplorerCommand> {
 public:
+    Action action = Action::Menu;
     HRESULT STDMETHODCALLTYPE GetTitle(IShellItemArray* items, PWSTR* out) override {
+        if (action==Action::Menu) return SHStrDupW(L"Inkly",out);
+        if (action==Action::Arrange) return SHStrDupW(L"Combine and arrange…",out);
         DWORD n=0;
         if (items) items->GetCount(&n);
         return SHStrDupW(n==1 ? L"Convert to PDF" : L"Combine into PDF",out);
@@ -79,19 +90,65 @@ public:
         return SHStrDupW((exe+L",0").c_str(),out);
     } catch (...) {return E_OUTOFMEMORY;}
     HRESULT STDMETHODCALLTYPE GetToolTip(IShellItemArray*,PWSTR*) override {return E_NOTIMPL;}
-    HRESULT STDMETHODCALLTYPE GetCanonicalName(GUID* id) override {*id=combine;return S_OK;}
+    HRESULT STDMETHODCALLTYPE GetCanonicalName(GUID* id) override {*id=action==Action::Menu ? combine : action==Action::Quick ? quick : arrange;return S_OK;}
     HRESULT STDMETHODCALLTYPE GetState(IShellItemArray* items, BOOL, EXPCMDSTATE* state) override try {
         vector<wstring> paths;
-        *state=selection(items,paths) ? ECS_ENABLED : ECS_HIDDEN;
+        *state=selection(items,paths) && (action!=Action::Quick || canQuick(paths)) ? ECS_ENABLED : ECS_HIDDEN;
         return S_OK;
     } catch (...) {return E_FAIL;}
     HRESULT STDMETHODCALLTYPE Invoke(IShellItemArray* items,IBindCtx*) override try {
         vector<wstring> paths;
-        return selection(items,paths) ? launch(paths) : E_INVALIDARG;
+        if (action==Action::Menu) return E_NOTIMPL;
+        if (!selection(items,paths) || (action==Action::Quick && !canQuick(paths))) return E_INVALIDARG;
+        return launch(paths,action);
     } catch (...) {return E_FAIL;}
-    HRESULT STDMETHODCALLTYPE GetFlags(EXPCMDFLAGS* flags) override {*flags=ECF_DEFAULT;return S_OK;}
-    HRESULT STDMETHODCALLTYPE EnumSubCommands(IEnumExplorerCommand**) override {return E_NOTIMPL;}
+    HRESULT STDMETHODCALLTYPE GetFlags(EXPCMDFLAGS* flags) override {*flags=action==Action::Menu ? ECF_HASSUBCOMMANDS : ECF_DEFAULT;return S_OK;}
+    HRESULT STDMETHODCALLTYPE EnumSubCommands(IEnumExplorerCommand** out) override;
 };
+
+// Explorer clones and resets this cursor independently for each menu surface.
+class Children final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,IEnumExplorerCommand> {
+    ULONG index=0;
+public:
+    HRESULT STDMETHODCALLTYPE Next(ULONG count,IExplorerCommand** out,ULONG* fetched) override {
+        if (!out || (!fetched && count!=1)) return E_POINTER;
+        ULONG done=0;
+        if (fetched) *fetched=0;
+        while (done<count && index<2) {
+            auto child=Make<Command>();
+            if (!child) {
+                while (done) out[--done]->Release();
+                return E_OUTOFMEMORY;
+            }
+            child->action=index++==0 ? Action::Quick : Action::Arrange;
+            out[done++]=child.Detach();
+        }
+        if (fetched) *fetched=done;
+        return done==count ? S_OK : S_FALSE;
+    }
+    HRESULT STDMETHODCALLTYPE Skip(ULONG count) override {
+        const auto advance=min(count,2UL-index);
+        index+=advance;
+        return advance==count ? S_OK : S_FALSE;
+    }
+    HRESULT STDMETHODCALLTYPE Reset() override {index=0;return S_OK;}
+    HRESULT STDMETHODCALLTYPE Clone(IEnumExplorerCommand** out) override {
+        if (!out) return E_POINTER;
+        auto copy=Make<Children>();
+        if (!copy) return E_OUTOFMEMORY;
+        copy->index=index;
+        *out=copy.Detach();
+        return S_OK;
+    }
+};
+
+HRESULT Command::EnumSubCommands(IEnumExplorerCommand** out) {
+    if (!out) return E_POINTER;
+    *out=nullptr;
+    if (action!=Action::Menu) return E_NOTIMPL;
+    *out=Make<Children>().Detach();
+    return *out ? S_OK : E_OUTOFMEMORY;
+}
 class Factory final : public RuntimeClass<RuntimeClassFlags<ClassicCom>,IClassFactory> {
 public:
     HRESULT STDMETHODCALLTYPE CreateInstance(IUnknown* outer,REFIID iid,void** out) override {

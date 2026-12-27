@@ -39,6 +39,7 @@ pub fn explorer_actions(enabled: Option<bool>) -> Result<bool, String> {
 #[tauri::command]
 pub fn explorer_job() -> Result<Option<(String, Vec<String>)>, String> {
     let action = match env::args().nth(1).as_deref() {
+        Some("--inkly-arrange") => "arrange",
         Some("--inkly-combine") => "combine",
         _ => return Ok(None),
     };
