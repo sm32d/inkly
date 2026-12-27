@@ -166,7 +166,7 @@ Signatures are saved on this device only. When a page has a signature, the Expor
 
 ## Combining PDFs and photos
 
-In File Explorer, select PDFs and images together, right-click and choose **Combine into PDF**. For a single image, choose **Convert to PDF**. Check **Show more options** if the commands aren't visible. The quick action follows Explorer's file order. It saves beside the originals and adds a number if the name is taken. If the sources are in different folders or the folder isn't writable, choose a destination. After saving, choose **Open** or **Show in folder**. Use **File → File Explorer actions** to hide or restore the commands.
+In File Explorer, select PDFs and images together, right-click and choose **Combine into PDF**. For a single image, choose **Convert to PDF**. If the commands aren’t visible, look under **App extensions → Inkly PDF** for multiple files or **App extensions → Convert to PDF** for one image. On other Windows versions, check **Show more options**. The quick action follows Explorer's file order. It saves beside the originals and adds a number if the name is taken. If the sources are in different folders or the folder isn't writable, choose a destination. After saving, choose **Open** or **Show in folder**. Use **File → File Explorer actions** to hide or restore the commands.
 
 To check the order first, choose **Combine and arrange…** in Explorer, or **File → Merge PDFs and images…** in Inkly.
 
