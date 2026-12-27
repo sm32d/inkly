@@ -13,6 +13,10 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+/.agents/
+/.codex/
+/.vercel/
+/site/.vercel/
 
 # Local env and secrets
 .env
