@@ -1,0 +1,29 @@
+name: Deploy website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inkly-site-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Advance Vercel's production branch
+        run: |
+          git merge-base --is-ancestor origin/site-production HEAD
+          if [ "$(git rev-parse origin/site-production)" = "$GITHUB_SHA" ]; then
+            echo "Already published to site-production." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/site-production
+          echo "Sent $GITHUB_SHA to [Vercel](https://vercel.com/sm32ds-projects/inkly-site/deployments). Check the production build there." >> "$GITHUB_STEP_SUMMARY"

@@ -41,6 +41,12 @@ npm run build       # type-check (tsc --noEmit) and production bundle into dist/
 
 `npm test` runs the Vitest unit tests; CI runs them and the same build. `npm run dev` and `npm run build` first copy the text-recognition engine (Tesseract worker, WebAssembly core and English data, about 7 MB) from `node_modules` into `public/ocr` with `scripts/copy-ocr.mjs`. That folder is git-ignored, and the files ship inside the installer, so recognition never touches the network.
 
+## Publishing the website
+
+Open [Actions → Deploy website](https://github.com/sm32d/inkly/actions/workflows/deploy-site.yml), select **Run workflow**, leave **main** selected and run it. The workflow advances `site-production` to the main commit selected at dispatch. It refuses divergent history and skips an unchanged commit. Reserve this branch for the workflow. A direct push to it also publishes.
+
+Vercel's `inkly-site` project builds `site/` from `site-production`. Check the [production deployment](https://vercel.com/sm32ds-projects/inkly-site/deployments) after the branch update. Retry failed builds there. Pushes to main still run CI, while `site/vercel.json` disables Vercel builds for main. Other branches retain previews.
+
 ## Building the installer
 
 ```powershell
