@@ -32,11 +32,20 @@ export const app = {
 export const clonePages = (pages: PageRef[]): PageRef[] => pages.map((p) => ({ ...p, annots: structuredClone(p.annots) }));
 
 function snap(d: Doc): Snap {
-  return { pages: clonePages(d.pages), img: d.img ? { ...d.img } : undefined };
+  return { srcs: [...d.srcs], sourceValues: {...d.form}, pages: clonePages(d.pages), img: d.img ? { ...d.img } : undefined };
 }
 
 function restore(d: Doc, s: Snap) {
   d.pages = clonePages(s.pages);
+  // Keep edits to surviving fields. Restore values only for sources brought back by Redo.
+  if (s.srcs && s.srcs.length !== d.srcs.length) {
+    const boundary = Math.min(d.srcs.length, s.srcs.length);
+    const values = d.form ??= {};
+    for (const key of Object.keys(values)) if (Number(key.split('|')[0]) >= boundary) delete values[key];
+    for (const [key,value] of Object.entries(s.sourceValues ?? {}))
+      if (Number(key.split('|')[0]) >= boundary) values[key] = value;
+    d.srcs = [...s.srcs];
+  }
   if (s.img) d.img = { ...s.img };
 }
 

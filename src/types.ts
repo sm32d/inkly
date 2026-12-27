@@ -77,7 +77,10 @@ export interface ImgState {
   quality: number;
 }
 
+type FormSnapshot = Record<string, string | boolean>;
 export interface Snap {
+  srcs?: Src[];
+  sourceValues?: FormSnapshot;
   pages: PageRef[];
   img?: ImgState;
 }

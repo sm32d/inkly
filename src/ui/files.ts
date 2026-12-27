@@ -1,8 +1,10 @@
 // Getting files in: the Open dialog, recent files, drag and drop, sample files and inserting pages from another PDF.
 import { app, activate, emit } from '../store';
 import type { Doc } from '../types';
-import { $, plural, toast } from '../util';
-import { insertPdf, openPdf } from '../pdfdoc';
+import { $, dialog, plural, toast } from '../util';
+import { insertFiles } from './mergeIO';
+import { arrange } from './arrange';
+import { openPdf } from '../pdfdoc';
 import { countFields } from '../forms';
 import { openImage } from '../imgdoc';
 import { hooks } from '../sidebar';
@@ -63,32 +65,13 @@ export const pickFiles = () => {
     .catch((e) => toast(`Couldn’t open that file. ${e?.message ?? e}`, 'error'));
 };
 
-/** Choose PDFs to insert after the selected pages (Page → Insert pages from a PDF…). */
-export const pickInsertFiles = () => fileInsert().click();
+
 
 export function initFiles() {
   hooks.insertFiles = async (files, at) => {
     const d = app.active;
     if (!d || d.kind !== 'pdf') return;
-    const pdfs = files.filter(isPdf);
-    if (!pdfs.length) return toast('Only PDFs can be inserted.', 'error');
-    d.undo.push({ pages: structuredClone(d.pages), img: undefined });
-    d.redo.length = 0;
-    let pos = at;
-    try {
-      for (const f of pdfs) {
-        const pages = await insertPdf(d, new Uint8Array(await f.arrayBuffer()), f.name, pos, () => askPassword(f.name));
-        pos += pages.length;
-      }
-      d.dirty = true;
-      d.exported = false;
-      emit('pages');
-      emit('dirty');
-      toast(`Inserted ${plural(pos - at, 'page')}.`);
-    } catch (e: any) {
-      d.undo.pop();
-      if (e?.message !== 'cancelled') toast('Couldn’t insert that PDF.', 'error');
-    }
+    await insertFiles(d, files, at);
   };
 
   fileOpen().addEventListener('change', () => {
@@ -130,7 +113,12 @@ export function initFiles() {
     const all = Array.from(e.dataTransfer?.files ?? []);
     const isTheme = (f: File) => /\.json$/i.test(f.name);
     const files = all.filter((f) => !isTheme(f));
+    if ((e.target as HTMLElement).closest?.('dialog')) return;
     if (all.some(isTheme)) void installThemes(all.filter(isTheme));
-    if (files.length && !(e.target as HTMLElement).closest?.('.thumbs')) void openFiles(files);
+    if (!files.length || (e.target as HTMLElement).closest?.('.side-body:has(.thumbs)')) return;
+    if (files.length === 1) void openFiles(files);
+    else void dialog('Open '+plural(files.length,'file'), 'Keep separate tabs or arrange the files in one PDF.', [
+      {label:'Cancel',value:'cancel'}, {label:'Open separately',value:'open'}, {label:'Combine',value:'merge',primary:true},
+    ]).then(choice=>{if(choice==='merge')arrange(files);else if(choice==='open')void openFiles(files);});
   });
 }

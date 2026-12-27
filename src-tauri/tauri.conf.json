@@ -40,6 +40,7 @@
     "longDescription": "Inkly opens PDFs and images, marks them up, signs them and edits their pages, all on your PC. Files never leave your computer.",
     "windows": {
       "nsis": {
+        "installerHooks": "installer/hooks.nsh",
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",
         "sidebarImage": "installer/sidebar.bmp",

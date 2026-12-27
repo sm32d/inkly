@@ -3,12 +3,12 @@ import { dateText } from './stamps';
 import { search, type Found } from './findrules';
 
 const f = (label: string, path = 'Tools'): Found => ({ label, path, run: () => {} });
-const all = [f('Redact'), f('Sign…'), f('Split into several files…', 'File'), f('Insert pages from a PDF…', 'Page'), f('Print…', 'File'), f('Add today’s date', 'Sign')];
+const all = [f('Redact'), f('Sign…'), f('Split into several files…', 'File'), f('Merge PDFs and images…', 'Page'), f('Print…', 'File'), f('Add today’s date', 'Sign')];
 
 describe('feature finder', () => {
   it('maps everyday phrases to commands', () => {
     expect(search('hide a name', all)[0].label).toBe('Redact');
-    expect(search('combine two pdfs', all)[0].label).toBe('Insert pages from a PDF…');
+    expect(search('combine two pdfs', all)[0].label).toBe('Merge PDFs and images…');
     expect(search('cut a pdf into smaller parts', all)[0].label).toBe('Split into several files…');
     expect(search('signing a form', all)[0].label).toBe('Sign…');
   });

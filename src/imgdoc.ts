@@ -96,11 +96,13 @@ export async function exportImage(d: Doc, fmt: 'png' | 'jpeg' | 'webp', quality:
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not encode image'))), `image/${fmt}`, quality));
 }
 
-export async function imageToPdf(d: Doc): Promise<Uint8Array> {
+export async function imageToPdf(d: Doc, paper = "original"): Promise<Uint8Array> {
   const blob = await exportImage(d, 'png', 1);
   const out = await PDFDocument.create();
   const img = await out.embedPng(new Uint8Array(await blob.arrayBuffer()));
-  const page = out.addPage([img.width * PT, img.height * PT]);
-  page.drawImage(img, { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() });
+  const [w, h] = paper === 'A4' ? [595.28, 841.89] : paper === 'Letter' ? [612, 792] : [img.width * PT, img.height * PT];
+  const page = out.addPage([w, h]);
+  const {width, height} = img.scaleToFit(w,h);
+  page.drawImage(img, { x:(w-width)/2, y:(h-height)/2, width, height });
   return out.save();
 }

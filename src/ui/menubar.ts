@@ -13,10 +13,10 @@ import { collect, openFinder } from './finder';
 import { signFinderItems } from './signature';
 import { splitPdf } from './split';
 import { stampItems } from './stamp';
-import { openRecent, pickFiles, pickInsertFiles } from './files';
+import { openRecent, pickFiles } from './files';
 import { saveItems } from './export';
 import { closeDoc, moveToNewWindow } from './tabs';
-import { deleteSelectedMark, rotate, runOcr, selectAllPages, setMode } from './commands';
+import { explorerSettings, mergeFiles, pageTransferItems, deleteSelectedMark, rotate, runOcr, selectAllPages, setMode } from './commands';
 import { focusSearch } from './search';
 import { markupOn, setMarkup, useShape, useTool } from './toolbar';
 
@@ -47,6 +47,8 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
               ]
             : undefined,
         },
+        { label: 'Merge PDFs and images…', icon: 'merge', run: mergeFiles },
+        ...(isTauri ? [{label:'File Explorer actions…',icon:'open',run:explorerSettings}] : []),
         { label: 'Open sample PDF', icon: 'sample', run: () => $('#empty-sample-pdf').click() },
         { label: 'New window', icon: 'window', kbd: 'Ctrl+Shift+N', run: () => void newWindow() },
         { label: '', sep: true },
@@ -106,7 +108,7 @@ function menuTops(): { label: string; items: MenuItem[] }[] {
         { label: pdf ? 'Rotate left' : 'Rotate image left', icon: 'rotL', disabled: !d, run: () => rotate(-1) },
         { label: pdf ? 'Rotate right' : 'Rotate image right', icon: 'rotR', disabled: !d, run: () => rotate(1) },
         { label: 'Delete selected pages', icon: 'delPage', disabled: !pdf || !sel, kbd: 'Del', run: () => d && deletePages(d, d.sel) },
-        { label: 'Insert pages from a PDF…', icon: 'pages', disabled: !pdf, run: pickInsertFiles },
+        ...pageTransferItems(d),
         { label: 'Split into several files…', icon: 'split', disabled: !pdf || d!.pages.length < 2, run: () => d && void splitPdf(d) },
         { label: '', sep: true },
         { label: 'First page', icon: 'first', kbd: 'Home', disabled: !pdf, run: () => goPage(0) },
