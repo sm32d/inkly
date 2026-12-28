@@ -82,7 +82,7 @@ Everything about the installer is in `src-tauri/tauri.conf.json` under `bundle`:
 | Wizard artwork | `src-tauri/installer/sidebar.bmp` (164×314) and `header.bmp` (150×57) |
 | File associations | PDF, PNG, JPG, JPEG, WebP, GIF, BMP |
 
-The Rust package is named `inkly`. Version numbers live in three places and should be changed together: `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
+The Rust package is named `inkly`. For local builds, version numbers live in three places: `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`. Tagged CI releases override all three (and `src-tauri/Cargo.lock`) from the git tag automatically.
 
 ## Microsoft Store package
 
@@ -101,10 +101,11 @@ Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`, which build
 
 Before tagging:
 
-1. Update the version in the three files above.
-2. Run `npm test` and `npm run build` and, ideally, `npx tauri build`, then install the result and open a PDF and an image.
-3. Update the screenshots in `site/assets/img` if the interface changed.
-4. Run `npm run site:help` so the website's Help and FAQ page matches the guide, and commit the result.
+1. Run `npm test` and `npm run build` and, ideally, `npx tauri build`, then install the result and open a PDF and an image.
+2. Update the screenshots in `site/assets/img` if the interface changed.
+3. Run `npm run site:help` so the website's Help and FAQ page matches the guide, and commit the result.
+
+Tagged releases take the app version from the tag (`vX.Y.Z`) inside the GitHub Actions runner; see [RELEASING.md](RELEASING.md).
 
 ## Regenerating the icon
 

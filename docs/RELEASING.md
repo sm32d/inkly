@@ -14,31 +14,25 @@ Inkly uses [SemVer](https://semver.org): `MAJOR.MINOR.PATCH`. It stays on `0.x` 
 
 Rules:
 
-- Tags are always `vX.Y.Z`, cut from `main`.
+- Tags are always `vX.Y.Z` (or `vX.Y.Z-alpha.N`, `-beta.N`, `-rc.N` for pre-releases), cut from `main`.
 - A tag is never moved or reused. If a release is bad, ship the next patch.
-- The version must match in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`. The workflow fails the build when it does not.
+- You do not need to bump `package.json`, `src-tauri/tauri.conf.json` or `src-tauri/Cargo.toml` before tagging. The workflow reads the version from the tag and applies it inside the build runner (including the Microsoft Store package's `X.Y.Z.0` version).
 
 ## Cutting a release
 
 1. Be on `main`, up to date, with a clean working tree.
-2. Run the release script with the new version:
+2. Install and smoke-test the build if the change touches saving, opening or the installer (see [BUILDING.md](BUILDING.md) for `npx tauri build`).
+3. Tag the commit and push the tag:
 
    ```powershell
-   npm run release -- 0.3.0
+   git tag v0.5.0
+   git push origin main v0.5.0
    ```
 
-   It checks the version is higher than the current one and the tag is free, bumps the three manifests and both lockfiles, runs `npm run build`, then makes a commit called `Release 0.3.0` and the tag `v0.3.0`. It does not push.
-3. Install and smoke-test the build if the change touches saving, opening or the installer (see [BUILDING.md](BUILDING.md) for `npx tauri build`).
-4. Push the commit and the tag:
-
-   ```powershell
-   git push origin main v0.3.0
-   ```
-
-   Or run step 2 with `--push` to do it in one go.
-5. Open the repository's Actions tab and wait for the run to go green, then check the release page has `Inkly_X.Y.Z_x64-setup.exe` attached.
-6. Add a one-line headline at the top of the release notes, written for users, not from commit messages.
-7. Microsoft Store: download the `inkly-windows-store-msix` artifact from the same run. In Partner Center, open Inkly PDF, start a new submission, replace the package on the Packages page with the new `.msix`, update "What's new", and submit. Do not upload a self-signed test package.
+   If you also want to bump the manifests in git for local builds, `npm run release -- 0.5.0` still does that and creates the tag (add `--push` to push both).
+4. Open the repository's Actions tab and wait for the run to go green, then check the release page has `Inkly_X.Y.Z_x64-setup.exe` attached.
+5. Add a one-line headline at the top of the release notes, written for users, not from commit messages.
+6. Microsoft Store: download the `inkly-windows-store-msix` artifact from the same run. In Partner Center, open Inkly PDF, start a new submission, replace the package on the Packages page with the new `.msix`, update "What's new", and submit. Do not upload a self-signed test package.
 
 ## Keeping the changelog readable
 

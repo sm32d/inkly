@@ -1,8 +1,9 @@
 name: Release
 
-# Push a tag like v0.1.0 to build the Windows installer and publish a GitHub release.
+# Push a tag like v0.5.0 to build the Windows installer and publish a GitHub release.
+# The app version is taken from the tag at build time; manifests on main do not need to be bumped first.
 #
-#   build   -> compiles the app, builds the NSIS installer and the Microsoft Store MSIX package
+#   build   -> validates the tag, applies its version, builds the NSIS installer and the Store MSIX package
 #   publish -> creates the GitHub release from the installer
 #
 # The installer is not code-signed (see docs/CODE_SIGNING_POLICY.md). The MSIX is uploaded as a workflow
@@ -15,31 +16,37 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
+    if: "!github.event.deleted"
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-
-      # Fail fast if the tag (v1.2.3) doesn't match the app version in all three manifests.
-      - name: Check tag matches version
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Read release version
         shell: pwsh
         env:
+          REF: ${{ github.ref }}
           TAG: ${{ github.ref_name }}
         run: |
-          $expected = $env:TAG -replace '^v', ''
-          $found = [ordered]@{
-            'package.json'              = (Get-Content package.json -Raw | ConvertFrom-Json).version
-            'src-tauri/tauri.conf.json' = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-            'src-tauri/Cargo.toml'      = ((Select-String -Path src-tauri/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value)
+          if ($env:REF -like 'refs/tags/*') {
+            $version = $env:TAG -replace '^v', ''
+            $number = '(0|[1-9][0-9]*)'
+            if ($version -notmatch "^$number\.$number\.$number(-(alpha|beta|rc)\.[1-9][0-9]*)?$") {
+              Write-Host "::error::Tag '$env:TAG' is not valid SemVer (expected vMAJOR.MINOR.PATCH, optionally -alpha.N, -beta.N, or -rc.N)."
+              exit 1
+            }
+            "RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            Write-Host "Using release version $version from tag $env:TAG"
+          } else {
+            Write-Host "Manual run: keeping manifest versions"
           }
-          $bad = $false
-          foreach ($k in $found.Keys) {
-            if ($found[$k] -ne $expected) { Write-Host "::error file=$k::$k is $($found[$k]) but tag $($env:TAG) expects $expected"; $bad = $true }
-          }
-          if ($bad) { exit 1 }
-          Write-Host "Version $expected matches tag $($env:TAG)"
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -53,6 +60,28 @@ jobs:
           workspaces: src-tauri
 
       - run: npm ci
+
+      # Patch manifests only in the runner workspace (after npm ci so package-lock.json still matches).
+      - name: Apply release version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ env.RELEASE_VERSION }}
+        run: |
+          $v = $env:RELEASE_VERSION
+          $utf8 = New-Object System.Text.UTF8Encoding($false)
+          function Set-Version([string]$path, [string]$pattern, [string]$replacement) {
+            $full = (Resolve-Path $path).Path
+            $text = [System.IO.File]::ReadAllText($full)
+            $re = [regex]::new($pattern, [System.Text.RegularExpressions.RegexOptions]::Multiline)
+            if (-not $re.IsMatch($text)) { throw "Could not find version in $path" }
+            [System.IO.File]::WriteAllText($full, $re.Replace($text, $replacement, 1), $utf8)
+          }
+          Set-Version 'package.json' '("version":\s*")[^"]+(")' "`${1}$v`${2}"
+          Set-Version 'src-tauri/tauri.conf.json' '("version":\s*")[^"]+(")' "`${1}$v`${2}"
+          Set-Version 'src-tauri/Cargo.toml' '^(version\s*=\s*")[^"]+(")' "`${1}$v`${2}"
+          Set-Version 'src-tauri/Cargo.lock' '(name = "inkly"\r?\nversion = ")[^"]+(")' "`${1}$v`${2}"
+          Write-Host "Applied release version $v to build manifests"
 
       # Runs the web build, then compiles the app and builds the NSIS installer.
       - run: npx tauri build
@@ -122,4 +151,4 @@ jobs:
           # Tags with a suffix (v0.2.0-beta.1) are marked as pre-releases.
           $extra = @()
           if ($env:TAG -match '-') { $extra += '--prerelease' }
-          gh release create $env:TAG (Get-ChildItem release-files/*).FullName --repo ${{ github.repository }} --title "Inkly $env:TAG" --notes-file release-notes.md @extra
+          gh release create $env:TAG (Get-ChildItem release-files/*).FullName --repo ${{ github.repository }} --verify-tag --title "Inkly $env:TAG" --notes-file release-notes.md @extra

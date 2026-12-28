@@ -8,7 +8,6 @@ import { Marked } from 'marked';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'https://github.com/sm32d/inkly';
-const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const md = readFileSync(join(root, 'docs/USER_GUIDE.md'), 'utf8').replace(/\r\n/g, '\n');
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -144,7 +143,7 @@ ${toc}
   </aside>
 
   <main id="doc" class="doc">
-    <p class="doc-eyebrow mono">HELP AND FAQ · INKLY ${esc(version)}</p>
+    <p class="doc-eyebrow mono">HELP AND FAQ</p>
     <h1>How to use Inkly</h1>
     <div class="doc-intro">${introHtml}</div>
     <p id="none" class="doc-none" hidden>Nothing in the guide matches that. Try a shorter word, or <a href="${REPO}/issues">ask on GitHub</a>.</p>
