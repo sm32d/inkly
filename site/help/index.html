@@ -46,6 +46,7 @@
 <li><a href="#colours">Colours</a></li>
 <li><a href="#filling-in-forms">Filling in forms</a></li>
 <li><a href="#signing">Signing</a></li>
+<li><a href="#combining-pdfs-and-photos">Combining PDFs and photos</a></li>
 <li><a href="#editing-pages">Editing pages</a></li>
 <li><a href="#working-with-images">Working with images</a></li>
 <li><a href="#saving-and-exporting">Saving and exporting</a><ul><li><a href="#if-inkly-closes-unexpectedly">If Inkly closes unexpectedly</a></li><li><a href="#printing">Printing</a></li></ul></li>
@@ -72,7 +73,7 @@
 <li>Drag a file anywhere onto the window.</li>
 <li>In File Explorer, right-click a PDF or image and choose <strong>Open with → Inkly</strong>. You can also make Inkly the default app in Windows Settings.</li>
 <li><strong>File → Open recent</strong> lists the last ten files you opened with the Open dialog, from File Explorer or by &quot;Open with&quot; (desktop app only; drag and drop doesn&#39;t add to it). <strong>Clear recent files</strong> empties the list.</li>
-<li>Each file opens in its own tab. A dot on a tab means it has changes you haven&#39;t exported.</li>
+<li>Open puts each file in its own tab. Drop several files on the document area to choose <strong>Open separately</strong> or <strong>Combine</strong>. A dot on a tab means it has changes you haven&#39;t exported.</li>
 </ul>
 <p>Supported files: PDF, PNG, JPG, WebP, GIF, BMP, AVIF and HEIC/HEIF photos from iPhones and many Android phones. HEIC photos are converted on your PC when opened. Password-protected PDFs ask for the password when opened and keep it when saved.</p>
 <h3 id="several-windows"><a class="anchor" href="#several-windows" aria-label="Link to this section">#</a>Several windows</h3>
@@ -125,7 +126,7 @@
 <li><strong>A mark</strong>: Edit text (text boxes and notes), Duplicate, Bring to front, Send to back, Delete.</li>
 <li><strong>Selected text</strong>: Copy, Highlight, Underline, Strikethrough.</li>
 <li><strong>The page, or the gap beside it</strong>: Sign…, Add today&#39;s date, zoom, Rotate, Find, Find a feature.</li>
-<li><strong>A page thumbnail</strong>: Rotate, Delete pages, Select all pages, Save the selected pages, Split into several files, Insert pages, Move tab to new window. Ctrl+click or Shift+click thumbnails first to act on several pages; right-clicking a page that isn&#39;t selected selects just that page.</li>
+<li><strong>A page thumbnail</strong>: Rotate, Delete pages, Select all pages, Extract pages, Split into several files, Insert files here, Copy to document, Move tab to new window. Ctrl+click or Shift+click thumbnails first to act on several pages; right-clicking a page that isn&#39;t selected selects just that page.</li>
 <li><strong>A tab</strong>: Move to new window and Close.</li>
 <li><strong>Text fields</strong>: the usual Cut, Copy and Paste.</li>
 </ul>
@@ -196,6 +197,20 @@
 <p>Signatures are saved on this device only. When a page has a signature, the Export button reads <strong>Export signed copy</strong> and the page&#39;s thumbnail gets a <strong>Signed</strong> stamp.</p>
 <p><img src="/assets/img/signatures.png" alt="Signatures" width="1282" height="822" loading="lazy"></p>
 </section>
+<section id="sec-combining-pdfs-and-photos" class="doc-sec" aria-labelledby="combining-pdfs-and-photos">
+<h2 id="combining-pdfs-and-photos"><a class="anchor" href="#combining-pdfs-and-photos" aria-label="Link to this section">#</a>Combining PDFs and photos</h2>
+<p>In File Explorer, select PDFs and images together, right-click and choose <strong>Inkly → Combine into PDF</strong>. For a single image, choose <strong>Inkly → Convert to PDF</strong>. Look under <strong>App extensions</strong> or <strong>Show more options</strong> if Inkly isn’t visible. The quick action follows Explorer&#39;s file order. It saves beside the originals and adds a number if the name is taken. If the sources are in different folders or the folder isn&#39;t writable, choose a destination. After a quick merge, choose <strong>Rearrange pages</strong> to change the order and save another copy. <strong>Open</strong> and <strong>Show in folder</strong> are also available.</p>
+<p>To put Inkly on the main right-click menu on supported Windows 11 versions, choose <strong>File Explorer actions</strong> on the welcome screen or in <strong>File</strong>, then <strong>Open Windows settings</strong>. Move Inkly to the main menu under <strong>App extensions</strong>. Windows controls which placement options are available.</p>
+<p>To check the order first or add files to a single PDF, choose <strong>Inkly → Combine and arrange…</strong> in Explorer or <strong>File → Merge PDFs and images…</strong> in Inkly.</p>
+<ol>
+<li>Drop files in the list, choose <strong>Add files</strong>, or use <strong>Add open tab</strong> to include unsaved edits.</li>
+<li>Drag a row by its grip. Hold near the top or bottom to scroll, or use the wheel while dragging. With the row focused, <strong>Alt+Up/Down</strong> moves it. <strong>Sort by name</strong> orders the list by filename.</li>
+<li>Click a thumbnail to preview it. <strong>Show pages</strong> separates a PDF into rows so you can move, rotate or remove individual pages. <strong>Ctrl+Z</strong> undoes the last list change.</li>
+<li>Keep photo proportions or fit one photo per A4 or Letter sheet. Choose <strong>Open as new PDF</strong> to keep editing or <strong>Save combined PDF</strong> to write a copy.</li>
+</ol>
+<p><img src="/assets/img/combine.png" alt="Arranging PDFs and photos" width="1282" height="822" loading="lazy"></p>
+<p>The first protected input&#39;s password applies to the combined PDF. Combining can flatten fields and invalidate digital signatures. Keep the originals. If a file fails to open or you cancel a password prompt, the entire batch stays out of the list.</p>
+</section>
 <section id="sec-editing-pages" class="doc-sec" aria-labelledby="editing-pages">
 <h2 id="editing-pages"><a class="anchor" href="#editing-pages" aria-label="Link to this section">#</a>Editing pages</h2>
 <p>In the <strong>Pages</strong> tab:</p>
@@ -206,11 +221,13 @@
 </li>
 <li><p><strong>Rotate</strong> and <strong>delete</strong> with the small buttons on a thumbnail, or use the <strong>Page</strong> menu and the rotate buttons in the toolbar for the selected pages. <strong>Delete</strong> removes the selected pages.</p>
 </li>
-<li><p><strong>Insert pages from a PDF…</strong> merges another PDF into this one, after the selected page.</p>
+<li><p><strong>Insert files here…</strong> adds PDFs and images after the last selected page, or at the end when nothing is selected. You can also drop files between thumbnails. Undo removes the whole insertion.</p>
+</li>
+<li><p><strong>Page → Copy to document…</strong> sends selected pages to another open PDF at the position you choose. With no selection it copies the current page.</p>
 </li>
 <li><p><strong>Copy pages to another open PDF</strong> by dragging their thumbnails onto that PDF&#39;s tab. They are added at the end. To choose the spot, keep the thumbnails over the tab for a moment: the tab opens, and you can drop them between its thumbnails. The original pages stay where they are, and marks, rotation and typed form values come along. <strong>Ctrl+Z</strong> in the receiving tab undoes it.</p>
 </li>
-<li><p><strong>Export only some pages</strong>: select them, then <strong>File → Save selected pages</strong>.</p>
+<li><p><strong>Export only some pages</strong>: select them, then <strong>File → Extract pages</strong>.</p>
 </li>
 <li><p><strong>Split a PDF into several files</strong>: <strong>Page → Split into several files…</strong> (also in the <strong>File</strong> and <strong>Export</strong> menus). Choose <strong>Every N pages</strong>, <strong>Page ranges</strong> (type the pages for each file, for example <code>1-3, 4-6, 7</code>, which makes three files) or <strong>One file per page</strong>. The box shows how many files you will get. Then choose a folder: each part is saved there as <code>Name-pages-1-3.pdf</code>, and a file that already has that name is never overwritten. Page numbers follow the order you see in the sidebar, and each part keeps your marks, rotation and typed form values. Pages with redactions are saved as pictures, as in any save. A password-protected PDF can&#39;t be split; save a copy without the password first. The most files one split makes is 500.</p>
 <p><img src="/assets/img/split.png" alt="The Split PDF dialog" width="1282" height="822" loading="lazy"></p>
@@ -240,9 +257,9 @@
 <li><strong>Save with marks locked in</strong>: burns the marks into the page as a picture so nobody can move or remove them. Use it for a signed copy you send out.</li>
 <li><strong>Save a smaller copy (flattened)</strong>: turns each page into an image to shrink the file. It only helps scanned or image-heavy PDFs, the text is no longer selectable, and Inkly refuses and tells you if the result wouldn&#39;t be smaller.</li>
 <li><strong>Save with a password…</strong>: asks for a password (twice) and saves a copy that needs it to open. It uses AES-256 encryption. Inkly can&#39;t recover a forgotten password.</li>
-<li><strong>Save N selected pages</strong>: exports only the pages selected in the sidebar.</li>
+<li><strong>Extract pages…</strong>: exports only the pages selected in the sidebar.</li>
 </ul>
-<p>A PDF you opened with a password keeps it when you save: Inkly encrypts the copy with the same password. Choose <strong>Save without the password</strong> (it appears in the menu for such files) to save an unprotected copy.</p>
+<p>A PDF you opened with a password keeps it when you save: Inkly encrypts the copy with the same password. Choose <strong>Remove password…</strong> (it appears in the menu for such files) to save an unprotected copy.</p>
 <h3 id="if-inkly-closes-unexpectedly"><a class="anchor" href="#if-inkly-closes-unexpectedly" aria-label="Link to this section">#</a>If Inkly closes unexpectedly</h3>
 <p>While you have unsaved changes, Inkly quietly keeps a recovery copy on this PC a few seconds after each edit. If Inkly crashes or Windows restarts, the next time you start Inkly it asks <strong>Restore unsaved work?</strong> Choose <strong>Restore</strong> to get the files back with your marks and page changes still editable, or <strong>Discard</strong> to throw them away. The copy is deleted when you save or close the file, or when you choose <strong>Quit anyway</strong>.</p>
 <h3 id="printing"><a class="anchor" href="#printing" aria-label="Link to this section">#</a>Printing</h3>
@@ -259,10 +276,10 @@
 <section id="sec-menus" class="doc-sec" aria-labelledby="menus">
 <h2 id="menus"><a class="anchor" href="#menus" aria-label="Link to this section">#</a>Menus</h2>
 <div class="table-wrap"><table><thead><tr><th>Menu</th><th>Contents</th></tr></thead><tbody>
-<tr><td><strong>File</strong></td><td>Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, split into several files, print, move tab to new window, close tab, exit.</td></tr>
+<tr><td><strong>File</strong></td><td>Open, open recent, merge PDFs and images, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, split into several files, print, move tab to new window, close tab, exit.</td></tr>
 <tr><td><strong>Edit</strong></td><td>Undo, redo, delete the selected mark, select all pages, find.</td></tr>
 <tr><td><strong>View</strong></td><td>Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme.</td></tr>
-<tr><td><strong>Page</strong></td><td>Rotate, delete selected pages, insert pages, split into several files, first / previous / next / last page.</td></tr>
+<tr><td><strong>Page</strong></td><td>Rotate, delete selected pages, insert files, copy to document, split into several files, first / previous / next / last page.</td></tr>
 <tr><td><strong>Tools</strong></td><td>The markup toolbar and every tool, including <strong>Sign…</strong>, and <strong>Recognise text in scans (OCR)</strong>.</td></tr>
 <tr><td><strong>Help</strong></td><td><strong>Find a feature…</strong> (<strong>Ctrl+K</strong>): type what you want to do in your own words, such as &quot;hide a name&quot; or &quot;split a PDF&quot;, and pick the command from the list. It matches on your device and never goes online. <strong>Help and FAQ</strong> (<strong>F1</strong>) opens this guide on the Inkly website in your browser; this is the only time Inkly opens the web, and only when you choose it. Also Keyboard shortcuts and About.</td></tr>
 </tbody></table></div>

@@ -1,6 +1,7 @@
 use std::path::Path;
 
 mod print;
+mod combine;
 
 /// Show the Windows Print dialog and start a job. Returns the pages to print, or null if cancelled.
 /// Sync on purpose: it must run on the main thread, which owns the window and the dialog.
@@ -145,7 +146,7 @@ fn open_url(url: String) -> Result<(), String> {
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
-    .invoke_handler(tauri::generate_handler![launch_paths, read_path, open_url, new_window, write_temp, print_begin, print_page, print_end])
+    .invoke_handler(tauri::generate_handler![combine::explorer_menu_settings, combine::explorer_actions, combine::explorer_job, combine::save_combined, combine::reveal_combined, launch_paths, read_path, open_url, new_window, write_temp, print_begin, print_page, print_end])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");
 }

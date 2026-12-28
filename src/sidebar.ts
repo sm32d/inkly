@@ -3,12 +3,13 @@ import type { Annot, Doc, PageRef } from './types';
 import { $, h, toast } from './util';
 import { ic } from './icons';
 import { dispPts, outlineOf, totalRot, type Outline } from './pdfdoc';
+import { dropSlot, trackInsertion } from './ui/dragScroll';
 import { drawImageDoc, outputSize } from './imgdoc';
 import { goPage, goUid, startCrop, inCrop } from './view';
 import { rotateAnnots } from './annot';
 import { copyPages } from './transfer';
 
-export const hooks = { insertFiles: (_files: File[], _at: number) => {} };
+export const hooks = { pickInsert: () => {}, insertFiles: (_files: File[], _at: number) => {} };
 
 export type Tab = 'pages' | 'contents' | 'marks';
 let tab: Tab = 'pages';
@@ -128,34 +129,36 @@ function sideTabKey(e: KeyboardEvent, t: Tab) {
 function renderPages(d: Doc, body: HTMLElement) {
   const list = h('div', { class: 'thumbs', role: 'listbox', 'aria-label': 'Pages', 'aria-multiselectable': 'true' });
   d.pages.forEach((p, i) => list.append(thumb(d, p, i)));
-  list.addEventListener('dragover', (e) => {
+  const track = trackInsertion(body,list);
+  const stopTracking = () => {
+    body.classList.remove('tracking-pages');
+    track.stop();
+  };
+  body.addEventListener('dragend',stopTracking);
+  function trackDrag(e:DragEvent) {
+    // Keep one drop target while scrolling changes which thumbnail is under the cursor.
+    body.classList.add('tracking-pages');
     e.preventDefault();
     if (e.dataTransfer) e.dataTransfer.dropEffect = canTakePages(e, d) ? 'copy' : 'move';
-    const el = (e.target as HTMLElement).closest('.th') as HTMLElement | null;
-    list.querySelectorAll('.drop-before,.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after');
-  });
+    track.update(e.clientY);
+  }
+  body.addEventListener('dragenter',trackDrag);
+  body.addEventListener('dragover',trackDrag);
   list.addEventListener('focusin', (e) => {
     const th = (e.target as HTMLElement).closest('.th');
     if (!th) return;
     list.querySelectorAll<HTMLElement>('.th').forEach((x) => (x.tabIndex = x === th ? 0 : -1));
   });
-  list.addEventListener('dragleave', (e) => {
-    if (e.relatedTarget && list.contains(e.relatedTarget as Node)) return;
-    list.querySelectorAll('.drop-before,.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
+  body.addEventListener('dragleave', (e) => {
+    if (e.relatedTarget && body.contains(e.relatedTarget as Node)) return;
+    stopTracking();
   });
-  list.addEventListener('drop', (e) => {
+  body.addEventListener('drop', (e) => {
+    // The last scroll step can put the footer underneath the pointer.
+    // Keep that drop in the page strip, including the space below the last page.
     e.preventDefault();
-    const el = (e.target as HTMLElement).closest('.th') as HTMLElement | null;
-    list.querySelectorAll('.drop-before,.drop-after').forEach((x) => x.classList.remove('drop-before', 'drop-after'));
-    let at = d.pages.length;
-    if (el) {
-      const i = d.pages.findIndex((p) => p.uid === el.dataset.uid);
-      const r = el.getBoundingClientRect();
-      at = e.clientY < r.top + r.height / 2 ? i : i + 1;
-    }
+    stopTracking();
+    const at = dropSlot(list,e.clientY);
     const files = Array.from(e.dataTransfer?.files ?? []);
     if (files.length) return hooks.insertFiles(files, at);
     if (canTakePages(e, d)) {
@@ -170,9 +173,9 @@ function renderPages(d: Doc, body: HTMLElement) {
     list,
     h(
       'button',
-      { class: 'btn wide', type: 'button', onclick: () => $('#file-insert').click() },
+      { class: 'btn wide', type: 'button', onclick: hooks.pickInsert },
       h('span', { html: ic('merge') }),
-      'Insert pages from a PDF…',
+      'Insert files here…',
     ),
   );
   updateState();

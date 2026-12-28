@@ -27,6 +27,9 @@ export async function savePdf(d: Doc, opts: { smaller?: boolean; selected?: bool
   const base = baseName(d.name);
   // undefined keeps the password the file was opened with; a string sets a new one; null saves without one.
   let password: string | null | undefined = opts.plain ? null : undefined;
+  if (opts.plain && await dialog('Remove password?', 'Anyone with the new copy can open it. The original stays protected.', [
+    { label: 'Cancel', value: 'cancel' }, { label: 'Save unprotected copy', value: 'save', primary: true },
+  ]) !== 'save') return;
   if (opts.protect) {
     const pw = await askNewPassword();
     if (pw === null) return;
@@ -109,8 +112,8 @@ export function saveItems(d: Doc | null): MenuItem[] {
     { label: 'Save as PDF', icon: 'file', kbd: 'Ctrl+S', disabled: !pdf, run: go({}) },
     { label: 'Save a smaller copy (flattened)', icon: 'compress', disabled: !pdf, run: go({ smaller: true }) },
     { label: 'Save with a password…', icon: 'lock', disabled: !pdf, run: go({ protect: true }) },
-    ...(pdf && passwordOf(pdf) ? [{ label: 'Save without the password', icon: 'unlock', run: go({ plain: true }) }] : []),
-    { label: n ? `Save ${plural(n, 'selected page')}` : 'Save selected pages', icon: 'savePages', disabled: !n, run: go({ selected: true }) },
+    ...(pdf && passwordOf(pdf) ? [{ label: 'Remove password…', icon: 'unlock', run: go({ plain: true }) }] : []),
+    { label: 'Extract pages…', icon: 'savePages', disabled: !n, run: go({ selected: true }) },
     { label: 'Split into several files…', icon: 'split', disabled: !pdf || pdf.pages.length < 2, run: () => pdf && void splitPdf(pdf) },
   ];
 }

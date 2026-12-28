@@ -31,10 +31,12 @@ export async function readPaths(paths: string[]): Promise<PathFile[]> {
 }
 
 /** Files the app was launched with (file association, Open with). */
-export async function launchFiles(): Promise<PathFile[]> {
-  if (!isTauri) return [];
+export async function launchFiles() {
+  if (!isTauri) return {files:[],action:'open'};
   const { invoke } = await import('@tauri-apps/api/core');
-  return readPaths(await invoke<string[]>('launch_paths'));
+  const job = await invoke<[string,string[]]|null>('explorer_job');
+  if (job) return {action:job[0],files:await readPaths(job[1])};
+  return {files:await readPaths(await invoke<string[]>('launch_paths')),action:'open'};
 }
 
 /** Windows' own Open dialog, so we know each file's path (needed for the recent list). */

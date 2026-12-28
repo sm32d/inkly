@@ -47,6 +47,12 @@ Open [Actions → Deploy website](https://github.com/sm32d/inkly/actions/workflo
 
 Vercel's `inkly-site` project builds `site/` from `site-production`. Check the [production deployment](https://vercel.com/sm32ds-projects/inkly-site/deployments) after the branch update. Retry failed builds there. Pushes to main still run CI, while `site/vercel.json` disables Vercel builds for main. Other branches retain previews.
 
+## Explorer commands
+
+Build x64 with the Visual Studio C++ tools and Windows SDK. Cargo builds `InklyExplorer.dll` next to the executable. Package both from the same build. The Store script stages both files and MakeAppx validates the manifest. NSIS uses `src-tauri/installer/hooks.nsh` for registration and cleanup.
+
+Before release, use clean Windows test accounts for each installer. Check [the Explorer workflows](USER_GUIDE.md#combining-pdfs-and-photos) with a single image, then 2, 20 and 200 mixed files including long Unicode names. Repeat with Inkly open. Verify one job in Explorer order, record the menu location, then check hiding, restoring, upgrading and uninstalling. Confirm default apps remain unchanged. A successful package build alone does not verify Explorer activation.
+
 ## Building the installer
 
 ```powershell

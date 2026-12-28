@@ -55,19 +55,6 @@ export async function openPdf(bytes: Uint8Array, name: string, askPassword: () =
   };
 }
 
-/** Insert pages from another PDF at index (merge). Returns the new page refs. */
-export async function insertPdf(d: Doc, bytes: Uint8Array, name: string, at: number, askPassword: () => Promise<string | null>) {
-  const prep = await extractMarks(bytes).catch(() => null);
-  if (prep) bytes = prep.bytes;
-  const { pdf, password } = await loadPdf(bytes, askPassword);
-  const idx = d.srcs.length;
-  d.srcs.push({ bytes, pdf, name, password });
-  const pages = await pagesOf(idx, pdf);
-  if (prep) pages.forEach((p, i) => (p.annots = prep.marks[i] ?? []));
-  d.pages.splice(at, 0, ...pages);
-  return pages;
-}
-
 export interface Outline {
   title: string;
   uid: string | null;

@@ -13,6 +13,7 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - [Colours](#colours)
 - [Filling in forms](#filling-in-forms)
 - [Signing](#signing)
+- [Combining PDFs and photos](#combining-pdfs-and-photos)
 - [Editing pages](#editing-pages)
 - [Working with images](#working-with-images)
 - [Saving and exporting](#saving-and-exporting)
@@ -29,7 +30,7 @@ Inkly opens PDFs and images, lets you mark them up, sign them and edit their pag
 - Drag a file anywhere onto the window.
 - In File Explorer, right-click a PDF or image and choose **Open with → Inkly**. You can also make Inkly the default app in Windows Settings.
 - **File → Open recent** lists the last ten files you opened with the Open dialog, from File Explorer or by "Open with" (desktop app only; drag and drop doesn't add to it). **Clear recent files** empties the list.
-- Each file opens in its own tab. A dot on a tab means it has changes you haven't exported.
+- Open puts each file in its own tab. Drop several files on the document area to choose **Open separately** or **Combine**. A dot on a tab means it has changes you haven't exported.
 
 Supported files: PDF, PNG, JPG, WebP, GIF, BMP, AVIF and HEIC/HEIF photos from iPhones and many Android phones. HEIC photos are converted on your PC when opened. Password-protected PDFs ask for the password when opened and keep it when saved.
 
@@ -86,7 +87,7 @@ Right-click changes with what is under the pointer:
 - **A mark**: Edit text (text boxes and notes), Duplicate, Bring to front, Send to back, Delete.
 - **Selected text**: Copy, Highlight, Underline, Strikethrough.
 - **The page, or the gap beside it**: Sign…, Add today's date, zoom, Rotate, Find, Find a feature.
-- **A page thumbnail**: Rotate, Delete pages, Select all pages, Save the selected pages, Split into several files, Insert pages, Move tab to new window. Ctrl+click or Shift+click thumbnails first to act on several pages; right-clicking a page that isn't selected selects just that page.
+- **A page thumbnail**: Rotate, Delete pages, Select all pages, Extract pages, Split into several files, Insert files here, Copy to document, Move tab to new window. Ctrl+click or Shift+click thumbnails first to act on several pages; right-clicking a page that isn't selected selects just that page.
 - **A tab**: Move to new window and Close.
 - **Text fields**: the usual Cut, Copy and Paste.
 
@@ -163,6 +164,23 @@ Signatures are saved on this device only. When a page has a signature, the Expor
 
 ![Signatures](../site/assets/img/signatures.png)
 
+## Combining PDFs and photos
+
+In File Explorer, select PDFs and images together, right-click and choose **Inkly → Combine into PDF**. For a single image, choose **Inkly → Convert to PDF**. Look under **App extensions** or **Show more options** if Inkly isn’t visible. The quick action follows Explorer's file order. It saves beside the originals and adds a number if the name is taken. If the sources are in different folders or the folder isn't writable, choose a destination. After a quick merge, choose **Rearrange pages** to change the order and save another copy. **Open** and **Show in folder** are also available.
+
+To put Inkly on the main right-click menu on supported Windows 11 versions, choose **File Explorer actions** on the welcome screen or in **File**, then **Open Windows settings**. Move Inkly to the main menu under **App extensions**. Windows controls which placement options are available.
+
+To check the order first or add files to a single PDF, choose **Inkly → Combine and arrange…** in Explorer or **File → Merge PDFs and images…** in Inkly.
+
+1. Drop files in the list, choose **Add files**, or use **Add open tab** to include unsaved edits.
+2. Drag a row by its grip. Hold near the top or bottom to scroll, or use the wheel while dragging. With the row focused, **Alt+Up/Down** moves it. **Sort by name** orders the list by filename.
+3. Click a thumbnail to preview it. **Show pages** separates a PDF into rows so you can move, rotate or remove individual pages. **Ctrl+Z** undoes the last list change.
+4. Keep photo proportions or fit one photo per A4 or Letter sheet. Choose **Open as new PDF** to keep editing or **Save combined PDF** to write a copy.
+
+![Arranging PDFs and photos](../site/assets/img/combine.png)
+
+The first protected input's password applies to the combined PDF. Combining can flatten fields and invalidate digital signatures. Keep the originals. If a file fails to open or you cancel a password prompt, the entire batch stays out of the list.
+
 ## Editing pages
 
 In the **Pages** tab:
@@ -170,9 +188,10 @@ In the **Pages** tab:
 - **Reorder** by dragging a thumbnail to a new position.
 - **Select** pages by clicking. **Ctrl+click** adds or removes a page, **Shift+click** selects a range, and **Ctrl+A** selects all.
 - **Rotate** and **delete** with the small buttons on a thumbnail, or use the **Page** menu and the rotate buttons in the toolbar for the selected pages. **Delete** removes the selected pages.
-- **Insert pages from a PDF…** merges another PDF into this one, after the selected page.
+- **Insert files here…** adds PDFs and images after the last selected page, or at the end when nothing is selected. You can also drop files between thumbnails. Undo removes the whole insertion.
+- **Page → Copy to document…** sends selected pages to another open PDF at the position you choose. With no selection it copies the current page.
 - **Copy pages to another open PDF** by dragging their thumbnails onto that PDF's tab. They are added at the end. To choose the spot, keep the thumbnails over the tab for a moment: the tab opens, and you can drop them between its thumbnails. The original pages stay where they are, and marks, rotation and typed form values come along. **Ctrl+Z** in the receiving tab undoes it.
-- **Export only some pages**: select them, then **File → Save selected pages**.
+- **Export only some pages**: select them, then **File → Extract pages**.
 - **Split a PDF into several files**: **Page → Split into several files…** (also in the **File** and **Export** menus). Choose **Every N pages**, **Page ranges** (type the pages for each file, for example `1-3, 4-6, 7`, which makes three files) or **One file per page**. The box shows how many files you will get. Then choose a folder: each part is saved there as `Name-pages-1-3.pdf`, and a file that already has that name is never overwritten. Page numbers follow the order you see in the sidebar, and each part keeps your marks, rotation and typed form values. Pages with redactions are saved as pictures, as in any save. A password-protected PDF can't be split; save a copy without the password first. The most files one split makes is 500.
 
   ![The Split PDF dialog](../site/assets/img/split.png)
@@ -205,9 +224,9 @@ For PDFs, the **Export** menu offers:
 - **Save with marks locked in**: burns the marks into the page as a picture so nobody can move or remove them. Use it for a signed copy you send out.
 - **Save a smaller copy (flattened)**: turns each page into an image to shrink the file. It only helps scanned or image-heavy PDFs, the text is no longer selectable, and Inkly refuses and tells you if the result wouldn't be smaller.
 - **Save with a password…**: asks for a password (twice) and saves a copy that needs it to open. It uses AES-256 encryption. Inkly can't recover a forgotten password.
-- **Save N selected pages**: exports only the pages selected in the sidebar.
+- **Extract pages…**: exports only the pages selected in the sidebar.
 
-A PDF you opened with a password keeps it when you save: Inkly encrypts the copy with the same password. Choose **Save without the password** (it appears in the menu for such files) to save an unprotected copy.
+A PDF you opened with a password keeps it when you save: Inkly encrypts the copy with the same password. Choose **Remove password…** (it appears in the menu for such files) to save an unprotected copy.
 
 ### If Inkly closes unexpectedly
 
@@ -233,10 +252,10 @@ Accuracy is best on clean, straight scans. Photos of curved or shadowed pages, h
 
 | Menu | Contents |
 |---|---|
-| **File** | Open, open recent, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, split into several files, print, move tab to new window, close tab, exit. |
+| **File** | Open, open recent, merge PDFs and images, sample PDF, new window, save as PDF or image, smaller copy, save with a password, selected pages, split into several files, print, move tab to new window, close tab, exit. |
 | **Edit** | Undo, redo, delete the selected mark, select all pages, find. |
 | **View** | Sidebar and its tabs, zoom, actual size, fit width, scroll mode, theme. |
-| **Page** | Rotate, delete selected pages, insert pages, split into several files, first / previous / next / last page. |
+| **Page** | Rotate, delete selected pages, insert files, copy to document, split into several files, first / previous / next / last page. |
 | **Tools** | The markup toolbar and every tool, including **Sign…**, and **Recognise text in scans (OCR)**. |
 | **Help** | **Find a feature…** (**Ctrl+K**): type what you want to do in your own words, such as "hide a name" or "split a PDF", and pick the command from the list. It matches on your device and never goes online. **Help and FAQ** (**F1**) opens this guide on the Inkly website in your browser; this is the only time Inkly opens the web, and only when you choose it. Also Keyboard shortcuts and About. |
 

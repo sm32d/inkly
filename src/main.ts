@@ -9,6 +9,7 @@ import { launchFiles, mountWindowControls } from './native';
 import { applyTheme, savedTheme } from './themes';
 import { syncChrome } from './ui/chrome';
 import { initToolbar, setMarkup, syncTools } from './ui/toolbar';
+import { arrange } from './ui/arrange';
 import { initFiles, openFiles } from './ui/files';
 import { renderTabs } from './ui/tabs';
 import { initSearch } from './ui/search';
@@ -67,8 +68,10 @@ if (matchMedia('(max-width: 900px)').matches) togglePanel(false);
 // Desktop shell: caption buttons and files passed at launch.
 void mountWindowControls($('#titlebar'));
 void launchFiles()
-  .then((fs) => {
-    if (fs.length) void openFiles(fs);
+  .then(({ files, action }) => {
+    if (action !== 'open') arrange(files, action === 'combine');
+    else if (files.length) void openFiles(files);
+    else if (!sample) void offerRecovery(openFiles);
   })
   .catch((e) => toast(`Couldn’t open the launch file: ${e?.message ?? e}`, 'error'));
 
@@ -79,4 +82,3 @@ if (qs.get('theme') === 'light' || sample.endsWith('-light')) document.documentE
 else if (qs.get('theme') === 'black' || sample.endsWith('-black')) document.documentElement.dataset.theme = 'black';
 if (sample.startsWith('pdf')) $('#empty-sample-pdf').click();
 else if (sample.startsWith('image')) $('#empty-sample-img').click();
-else void offerRecovery(openFiles);

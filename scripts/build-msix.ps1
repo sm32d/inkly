@@ -60,6 +60,7 @@ if (-not (Test-Path $exe)) { throw "Missing $exe" }
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item $exe $stage
+Copy-Item (Join-Path $tauri 'target\release\InklyExplorer.dll') $stage
 # Icons come pre-rendered in several sizes (scripts/make-msix-assets.ps1); resources.pri below indexes them.
 Copy-Item (Join-Path $tauri 'msix\Assets') (Join-Path $stage 'Assets') -Recurse
 

@@ -9,11 +9,11 @@ import { isTauri } from '../native';
 import { pageHit, selectionToMarks, setZoom, zoomBy } from '../view';
 import { $, toast, uid } from '../util';
 import { menu, popoverAt, type MenuItem } from './popover';
-import { deleteSelectedMark, rotate, selectAllPages } from './commands';
+import { mergeFiles, pageTransferItems, deleteSelectedMark, rotate, selectAllPages } from './commands';
 import { focusSearch } from './search';
 import { armDate } from './signature';
 import { moveToNewWindow } from './tabs';
-import { pickFiles, pickInsertFiles } from './files';
+import { pickFiles } from './files';
 import { savePdf } from './export';
 import { splitPdf } from './split';
 import { findFeature } from './menubar';
@@ -96,16 +96,17 @@ function thumbItems(d: Doc): MenuItem[] {
     SEP,
     { label: 'Select all pages', icon: 'pages', kbd: 'Ctrl+A', run: () => selectAllPages(d) },
     SEP,
-    { label: d.sel.length > 1 ? `Save ${d.sel.length} selected pages…` : 'Save this page…', icon: 'savePages', disabled: !pdf, run: () => void savePdf(d, { selected: true }) },
+    { label: 'Extract pages…', icon: 'savePages', disabled: !pdf, run: () => void savePdf(d, { selected: true }) },
     { label: 'Split into several files…', icon: 'split', disabled: !pdf, run: () => void splitPdf(d) },
     SEP,
-    { label: 'Insert pages from a PDF…', icon: 'pages', disabled: !pdf, run: pickInsertFiles },
+    ...pageTransferItems(d),
     { label: 'Move tab to new window', icon: 'tabOut', disabled: !isTauri, run: () => void moveToNewWindow(d) },
   ];
 }
 
 const emptyItems = (): MenuItem[] => [
   { label: 'Open…', icon: 'open', kbd: 'Ctrl+O', run: pickFiles },
+  { label: 'Merge PDFs and images…', icon: 'merge', run: mergeFiles },
   { label: 'Open sample PDF', icon: 'sample', run: () => $('#empty-sample-pdf').click() },
 ];
 

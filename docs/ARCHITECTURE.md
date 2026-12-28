@@ -1,6 +1,6 @@
 # Architecture
 
-Inkly is a TypeScript web app, bundled with Vite, running inside a small Tauri shell. All document work happens in the web layer; Rust only provides the window and two file commands.
+Inkly is a TypeScript web app, bundled with Vite, running inside a small Tauri shell. All document work happens in the web layer; Rust provides desktop integration and file access.
 
 ```
 index.html            static shell: title bar, menu bar, toolbars, sidebar, stage, status bar
@@ -16,6 +16,7 @@ forms.ts           fillable PDF fields: read widgets, values, flattened drawing
 pdfannots.ts       marks <-> real PDF annotations (write, and restore on open)
   colors.ts           colour picker
   sidebar.ts          thumbnails, contents, marks list, image adjust panel, page drag and drop
+  combine.ts          ordered, all-or-nothing input preparation and document assembly
   transfer.ts         copyPages: copy pages between open PDFs (sources, marks, form values); unit-tested
   splitrules.ts      page ranges for Split (by range, every N pages), file names; unit-tested
   serialize.ts        a document to file bytes (new window, recovery copies); marks stay editable
@@ -44,6 +45,8 @@ src-tauri/            Rust shell, installer settings and icons
 | `contextmenu.ts` | Inkly's own right-click menus for marks, selected text, the page, thumbnails and the empty state; the browser's menu never shows except in text fields. Which menu to show is decided in `ctxrules.ts` (unit-tested). |
 | `toolbar.ts` | Static icons, the Markup toggle, the tool buttons, colour and width pickers. |
 | `files.ts` | Open, recent files, drag and drop, sample files, inserting pages. |
+| `arrange.ts`, `mergeIO.ts` | Arrange files and pages, snapshot open tabs, fit photos, check sensitive inputs, verify and save a combined PDF. |
+| `dragScroll.ts` | Track insertion slots and scroll the merge list and Pages sidebar while dragging. |
 | `export.ts` | Saving. `saveItems()` is the single list of save commands, used by both the Export button and the File menu. |
 | `split.ts` | Split a PDF into several files: the dialog and writing each part. The range rules are in `splitrules.ts` (unit-tested). |
 | `tabs.ts` | Tab strip, closing, page drops onto tabs, tearing a tab into its own window. |
@@ -70,6 +73,7 @@ While a document has unsaved edits, `recovery.ts` writes it to IndexedDB about 8
 | [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0) | Text recognition. The worker, WebAssembly core and English data are copied to `public/ocr` by `scripts/copy-ocr.mjs` and loaded from there, never from a CDN. |
 | [heic-to](https://github.com/hoppergee/heic-to) (libheif, LGPL-3.0) | Decoding HEIC photos. Loaded only when one is opened (a separate ~3 MB chunk). |
 | [windows](https://github.com/microsoft/windows-rs) and [image](https://github.com/image-rs/image) (Rust) | The Print dialog and GDI printing; JPEG decoding of the pages sent to the printer. |
+| [cc](https://github.com/rust-lang/cc-rs) (build only) | Locate the Windows compiler for the Explorer DLL. |
 | [Tauri 2](https://tauri.app) | Native window, installer, file associations. |
 
 There is no UI framework. The DOM is built with a small `h()` helper in `util.ts`.
@@ -115,7 +119,9 @@ Recognised text (`PageRef.ocr`) is stored as word boxes in fractions of the unro
 
 ## Desktop shell
 
-`src-tauri/` is a standard Tauri 2 app with three additions:
+`src-tauri/` is a Tauri 2 app with the following additions.
+
+- **Explorer**: `installer/explorer.cpp` implements a named Inkly menu with the executable icon. Its IEnumExplorerCommand lists the quick action and the arrange action. A single PDF only offers arrangement. MSIX registers a surrogate COM class and NSIS registers a per-user shell verb. The handler launches one process with the ordered paths in a private environment block. `combine.rs` validates the job and publishes verified temporary files with a no-replace move. See [packaging](BUILDING.md#explorer-commands).
 
 - **Window**: no native frame (`decorations: false`). The web layer draws the title bar, tabs and caption buttons (`native.ts`) and marks the bar `data-tauri-drag-region`. `dragDropEnabled` is off so the page receives file drops itself.
 - **Commands** (`src-tauri/src/lib.rs`): `launch_paths` returns files passed on the command line (file associations and "Open with"), and `read_path` returns a file's bytes. The web layer calls them once at start-up.
